@@ -539,9 +539,11 @@
         saveState(); renderDynamic(); setText("udGuestStatus",msg);
       });
       item.querySelector('[data-link-action="open"]').addEventListener("click",function(event){
-        event.preventDefault();
-        if(terkunci) return;
-        openGuestInvitation({kind:"account",id:account.id,draft:draft,localDraft:draft,guestName:link.name,linkSlug:link.slug,countOpen:true},this);
+        if(terkunci){ event.preventDefault(); return; }
+        /* buka undangan tamu di halaman ini; kalau gagal, biarkan tautan
+           berjalan ke alamat Link Khusus yang membawa nama tamu */
+        var terbuka=openGuestInvitation({kind:"account",id:account.id,draft:draft,localDraft:draft,guestName:link.name,linkSlug:link.slug,countOpen:true},this);
+        if(terbuka) event.preventDefault();
       });
       item.querySelector('[data-link-action="share"]').addEventListener("click",function(){
         shareGuestLink(account,draft,link,url);

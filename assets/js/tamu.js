@@ -325,25 +325,34 @@
     }
   });
 
-  /* Link Khusus yang dibuka langsung menampilkan undangan tamu. */
+  /* Link Khusus yang dibuka langsung menampilkan undangan tamu,
+     lengkap dengan nama tamunya, bukan landing polos. */
+  function openGuestFromUrl(){
+    if(!guestOverlay.hidden) return;
     var params=new URLSearchParams(window.location.search);
-    if(params.get("u")||params.get("d")||params.get("undangan")||params.get("tamu")||window.location.hash==="#undangan-tamu"){
-      var shared=decodePayload(params.get("u")||params.get("d")||"");
-      var account=accountBySlug(params.get("undangan")||"")||
-        (shared&&shared.accountId?ACCOUNTS[shared.accountId]:null);
-      var guestName=params.get("nama")||(shared&&shared.guestName)||"Bapak/Ibu/Saudara/i";
-      var linkSlug=slugify(params.get("tamu")||(shared&&shared.guestSlug)||guestName);
-      if(account&&state().accounts[account.id].links.some(function(l){ return l.slug===linkSlug; })){
-        /* dibuka di browser yang sama: pakai data terbaru & catat dibuka */
-        var localDraft=state().accounts[account.id];
-        openGuestInvitation({kind:"account",id:account.id,draft:localDraft,localDraft:localDraft,
-          guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
-      }else if(shared){
-        openGuestInvitation({kind:"shared",draft:shared,guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
-      }else if(account){
-        var fallback=state().accounts[account.id];
-        openGuestInvitation({kind:"account",id:account.id,draft:fallback,localDraft:fallback,
-          guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
-      }
+    if(!(params.get("u")||params.get("d")||params.get("undangan")||params.get("tamu")||params.get("nama")||window.location.hash==="#undangan-tamu")) return;
+    var shared=decodePayload(params.get("u")||params.get("d")||"");
+    var account=accountBySlug(params.get("undangan")||"")||
+      (shared&&shared.accountId?ACCOUNTS[shared.accountId]:null);
+    var guestName=params.get("nama")||(shared&&shared.guestName)||"Bapak/Ibu/Saudara/i";
+    var linkSlug=slugify(params.get("tamu")||(shared&&shared.guestSlug)||guestName);
+    if(account&&state().accounts[account.id]&&
+       state().accounts[account.id].links.some(function(l){ return l.slug===linkSlug; })){
+      /* dibuka di browser yang sama: pakai data terbaru dan catat dibuka */
+      var localDraft=state().accounts[account.id];
+      openGuestInvitation({kind:"account",id:account.id,draft:localDraft,localDraft:localDraft,
+        guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
+    }else if(shared){
+      openGuestInvitation({kind:"shared",draft:shared,guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
+    }else if(account&&state().accounts[account.id]){
+      /* isi terbawa gagal dibaca: tetap buka undangannya dengan nama tamu
+         dari alamat, jangan jatuhkan tamu ke landing tanpa nama */
+      var fallback=state().accounts[account.id];
+      openGuestInvitation({kind:"account",id:account.id,draft:fallback,localDraft:fallback,
+        guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
     }
+  }
+  openGuestFromUrl();
+  /* halaman yang kembali dari cache tombol kembali tetap membuka undangan */
+  window.addEventListener("pageshow",openGuestFromUrl);
 })();

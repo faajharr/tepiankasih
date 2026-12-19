@@ -703,7 +703,7 @@
   function legacyRoute(){
     var params=new URLSearchParams(window.location.search);
     if(params.get("u")||params.get("d")||params.get("undangan")) return false;
-    var hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();
+    var hash=String(window.location.hash||"").replace(/^#\/?/,"").replace(/\/+$/,"").toLowerCase();
     if(hash==="dashboard"||hash==="dashboard-user"){
       window.location.replace("assets/dashboard.html");
       return true;

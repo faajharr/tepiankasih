@@ -7,7 +7,24 @@
 <meta name="description" content="TepianKasih, studio undangan digital bernapas Melayu. Sembilan template termasuk Koleksi Tanpa Wajah, tautan nama tamu, RSVP, amplop digital &amp; QRIS, rekap RSVP, dan wishlist kado.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>TepianKasih: Undangan Digital Melayu</title>
-<link rel="stylesheet" href="assets/css/tepiankasih.css">
+<script>
+/* Rute lama: #admin dan #dashboard langsung dialihkan ke file halamannya.
+   Script kecil ini jalan paling awal, sebelum gaya dan script lain,
+   jadi pengalihan tetap jalan walau script lain lambat atau gagal.
+   Link Khusus tamu (?u=...) tidak dialihkan, tetap dibuka sebagai undangan. */
+(function(){
+  function ruteLama(){
+    var params=new URLSearchParams(window.location.search);
+    if(params.get("u")||params.get("d")||params.get("undangan")) return;
+    var hash=String(window.location.hash||"").replace(/^#\/?/,"").replace(/\/+$/,"").toLowerCase();
+    if(hash==="admin") window.location.replace("assets/admin.html");
+    else if(hash==="dashboard"||hash==="dashboard-user") window.location.replace("assets/dashboard.html");
+  }
+  ruteLama();
+  window.addEventListener("hashchange",ruteLama);
+})();
+</script>
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-1">
 </head>
 <body data-page="landing">
 <a class="skip-link" href="#atas">Lewati ke isi halaman</a>
@@ -770,8 +787,8 @@
     </div>
   </div>
 </div>
-<script src="assets/js/data-bersama.js"></script>
-<script src="assets/js/tamu.js"></script>
-<script src="assets/js/landing.js"></script>
+<script src="assets/js/data-bersama.js?v=20261220-1"></script>
+<script src="assets/js/tamu.js?v=20261220-1"></script>
+<script src="assets/js/landing.js?v=20261220-1"></script>
 </body>
 </html>

@@ -787,6 +787,12 @@
   }
   function decodePayload(text){
     try{
+      if(!text) return null;
+      /* link yang sempat tersalin lewat chat bisa kena spasi atau
+         ter-encode sekali lagi, rapikan dulu sebelum dibaca */
+      text=String(text).replace(/\s+/g,"");
+      try{ text=decodeURIComponent(text); }catch(e){}
+      text=text.replace(/ /g,"+");
       if(!text||text.length>24000) return null;
       var payload=JSON.parse(b64urlDecode(text));
       if(Array.isArray(payload)&&payload[0]===3){
@@ -864,7 +870,15 @@
     return document.body&&document.body.getAttribute("data-page")==="landing"?"":"../index.html";
   }
   function guestUrl(slugUndangan,draft,link){
-    return pageBaseUrl()+"?u="+encodePayload(draft,link.name,link.slug,slugUndangan);
+    /* Nama tamu dan slug undangan ikut ditulis terang di alamat sebagai
+       cadangan: kalau isi terbawa (?u=) gagal dibaca di perangkat tamu,
+       undangan tetap terbuka dengan nama tamu yang benar, bukan landing
+       polos tanpa nama. */
+    var url=pageBaseUrl()+"?u="+encodePayload(draft,link.name,link.slug,slugUndangan)+
+      "&nama="+encodeURIComponent(link.name);
+    if(slugUndangan) url+="&undangan="+encodeURIComponent(slugUndangan);
+    if(link.slug) url+="&tamu="+encodeURIComponent(link.slug);
+    return url;
   }
   function waText(draft,link,url){
     var bride=shortName(draft.content.bride,"Mempelai wanita");
@@ -1211,9 +1225,14 @@
     }
   }
   function openGuestInvitation(context,opener){
-    if(!guestOpener) return false;
-    guestOpener(context,opener||null);
-    return true;
+    if(!guestOpener||!context||!context.draft) return false;
+    try{
+      guestOpener(context,opener||null);
+      return true;
+    }catch(e){
+      /* pemanggil memakai jalan cadangan membuka link undangannya */
+      return false;
+    }
   }
   window.TepianKasih={
     storageKey:STORAGE_KEY,accounts:ACCOUNTS,templates:TEMPLATES,packages:PACKAGES,
@@ -1291,8 +1310,22 @@
         linkSlug:order.links.length?order.links[0].slug:"",countOpen:false},opener||null);
     },
     openOrderGuest:function(order,link,opener){
-      openGuestInvitation({kind:"order",id:order.id,draft:orderDraftLike(order),localDraft:order,
+      return openGuestInvitation({kind:"order",id:order.id,draft:orderDraftLike(order),localDraft:order,
         guestName:link.name,linkSlug:link.slug,countOpen:true},opener||null);
+    },
+    /* alamat undangan untuk tombol preview admin: jalan cadangan kalau
+       tampilan undangan di halaman yang sama gagal dibuka */
+    previewUrl:function(kind,id){
+      if(kind==="account"){
+        var account=ACCOUNTS[id],draft=state.accounts[id];
+        if(!account||!draft) return "";
+        return guestUrl(account.slug,draft,
+          draft.links.length?draft.links[0]:{name:"Bapak/Ibu/Saudara/i",slug:"tamu"});
+      }
+      var order=state.orders.filter(function(o){return o.id===id;})[0];
+      if(!order) return "";
+      return guestUrl("",orderDraftLike(order),
+        order.links.length?order.links[0]:{name:"Bapak/Ibu/Saudara/i",slug:"tamu"});
     },
     getAdminWhatsapp:function(){ return state.settings?state.settings.adminWhatsapp:""; },
     setAdminWhatsapp:function(value){

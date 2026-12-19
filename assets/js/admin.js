@@ -327,8 +327,12 @@
       pantauList.innerHTML=visible.map(pantauItemHTML).join("");
       pantauList.querySelectorAll("[data-pantau-preview]").forEach(function(btn){
         btn.addEventListener("click",function(){
-          if(!TK.openPreview("account",btn.getAttribute("data-pantau-preview"),btn))
-            pantauStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
+          var id=btn.getAttribute("data-pantau-preview");
+          if(TK.openPreview("account",id,btn)) return;
+          /* jalan cadangan: buka alamat undangannya langsung */
+          var url=TK.previewUrl?TK.previewUrl("account",id):"";
+          if(url) window.location.href=url;
+          else pantauStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
         });
       });
       pantauList.querySelectorAll("[data-pantau-bayar]").forEach(function(btn){
@@ -433,8 +437,11 @@
         el.querySelector("output").textContent=lastUrl;
       }
       el.querySelector('[data-aksi="preview"]').addEventListener("click",function(){
-        if(!TK.openPreview(row.kind,row.id,this))
-          adminStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
+        if(TK.openPreview(row.kind,row.id,this)) return;
+        /* jalan cadangan: buka alamat undangannya langsung */
+        var url=TK.previewUrl?TK.previewUrl(row.kind,row.id):"";
+        if(url) window.location.href=url;
+        else adminStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
       });
       el.querySelector('[data-aksi="tautan"]').addEventListener("click",function(){
         el.querySelector(".oi-link").classList.toggle("show");
