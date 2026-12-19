@@ -1869,6 +1869,92 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
 }
 @media print{.ud-page[hidden]{display:block!important}.ud-preview-fab{display:none!important}}
 
+/* ---------- perbaikan tes live: tab terpisah, navigasi menetap, kontras ---------- */
+/* Hanya halaman tab terpilih yang tampil, di semua lebar layar. Preview tidak
+   lagi ikut berdampingan di Edit dan tidak melayang menutupi halaman lain. */
+#dashboardUser .ud-page[hidden]{display:none!important;visibility:hidden!important}
+#dashboardUser .ud-preview-fab,#dashboardUser .ud-preview-panel{display:none!important}
+#dashboardUser .ud-page[data-ud-page="edit"],
+#dashboardUser .ud-page[data-ud-page="preview"]{width:100%;max-width:980px;margin-inline:auto}
+#dashboardUser .ud-main-grid{grid-template-columns:minmax(0,1fr);justify-content:center}
+#udPreviewSlotEdit{display:none!important}
+#udPreviewSlotPage .ud-preview-card{position:static;max-height:none;overflow:visible}
+#dashboardUser .ud-gallery-grid>p{grid-column:1/-1;margin:0}
+
+/* Navigasi tab selalu terlihat: menempel di atas pada laptop/desktop,
+   navbar bawah tetap pada Android termasuk mode desktop ~980px. */
+#dashboardUser .ud-menu{visibility:visible;opacity:1;pointer-events:auto;z-index:90}
+@media (min-width:981px){
+  #dashboardUser .ud-menu{position:sticky;top:12px;left:auto;bottom:auto;
+    transform:none;width:min(820px,100%);margin:0 auto 24px}
+}
+@media (max-width:980px){
+  #dashboardUser .ud-menu{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)}
+  #dashboardUser .ud-page[data-ud-page="edit"]{padding-bottom:0}
+}
+
+/* Judul login admin dan panel admin: setiap kata terbaca jelas. */
+#admin .admin-gate-card{color:#20261f}
+#admin .admin-gate-card .login-brand b{color:#123f33}
+#admin .admin-gate-card .login-brand small{color:#46523f}
+#admin .admin-gate-card h2{color:#123f33}
+#admin .admin-gate-card h2 em{color:#93401f}
+#admin .admin-gate-note{color:#46523f}
+#admin .admin-head h2{color:#fffaf0;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+#admin .admin-head h2 em{color:#f2dcab}
+#admin .lead{color:#dbe3c9}
+#admin .lokal-badge{color:#f2dcab;border-color:#c9a95c;background:rgba(251,247,236,.06)}
+#admin .pantau-card h3,#admin .admin-card h3{color:#123f33}
+#admin .pantau-head p,#admin .admin-card .sub{color:#46523f}
+#admin .pantau-detail h4{color:#20261f}
+#admin .stat b{color:#ffffff}
+#admin .stat span{color:#dbe3c9}
+
+/* Kartu login contoh tidak lagi punya scrollbar menempel di tepi;
+   halaman loginnya sendiri yang bergulir bila layar pendek. */
+.login-card{max-height:none;overflow:visible;scrollbar-gutter:auto}
+.user-overlay{align-items:center}
+
+/* Tombol Login Google di navbar landing tidak terpotong di lebar mana pun. */
+.nav .brand,.nav .btn{flex:none}
+.nav nav{min-width:0}
+.nav-login{flex:none;max-width:100%}
+.nav-login span{white-space:nowrap}
+@media (min-width:1101px) and (max-width:1400px){
+  .nav{gap:12px}
+  .nav nav a{padding-inline:6px;font-size:.88rem}
+  .brand small{display:none}
+  .nav-login{padding-inline:12px;font-size:.88rem}
+}
+@media (max-width:1100px){
+  .nav nav{max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain}
+  .nav nav .nav-login{grid-column:1/-1;width:100%;justify-content:flex-start;
+    min-height:50px;padding:12px 16px;border-radius:12px;font-size:1rem}
+}
+
+/* Aksen kartu harga mengikuti namanya, termasuk lencana dan tombolnya. */
+.harga-grid{margin-top:30px}
+.plan-perunggu::before{background:linear-gradient(90deg,transparent,#e0a06a,transparent)}
+.plan-perunggu::after{border-color:#e8c39a;background:rgba(224,160,106,.28)}
+.plan-perunggu .btn{background:linear-gradient(135deg,#b57a4e,#7c4a2a);
+  border-color:#5d351e;color:#fff6e8}
+.plan-perunggu .btn:hover{background:linear-gradient(135deg,#c48758,#8a5636)}
+.plan-perak::before{background:linear-gradient(90deg,transparent,#8fa3ab,transparent)}
+.plan-perak::after{border-color:#8fa3ab;background:rgba(143,163,171,.28)}
+.plan-perak .favorit{background:linear-gradient(120deg,#f7f9f9,#c7d2d6);
+  color:#1d2b31;border:1px solid #8fa3ab;
+  box-shadow:0 10px 20px -10px rgba(38,52,58,.65),inset 0 1px 0 #ffffff}
+.plan-perak .btn,.plan.unggul.plan-perak .btn{
+  background:linear-gradient(135deg,#3d565f,#22363e);
+  border-color:#16262c;color:#ffffff}
+.plan-perak .btn:hover,.plan.unggul.plan-perak .btn:hover{
+  background:linear-gradient(135deg,#4a666f,#2b424b)}
+.plan-emas::before{background:linear-gradient(90deg,transparent,#8a6a1f,transparent)}
+.plan-emas::after{border-color:#8a6a1f;background:rgba(255,248,220,.45)}
+.plan-emas .btn{background:linear-gradient(135deg,#f0d27a,#c69c3d);
+  border-color:#8a6a1f;color:#33250a}
+.plan-emas .btn:hover{background:linear-gradient(135deg,#f6dd96,#d3ab4c)}
 </style>
 </head>
 <body>
@@ -5302,7 +5388,7 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
         renderLoginAccounts();
         loginOverlay.hidden=false;
       }
-      document.title=currentAccount()?"Dashboard User — TepianKasih":"Login Dashboard User — TepianKasih";
+      document.title=currentAccount()?dashboardTitle(currentUdPage):"Login Dashboard User — TepianKasih";
     }else{
       dashboard.hidden=true;
       loginOverlay.hidden=true;
@@ -5353,15 +5439,17 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
   var UD_PAGE_OF={udSummaryCard:"undangan",udTemplateCard:"edit",udEditCard:"edit",
     udColorCard:"edit",udPreviewCard:"preview",udPaymentCard:"preview",
     udGuestCard:"link",udRsvpCard:"rsvp",udHelpCard:"bantuan"};
+  var UD_PAGE_TITLES={undangan:"Undangan",edit:"Edit",preview:"Preview",
+    link:"Link Khusus",rsvp:"RSVP",bantuan:"Bantuan"};
+  function dashboardTitle(page){
+    return "Dashboard User TepianKasih — "+(UD_PAGE_TITLES[page]||UD_PAGE_TITLES.undangan);
+  }
   function placePreviewCard(){
     var card=document.getElementById("udPreviewCard");
-    var slotEdit=document.getElementById("udPreviewSlotEdit");
     var slotPage=document.getElementById("udPreviewSlotPage");
-    if(!card||!slotEdit||!slotPage) return;
-    /* Laptop: preview menempel di samping form Edit. Android: preview di halamannya sendiri. */
-    var desktop=window.matchMedia("(min-width:981px)").matches;
-    var target=desktop&&currentUdPage==="edit"?slotEdit:slotPage;
-    if(card.parentNode!==target) target.appendChild(card);
+    if(!card||!slotPage) return;
+    /* Preview hanya tinggal di halaman Preview, di semua lebar layar. */
+    if(card.parentNode!==slotPage) slotPage.appendChild(card);
   }
   function showUdPage(page,options){
     options=options||{};
@@ -5375,15 +5463,11 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
     });
     placePreviewCard();
     var fab=document.getElementById("udPreviewFab");
-    if(fab) fab.classList.toggle("tersembunyi",page!=="edit");
-    if(page!=="edit"){
-      var panel=document.getElementById("udPreviewPanel");
-      if(panel&&!panel.hidden){
-        panel.hidden=true;
-        if(fab){ fab.setAttribute("aria-expanded","false");
-          if(fab.lastChild) fab.lastChild.textContent="Lihat Preview"; }
-      }
-    }
+    var panel=document.getElementById("udPreviewPanel");
+    if(fab){ fab.classList.add("tersembunyi"); fab.setAttribute("aria-expanded","false"); }
+    if(panel) panel.hidden=true;
+    if(routeFromHash()==="dashboard"&&currentAccount()&&!dashboard.hidden)
+      document.title=dashboardTitle(page);
     if(page==="edit"&&typeof autoGrowAll==="function")
       window.requestAnimationFrame(autoGrowAll);
     if(options.scroll!==false) window.scrollTo({top:0,behavior:"instant"});
@@ -5470,6 +5554,7 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
     loginOverlay.hidden=true;
     dashboard.hidden=false;
     showUdPage("undangan",{scroll:false});
+    document.title=dashboardTitle("undangan");
     renderNav(); renderForm(); syncColorInputs(); renderDynamic();
     if(scroll){
       window.scrollTo({top:0,behavior:"auto"});
