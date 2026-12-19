@@ -97,7 +97,7 @@
       return {kind:"account",id:id,account:account,draft:draft,inv:draft,
         template:TK.templateById(draft.templateId),status:TK.statusKey(draft),
         loggedIn:state().session===id,
-        names:shortName(draft.content.bride,"Mempelai wanita")+" & "+shortName(draft.content.groom,"Mempelai pria")};
+        names:TK.fullNames(draft)};
     });
   }
   function allInvitations(){
@@ -107,7 +107,7 @@
     });
     state().orders.forEach(function(o){
       rows.push({kind:"order",id:o.id,
-        label:shortName(o.wanita,"Mempelai wanita")+" & "+shortName(o.pria,"Mempelai pria")+
+        label:(o.wanita||"Mempelai wanita")+" & "+(o.pria||"Mempelai pria")+
           (o.source==="form"?" (dari form pesanan)":" (data contoh lama)"),
         draft:TK.orderDraftLike(o),inv:o,package:o.package,status:TK.statusKey(o),order:o});
     });
@@ -247,7 +247,7 @@
   }
   function pantauItemHTML(row){
     var draft=row.draft,c=draft.content;
-    var location=[c.resepsiVenue||c.akadVenue,c.resepsiCity||c.akadCity].filter(Boolean).join(", ")||"Lokasi menyusul";
+    var location=TK.locationSummary(draft);
     var limits=TK.packages[draft.package];
     var linkNames=draft.links.slice(0,3).map(function(l){ return l.name; }).join(", ");
     if(draft.links.length>3) linkNames+=", dan "+(draft.links.length-3)+" lainnya";
@@ -390,16 +390,16 @@
       el.className="order-item";
       var sumber=row.kind==="account"?"Dashboard user":(row.order.source==="form"?"Dari form pesanan":"Data contoh lama");
       var pemesan=row.kind==="account"?TK.accounts[row.id].name:row.order.pemesan;
-      var tanggal=draft.content.akadDate,kota=draft.content.resepsiCity||draft.content.akadCity;
+      var tanggal=draft.content.akadDate;
+      var lokasi=row.kind==="account"?TK.locationSummary(draft):(row.order.kota||"");
       var active=TK.activeInfo(inv);
-      el.innerHTML='<div class="oi-top"><h4>'+esc(shortName(draft.content.bride,"Mempelai wanita"))+
-        ' &amp; '+esc(shortName(draft.content.groom,"Mempelai pria"))+'</h4>'+
+      el.innerHTML='<div class="oi-top"><h4>'+esc(TK.fullNames(draft))+'</h4>'+
         '<span class="status-tag st-'+esc(row.status)+'">'+esc(STATUS_LABEL[row.status])+'</span></div>'+
         '<p class="oi-meta">'+esc(sumber)+' · Pemesan: '+esc(pemesan||"-")+' · '+
         esc(row.package)+": "+esc(TK.packages[row.package].priceText)+
         ' · masa aktif '+active.months+' bulan'+
         (row.package==="Emas"?" · Prioritas Emas":"")+'<br>'+
-        'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(kota?" · "+esc(kota):"")+
+        'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(lokasi?" · "+esc(lokasi):"")+
         '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
         '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
         '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
@@ -433,7 +433,8 @@
         el.querySelector("output").textContent=lastUrl;
       }
       el.querySelector('[data-aksi="preview"]').addEventListener("click",function(){
-        TK.openPreview(row.kind,row.id,this);
+        if(!TK.openPreview(row.kind,row.id,this))
+          adminStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
       });
       el.querySelector('[data-aksi="tautan"]').addEventListener("click",function(){
         el.querySelector(".oi-link").classList.toggle("show");

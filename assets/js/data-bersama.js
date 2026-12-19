@@ -904,6 +904,29 @@
     if(panggilan&&panggilan.trim()) return panggilan.trim();
     return shortName(which==="bride"?c.bride:c.groom,which==="bride"?"Mempelai wanita":"Mempelai pria");
   }
+  /* Nama lengkap untuk ringkasan dashboard dan pantauan admin, supaya
+     perubahan nama mempelai dari editor terlihat apa adanya. Sampul
+     undangan tetap memakai nama panggilan lewat displayShort. */
+  function fullNames(draft){
+    var c=(draft&&draft.content)||{};
+    return (String(c.bride||"").trim()||"Mempelai wanita")+" & "+
+      (String(c.groom||"").trim()||"Mempelai pria");
+  }
+  /* Lokasi ringkasan menyebut akad dan resepsi bila tempatnya beda,
+     supaya perubahan lokasi mana pun dari editor terlihat benar. */
+  function locationSummary(draft){
+    var c=(draft&&draft.content)||{};
+    var akad=[c.akadVenue,c.akadCity].filter(Boolean).join(", ");
+    var resepsi=[c.resepsiVenue,c.resepsiCity].filter(Boolean).join(", ");
+    if(akad&&resepsi&&akad!==resepsi) return "Akad di "+akad+" · Resepsi di "+resepsi;
+    return akad||resepsi||"Lokasi menyusul";
+  }
+  function latestUcapan(draft){
+    var rsvp=(draft&&draft.rsvp)||[];
+    for(var i=0;i<rsvp.length;i++)
+      if(rsvp[i].message&&!rsvp[i].hidden) return rsvp[i].message;
+    return "";
+  }
   function fontFamilyOf(draft){
     return draft.content.fontStyle==="modern"?"'Palatino Linotype',Palatino,Georgia,serif":
       draft.content.fontStyle==="sederhana"?"'Segoe UI',system-ui,-apple-system,sans-serif":"Georgia,'Times New Roman',serif";
@@ -1211,6 +1234,7 @@
     normalizeWhatsapp:normalizeWhatsapp,setText:setText,notifyChanged:notifyChanged,
     orderDraftLike:orderDraftLike,decodePayload:decodePayload,accountBySlug:accountBySlug,
     guestUrl:guestUrl,waText:waText,hasFeature:hasFeature,displayShort:displayShort,
+    fullNames:fullNames,locationSummary:locationSummary,latestUcapan:latestUcapan,
     fontFamilyOf:fontFamilyOf,ornamentOf:ornamentOf,invitationHTML:invitationHTML,
     closingHTML:closingHTML,copyText:copyText,downloadFile:downloadFile,toCSV:toCSV,
     downloadICS:downloadICS,linkAllowed:linkAllowed,

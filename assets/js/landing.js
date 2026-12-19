@@ -697,11 +697,25 @@
 
 (function(){
   "use strict";
-  var hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();
-  if(hash==="dashboard"||hash==="dashboard-user"){
-    window.location.replace("assets/dashboard.html");
-    return;
+  /* Rute lama di root tidak lagi merender dashboard atau admin di index.
+     Index khusus landing, jadi arahkan ke file halamannya masing masing.
+     Link Khusus tamu (?u=...) tetap dibuka sebagai undangan tamu. */
+  function legacyRoute(){
+    var params=new URLSearchParams(window.location.search);
+    if(params.get("u")||params.get("d")||params.get("undangan")) return false;
+    var hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();
+    if(hash==="dashboard"||hash==="dashboard-user"){
+      window.location.replace("assets/dashboard.html");
+      return true;
+    }
+    if(hash==="admin"){
+      window.location.replace("assets/admin.html");
+      return true;
+    }
+    return false;
   }
+  if(legacyRoute()) return;
+  window.addEventListener("hashchange",legacyRoute);
   var TK=window.TepianKasih;
   var btn=document.getElementById("navLoginBtn");
   if(!TK||!btn) return;

@@ -6,6 +6,7 @@
   var esc=TK.esc,shortName=TK.shortName,formatDate=TK.formatDate,formatTime=TK.formatTime;
   var templateById=TK.templateById,activeInfo=TK.activeInfo,isActiveExpired=TK.isActiveExpired;
   var hasFeature=TK.hasFeature,displayShort=TK.displayShort,fontFamilyOf=TK.fontFamilyOf;
+  var latestUcapan=TK.latestUcapan,fullNames=TK.fullNames;
   var ornamentOf=TK.ornamentOf,ornamentSVG=TK.ornamentSVG,applyColors=TK.applyColors;
   var invitationHTML=TK.invitationHTML,closingHTML=TK.closingHTML,copyText=TK.copyText;
   var downloadICS=TK.downloadICS,normalizePackageName=TK.normalizePackageName;
@@ -16,7 +17,7 @@
   function renderDynamic(){ TK.renderDashboard(); }
   var guestOverlay=document.getElementById("guestOverlay");
   if(!guestOverlay) return;
-  var lastGuestFocus=null,guestContext=null,guestRsvpChoice="";
+  var lastGuestFocus=null,guestContext=null,guestRsvpChoice="",titleBeforeGuest="";
 
   /* ---------- musik contoh ---------- */
   var musicState={ctx:null,timer:null,row:null,button:null,index:0,kind:null,audio:null};
@@ -208,6 +209,8 @@
     document.getElementById("guestWish").value="";
     setText("guestStatus","");
     document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    if(guestOverlay.hidden) titleBeforeGuest=document.title;
+    document.title="Undangan "+fullNames(draft)+" untuk "+context.guestName;
     guestOverlay.hidden=false; guestOverlay.scrollTop=0;
     document.body.style.overflow="hidden";
     if(context.countOpen&&context.localDraft&&!expired){
@@ -223,9 +226,14 @@
     stopMusic();
     guestOverlay.hidden=true;
     document.body.style.overflow="";
-    if(/[?&](undangan|d|u)=/.test(window.location.search)&&window.history&&window.history.replaceState){
-      window.history.replaceState(null,"",window.location.pathname+"#beranda");
-      applyRoute({scroll:false});
+    if(titleBeforeGuest) document.title=titleBeforeGuest;
+    titleBeforeGuest="";
+    guestContext=null;
+    /* Undangan yang dibuka langsung dari Link Khusus: bersihkan alamatnya
+       supaya kembali ke halaman di bawahnya, landing, dashboard, atau admin. */
+    if(/[?&](undangan|d|u|tamu|nama)=/.test(window.location.search)&&window.history&&window.history.replaceState){
+      var page=document.body?document.body.getAttribute("data-page"):"";
+      window.history.replaceState(null,"",window.location.pathname+(page==="landing"?"#beranda":""));
     }
     if(lastGuestFocus&&document.contains(lastGuestFocus)) lastGuestFocus.focus();
   }

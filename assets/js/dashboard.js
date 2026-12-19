@@ -12,6 +12,7 @@
   var hasFeature=TK.hasFeature,linkAllowed=TK.linkAllowed,applyColors=TK.applyColors;
   var ornamentSVG=TK.ornamentSVG,ornamentOf=TK.ornamentOf,fontFamilyOf=TK.fontFamilyOf;
   var displayShort=TK.displayShort,invitationHTML=TK.invitationHTML,closingHTML=TK.closingHTML;
+  var fullNames=TK.fullNames,locationSummary=TK.locationSummary;
   var guestUrl=TK.guestUrl,waText=TK.waText,copyText=TK.copyText,downloadFile=TK.downloadFile;
   var toCSV=TK.toCSV,uid=TK.uid,slugify=TK.slugify,normalizeHex=TK.normalizeHex;
   var safeImageSrc=TK.safeImageSrc,setText=TK.setText,limitText=TK.limitText;
@@ -661,11 +662,7 @@
       setText("udHelpStatus","Nomor WhatsApp admin belum diatur, jadi chat belum bisa dibuka. Admin: buka panel admin, isi nomor di Pengaturan WhatsApp admin, lalu simpan. Setelah itu tombol ini langsung membuka WhatsApp.");
     }
   }
-  function latestUcapan(draft){
-    for(var i=0;i<draft.rsvp.length;i++)
-      if(draft.rsvp[i].message&&!draft.rsvp[i].hidden) return draft.rsvp[i].message;
-    return "";
-  }
+  var latestUcapan=TK.latestUcapan;
   function renderNextStep(draft,key){
     var c=draft.content;
     var lengkap=!!(c.bride&&c.groom&&c.akadDate&&(c.resepsiVenue||c.akadVenue)&&(c.resepsiCity||c.akadCity));
@@ -738,8 +735,9 @@
     var tpl=templateById(draft.templateId),c=draft.content;
     var brideShort=displayShort(draft,"bride"),groomShort=displayShort(draft,"groom");
     var names=brideShort+" & "+groomShort;
+    var namesFull=fullNames(draft);
     var dateText=formatDate(c.akadDate,true);
-    var location=[c.resepsiVenue||c.akadVenue,c.resepsiCity||c.akadCity].filter(Boolean).join(", ")||"Lokasi menyusul";
+    var location=locationSummary(draft);
     var key=statusKey(draft),limits=PACKAGES[draft.package];
     var totalOpens=draft.links.reduce(function(sum,l){ return sum+l.opens; },0);
 
@@ -757,7 +755,7 @@
     var active=activeInfo(draft);
     status.textContent=STATUS_LABEL[key];
     status.className="ud-status"+(key==="aktif"?"":key==="habis"?" habis":" draft");
-    setText("udInviteNames",names);
+    setText("udInviteNames",namesFull);
     setText("udInviteIntro",
       key==="habis"?"Masa aktif undanganmu sudah habis dan undangan untuk tamu sudah ditutup. Hubungi admin TepianKasih untuk memperpanjangnya.":
       key==="aktif"?"Undanganmu sudah terbit dan siap dibagikan ke tamu. Hitung mundur masa aktifnya sedang berjalan; kamu tetap bisa mengubah isi dan warnanya.":
@@ -810,7 +808,7 @@
     syncPreviewPanel();
     tickCountdowns();
 
-    setText("udPayNames",names);
+    setText("udPayNames",namesFull);
     setText("udPayTemplate",tpl.name);
     setText("udPayPackage",draft.package+": "+limits.priceText);
     setText("udPayActive",active.summary);
@@ -871,27 +869,37 @@
   }
   window.addEventListener("resize",syncBottomNavViewport);
   syncBottomNavViewport();
+  function applyContentEdit(draft,id,value){
+    var key=FIELD_MAP[id],old=draft.content[key];
+    draft.content[key]=value;
+    /* kolom utama di atas ikut mengisi resepsi bila resepsi belum diubah sendiri */
+    var pair={akadDate:"resepsiDate",akadVenue:"resepsiVenue",akadCity:"resepsiCity"}[key];
+    if(pair&&(id==="udDate"||id==="udVenue"||id==="udCity")&&
+       (!draft.content[pair]||draft.content[pair]===old))
+      draft.content[pair]=value;
+    /* nama panggilan yang masih sama dengan kata pertama nama lama ikut
+       berubah, supaya sampul dan ringkasan tidak menampilkan nama lama.
+       Nama panggilan yang memang ditulis beda tidak diganggu. */
+    var shortKey={bride:"brideShort",groom:"groomShort"}[key];
+    if(shortKey&&draft.content[shortKey]&&
+       draft.content[shortKey].trim()===shortName(old,""))
+      draft.content[shortKey]=shortName(value,"");
+  }
   Object.keys(FIELD_MAP).forEach(function(id){
     var el=document.getElementById(id);
     if(!el) return;
     el.addEventListener("input",function(){
       var draft=currentDraft();
       if(!draft) return;
-      var key=FIELD_MAP[id],old=draft.content[key];
-      draft.content[key]=this.value;
+      applyContentEdit(draft,id,this.value);
       autoGrow(this);
-      /* kolom utama di atas ikut mengisi resepsi bila resepsi belum diubah sendiri */
-      var pair={akadDate:"resepsiDate",akadVenue:"resepsiVenue",akadCity:"resepsiCity"}[key];
-      if(pair&&(id==="udDate"||id==="udVenue"||id==="udCity")&&
-         (!draft.content[pair]||draft.content[pair]===old))
-        draft.content[pair]=this.value;
       markDraftSaved("Perubahan tersimpan otomatis. Preview langsung berubah.");
       scheduleRenderDynamic();
     });
     el.addEventListener("change",function(){
       var draft=currentDraft();
       if(!draft) return;
-      draft.content[FIELD_MAP[id]]=this.value;
+      applyContentEdit(draft,id,this.value);
       markDraftSaved("Perubahan tersimpan otomatis. Preview langsung berubah.");
       scheduleRenderDynamic();
     });
