@@ -1,0 +1,341 @@
+(function(){
+  "use strict";
+  var TK=window.TepianKasih;
+  if(!TK) return;
+  var MUSIC=TK.music,FEATURE_RANK=TK.featureRank,ACCOUNTS=TK.accounts;
+  var esc=TK.esc,shortName=TK.shortName,formatDate=TK.formatDate,formatTime=TK.formatTime;
+  var templateById=TK.templateById,activeInfo=TK.activeInfo,isActiveExpired=TK.isActiveExpired;
+  var hasFeature=TK.hasFeature,displayShort=TK.displayShort,fontFamilyOf=TK.fontFamilyOf;
+  var ornamentOf=TK.ornamentOf,ornamentSVG=TK.ornamentSVG,applyColors=TK.applyColors;
+  var invitationHTML=TK.invitationHTML,closingHTML=TK.closingHTML,copyText=TK.copyText;
+  var downloadICS=TK.downloadICS,normalizePackageName=TK.normalizePackageName;
+  var packageForRank=TK.packageForRank,safeUrl=TK.safeUrl,setText=TK.setText,uid=TK.uid;
+  var slugify=TK.slugify,decodePayload=TK.decodePayload,accountBySlug=TK.accountBySlug;
+  var currentDraft=TK.currentDraft,saveState=TK.saveState,tickCountdowns=TK.tickCountdowns;
+  function state(){ return TK.getState(); }
+  function renderDynamic(){ TK.renderDashboard(); }
+  var guestOverlay=document.getElementById("guestOverlay");
+  if(!guestOverlay) return;
+  var lastGuestFocus=null,guestContext=null,guestRsvpChoice="";
+
+  /* ---------- musik contoh ---------- */
+  var musicState={ctx:null,timer:null,row:null,button:null,index:0,kind:null,audio:null};
+  function stopMusic(){
+    if(musicState.audio){ musicState.audio.pause(); musicState.audio=null; }
+    if(musicState.timer) window.clearInterval(musicState.timer);
+    musicState.timer=null;
+    if(musicState.row) musicState.row.classList.remove("playing");
+    if(musicState.button){
+      musicState.button.setAttribute("aria-pressed","false");
+      musicState.button.textContent="Putar";
+    }
+    musicState.row=null; musicState.button=null; musicState.kind=null;
+    stopGulir();
+  }
+  function playNote(frequency,type){
+    var ctx=musicState.ctx;
+    if(!ctx) return;
+    var osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type=type; osc.frequency.value=frequency;
+    gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.48);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime+0.5);
+  }
+  function toggleMusic(kind,row,button,statusId){
+    if(musicState.button===button&&musicState.timer){
+      stopMusic(); setText(statusId,"Musik contoh dijeda."); return;
+    }
+    stopMusic();
+    var music=MUSIC[kind]||MUSIC.tanpa;
+    if(!music.notes.length){ setText(statusId,"Undangan ini dipilih tanpa musik."); return; }
+    var AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass){ setText(statusId,"Perangkat ini belum bisa memutar musik contoh."); return; }
+    if(!musicState.ctx) musicState.ctx=new AudioContextClass();
+    if(musicState.ctx.state==="suspended") musicState.ctx.resume();
+    musicState.row=row; musicState.button=button; musicState.index=0; musicState.kind=kind;
+    if(row) row.classList.add("playing");
+    button.setAttribute("aria-pressed","true"); button.textContent="Jeda";
+    playNote(music.notes[0],music.type);
+    musicState.timer=window.setInterval(function(){
+      musicState.index=(musicState.index+1)%music.notes.length;
+      playNote(music.notes[musicState.index],music.type);
+    },540);
+    setText(statusId,"Memutar musik contoh: "+music.title+".");
+  }
+  var gulirTimer=null,gulirBtn=null;
+  function stopGulir(){
+    if(gulirTimer) window.clearInterval(gulirTimer);
+    gulirTimer=null;
+    if(gulirBtn){ gulirBtn.setAttribute("aria-pressed","false"); gulirBtn.textContent="Gulir otomatis"; }
+    gulirBtn=null;
+  }
+  function handleInvitationAction(event,draft,statusId,localRef){
+    var btn=event.target.closest("[data-inv-action]");
+    if(!btn||!draft) return;
+    var action=btn.getAttribute("data-inv-action");
+    var fiturAksi={"pilih-kado":"wishlist","konfirmasi-hadiah":"giftConfirm","gulir":"autoScroll"}[action];
+    if(fiturAksi&&!hasFeature(draft,fiturAksi)){
+      setText(statusId,"Fitur ini terkunci di paket "+normalizePackageName(draft.package,"Perunggu")+
+        ". Butuh paket "+packageForRank(FEATURE_RANK[fiturAksi])+".");
+      return;
+    }
+    if(action==="musik"){
+      if(safeUrl(draft.content.musicUrl)){
+        if(musicState.audio&&musicState.button===btn){ stopMusic(); setText(statusId,"Musik dijeda."); return; }
+        stopMusic();
+        var audio=new Audio(safeUrl(draft.content.musicUrl)); audio.loop=true;
+        musicState.audio=audio; musicState.button=btn; musicState.row=btn.closest("[data-music-row]");
+        if(musicState.row) musicState.row.classList.add("playing");
+        btn.setAttribute("aria-pressed","true"); btn.textContent="Jeda";
+        audio.play().then(function(){ setText(statusId,"Memutar musik pilihanmu."); })
+          .catch(function(){ stopMusic(); setText(statusId,"Musik pilihanmu belum bisa diputar dari tautan itu."); });
+        return;
+      }
+      toggleMusic(draft.content.music,btn.closest("[data-music-row]"),btn,statusId);
+    }else if(action==="kalender"){
+      downloadICS(draft);
+      setText(statusId,"Berkas kalender diunduh. Buka berkas itu untuk menyimpan tanggal acara.");
+    }else if(action==="salin-rekening"||action==="salin-ewallet"){
+      copyText(action==="salin-ewallet"?draft.content.ewalletNumber:draft.content.bankNumber).then(function(ok){
+        setText(statusId,ok?"Nomor amplop digital tersalin ✓":"Nomor belum bisa disalin otomatis.");
+      });
+    }else if(action==="pilih-kado"){
+      var kado=btn.getAttribute("data-kado");
+      if(localRef&&localRef.draft){
+        localRef.draft.wishlistChosen[kado]=localRef.guestName||"Tamu";
+        saveState();
+        if(currentDraft()===localRef.draft) renderDynamic();
+        refreshGuestSections();
+        setText(statusId,"Kado “"+kado+"” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama.");
+      }else{
+        setText(statusId,"Ini contoh dari link bersama, pilihan kado belum tercatat ke mempelai.");
+      }
+    }else if(action==="konfirmasi-hadiah"){
+      if(localRef&&localRef.draft){
+        var nama=localRef.guestName||"Tamu";
+        if(!localRef.draft.giftConfirmations.some(function(g){ return g.name===nama; }))
+          localRef.draft.giftConfirmations.push({name:nama,at:new Date().toISOString()});
+        saveState();
+        btn.setAttribute("aria-pressed","true");
+        setText(statusId,"Terima kasih, konfirmasi kirim hadiahmu tercatat di browser ini ✓");
+      }else{
+        setText(statusId,"Ini contoh dari link bersama, konfirmasi belum terkirim ke mempelai.");
+      }
+    }else if(action==="gulir"){
+      if(gulirTimer){ stopGulir(); setText(statusId,"Gulir otomatis berhenti."); return; }
+      gulirBtn=btn;
+      btn.setAttribute("aria-pressed","true"); btn.textContent="Berhenti gulir";
+      gulirTimer=window.setInterval(function(){
+        guestOverlay.scrollBy(0,2);
+        if(guestOverlay.scrollTop+guestOverlay.clientHeight>=guestOverlay.scrollHeight-4) stopGulir();
+      },30);
+      setText(statusId,"Undangan bergulir sendiri. Klik lagi untuk berhenti.");
+    }
+  }
+
+  /* ---------- undangan tamu dari link khusus ---------- */
+  function refreshGuestSections(){
+    if(!guestContext) return;
+    var draft=guestContext.draft;
+    var expired=isActiveExpired(draft);
+    var hidden=draft.payment==="dibayar"&&!draft.published;
+    var sections=document.getElementById("guestSections");
+    if(expired){
+      sections.innerHTML="";
+      document.getElementById("guestClosingWrap").innerHTML="";
+      document.querySelector(".guest-rsvp").hidden=true;
+    }else if(hidden){
+      sections.innerHTML='<div class="guest-hidden-note"><h3>Undangan sedang disembunyikan</h3>'+
+        '<p>Mempelai sedang menyembunyikan undangan ini. Silakan hubungi mempelai untuk kabar terbaru.</p></div>';
+      document.getElementById("guestClosingWrap").innerHTML="";
+      document.querySelector(".guest-rsvp").hidden=true;
+    }else{
+      sections.innerHTML=invitationHTML(draft,{forGuest:true,latestUcapan:latestUcapan(draft)});
+      document.getElementById("guestClosingWrap").innerHTML=closingHTML(draft);
+      document.querySelector(".guest-rsvp").hidden=draft.content.showRsvp==="tidak";
+      setText("guestRsvpTitle",draft.content.rsvpTitle||"Konfirmasi kehadiran");
+      setText("guestRsvpNote",draft.content.rsvpNote||"");
+    }
+    tickCountdowns();
+  }
+  function openGuestInvitation(context,opener){
+    var draft=context.draft,c=draft.content,tpl=templateById(draft.templateId);
+    guestContext=context; guestRsvpChoice="";
+    lastGuestFocus=opener||document.activeElement;
+    applyColors(document.getElementById("guestCard"),draft.colors);
+    var guestCard=document.getElementById("guestCard");
+    guestCard.classList.toggle("terbelah",hasFeature(draft,"wide"));
+    guestCard.classList.remove("terbuka");
+    guestOverlay.querySelector(".guest-shell").classList.toggle("lebar",hasFeature(draft,"wide"));
+    document.getElementById("guestWatermark").hidden=hasFeature(draft,"noWatermark")||isActiveExpired(draft);
+    setText("guestBarTitle","Undangan untuk "+context.guestName);
+    document.getElementById("guestOrn").innerHTML=ornamentSVG(ornamentOf(draft));
+    guestCard.style.fontFamily=fontFamilyOf(draft);
+    setText("guestCoverLabel",c.coverLabel||"Undangan pernikahan");
+    setText("guestGreeting",c.guestGreeting||"Kepada Yth. Bapak/Ibu/Saudara/i");
+    setText("guestOpenBtn",c.openButtonText||"Buka Undangan");
+    setText("guestBride",displayShort(draft,"bride"));
+    setText("guestGroom",displayShort(draft,"groom"));
+    setText("guestDate",formatDate(c.akadDate,true));
+    setText("guestName",context.guestName);
+    var expired=isActiveExpired(draft);
+    var active=activeInfo(draft);
+    document.getElementById("guestClosedOrn").innerHTML=ornamentSVG(ornamentOf(draft));
+    document.getElementById("guestClosed").hidden=!expired;
+    document.getElementById("guestCover").hidden=expired;
+    setText("guestClosedDetail",expired?"Masa aktif berakhir pada "+active.endText+".":"");
+    var banner=document.getElementById("guestBanner");
+    if(expired){
+      banner.hidden=true; banner.textContent="";
+    }else if(draft.payment!=="dibayar"){
+      banner.hidden=false;
+      banner.textContent="Preview contoh: undangan ini belum aktif karena belum ditandai lunas. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan. Isi teksnya ikut terbawa di link ini; foto unggahan tidak ikut.";
+    }else if(!draft.published){
+      banner.hidden=false;
+      banner.textContent="Undangan ini sudah dibayar contoh, tapi sedang disembunyikan oleh mempelai. Masa aktifnya tetap berjalan sampai "+active.endText+".";
+    }else{
+      banner.hidden=true; banner.textContent="";
+    }
+    setText("guestNote",expired
+      ?"Masa aktif undangan ini sudah habis."
+      :context.kind==="shared"
+      ?"Undangan contoh dari link khusus. RSVP dan ucapan dari perangkat ini belum kembali ke mempelai."
+      :"Contoh undangan dari Link Khusus tamu TepianKasih.");
+    refreshGuestSections();
+    document.getElementById("guestBody").hidden=true;
+    document.getElementById("guestWish").value="";
+    setText("guestStatus","");
+    document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    guestOverlay.hidden=false; guestOverlay.scrollTop=0;
+    document.body.style.overflow="hidden";
+    if(context.countOpen&&context.localDraft&&!expired){
+      context.localDraft.opens=(context.localDraft.opens||0)+1;
+      var link=context.localDraft.links.filter(function(l){ return l.slug===context.linkSlug; })[0];
+      if(link){ link.opens++; link.lastOpenedAt=new Date().toISOString(); }
+      saveState();
+      if(currentDraft()===context.localDraft) renderDynamic();
+    }
+    document.getElementById(expired?"guestCloseBtn":"guestOpenBtn").focus();
+  }
+  function closeGuestInvitation(){
+    stopMusic();
+    guestOverlay.hidden=true;
+    document.body.style.overflow="";
+    if(/[?&](undangan|d|u)=/.test(window.location.search)&&window.history&&window.history.replaceState){
+      window.history.replaceState(null,"",window.location.pathname+"#beranda");
+      applyRoute({scroll:false});
+    }
+    if(lastGuestFocus&&document.contains(lastGuestFocus)) lastGuestFocus.focus();
+  }
+  document.getElementById("guestCloseBtn").addEventListener("click",closeGuestInvitation);
+  document.getElementById("guestOpenBtn").addEventListener("click",function(){
+    if(guestContext&&isActiveExpired(guestContext.draft)) return;
+    var body=document.getElementById("guestBody");
+    body.hidden=false;
+    document.getElementById("guestCard").classList.add("terbuka");
+    window.setTimeout(function(){
+      body.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    },60);
+  });
+  document.querySelectorAll(".guest-rsvp-btn").forEach(function(button){
+    button.addEventListener("click",function(){
+      guestRsvpChoice=this.getAttribute("data-guest-rsvp");
+      document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){
+        b.setAttribute("aria-pressed",b===button?"true":"false");
+      });
+      setText("guestStatus","Pilihan kehadiran: "+guestRsvpChoice+".");
+    });
+  });
+  document.getElementById("guestSendBtn").addEventListener("click",function(){
+    if(guestContext&&isActiveExpired(guestContext.draft)){
+      setText("guestStatus","Masa aktif undangan sudah habis, RSVP dan ucapan sudah ditutup.");
+      return;
+    }
+    var wish=document.getElementById("guestWish").value.trim();
+    if(!guestRsvpChoice&&!wish){
+      setText("guestStatus","Pilih kehadiran atau tulis ucapan dulu ya.");
+      return;
+    }
+    if(guestContext&&guestContext.localDraft){
+      var draft=guestContext.localDraft;
+      var statusMap={"Hadir":"ya","Masih ragu":"ragu","Tidak hadir":"tidak"};
+      var existing=draft.rsvp.filter(function(r){ return r.name===guestContext.guestName; })[0];
+      if(existing){
+        if(guestRsvpChoice) existing.status=statusMap[guestRsvpChoice];
+        if(wish){ existing.message=wish; existing.hidden=false; }
+      }else{
+        draft.rsvp.unshift({id:uid("rsvp"),name:guestContext.guestName,
+          status:statusMap[guestRsvpChoice]||"ragu",message:wish,hidden:false});
+      }
+      saveState();
+      if(currentDraft()===draft) renderDynamic();
+      refreshGuestSections();
+      setText("guestStatus","Terima kasih. RSVP dan ucapanmu tercatat di browser ini dan tampil di dashboard mempelai contoh ✓");
+    }else{
+      setText("guestStatus","Terima kasih. Ini contoh dari link bersama, jadi RSVP dan ucapanmu belum terkirim ke mempelai.");
+    }
+  });
+  document.getElementById("guestSections").addEventListener("click",function(e){
+    if(!guestContext) return;
+    handleInvitationAction(e,guestContext.draft,"guestStatus",
+      guestContext.localDraft?{draft:guestContext.localDraft,guestName:guestContext.guestName}:null);
+  });
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"){
+      if(!guestOverlay.hidden){ closeGuestInvitation(); return; }
+      return;
+    }
+    if(event.key!=="Tab") return;
+    var overlay=!guestOverlay.hidden?guestOverlay:null;
+    if(!overlay) return;
+    var focusables=Array.prototype.filter.call(
+      overlay.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'),
+      function(el){ return !el.hidden&&el.offsetParent!==null; });
+    if(!focusables.length) return;
+    var first=focusables[0],last=focusables[focusables.length-1];
+    if(event.shiftKey&&document.activeElement===first){ event.preventDefault(); last.focus(); }
+    else if(!event.shiftKey&&document.activeElement===last){ event.preventDefault(); first.focus(); }
+  });
+
+  TK.stopMusic=stopMusic;
+  TK.handleInvitationAction=handleInvitationAction;
+  TK.closeGuestInvitation=closeGuestInvitation;
+  TK.registerGuestOpener(openGuestInvitation);
+  TK.onActiveTick(function(){
+    if(guestContext&&isActiveExpired(guestContext.draft)){
+      var closed=document.getElementById("guestClosed");
+      if(closed&&closed.hidden){
+        var closedContext={};
+        Object.keys(guestContext).forEach(function(k){ closedContext[k]=guestContext[k]; });
+        closedContext.countOpen=false;
+        openGuestInvitation(closedContext,lastGuestFocus);
+      }else if(closed&&!closed.hidden){
+        setText("guestClosedDetail","Masa aktif berakhir pada "+activeInfo(guestContext.draft).endText+".");
+      }
+    }
+  });
+
+  /* Link Khusus yang dibuka langsung menampilkan undangan tamu. */
+    var params=new URLSearchParams(window.location.search);
+    if(params.get("u")||params.get("d")||params.get("undangan")||params.get("tamu")||window.location.hash==="#undangan-tamu"){
+      var shared=decodePayload(params.get("u")||params.get("d")||"");
+      var account=accountBySlug(params.get("undangan")||"")||
+        (shared&&shared.accountId?ACCOUNTS[shared.accountId]:null);
+      var guestName=params.get("nama")||(shared&&shared.guestName)||"Bapak/Ibu/Saudara/i";
+      var linkSlug=slugify(params.get("tamu")||(shared&&shared.guestSlug)||guestName);
+      if(account&&state().accounts[account.id].links.some(function(l){ return l.slug===linkSlug; })){
+        /* dibuka di browser yang sama: pakai data terbaru & catat dibuka */
+        var localDraft=state().accounts[account.id];
+        openGuestInvitation({kind:"account",id:account.id,draft:localDraft,localDraft:localDraft,
+          guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
+      }else if(shared){
+        openGuestInvitation({kind:"shared",draft:shared,guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
+      }else if(account){
+        var fallback=state().accounts[account.id];
+        openGuestInvitation({kind:"account",id:account.id,draft:fallback,localDraft:fallback,
+          guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
+      }
+    }
+})();

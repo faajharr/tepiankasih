@@ -1,0 +1,795 @@
+(function(){
+  "use strict";
+  var TK=window.TepianKasih;
+  if(!TK) return;
+  var ADMIN_SESSION_KEY="tepiankasih-admin-contoh-sesi-v1";
+  function adminLoggedIn(){
+    try{ return sessionStorage.getItem(ADMIN_SESSION_KEY)==="1"; }catch(e){ return false; }
+  }
+  function setAdminLoggedIn(on){
+    try{
+      if(on) sessionStorage.setItem(ADMIN_SESSION_KEY,"1");
+      else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }catch(e){}
+    var gate=document.getElementById("adminLoginGate");
+    var content=document.getElementById("adminContent");
+    if(gate) gate.hidden=!!on;
+    if(content) content.hidden=!on;
+    document.title=on?"Admin Contoh TepianKasih":"Login Admin Contoh TepianKasih";
+  }
+  var form=document.getElementById("adminLoginForm");
+  if(!form) return;
+  var input=document.getElementById("adminPassword");
+  var error=document.getElementById("adminLoginError");
+  var btn=document.getElementById("adminLoginBtn");
+  var toggle=document.getElementById("adminPasswordToggle");
+  var card=document.getElementById("adminGateCard");
+  setAdminLoggedIn(adminLoggedIn());
+  toggle.addEventListener("click",function(){
+    var show=input.type==="password";
+    input.type=show?"text":"password";
+    toggle.textContent=show?"Sembunyikan":"Lihat";
+    toggle.setAttribute("aria-pressed",show?"true":"false");
+    input.focus();
+  });
+  input.addEventListener("input",function(){
+    error.textContent=""; input.removeAttribute("aria-invalid");
+  });
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var value=input.value;
+    if(!value){
+      error.textContent="Kata sandinya belum diisi.";
+      input.setAttribute("aria-invalid","true"); input.focus(); return;
+    }
+    btn.disabled=true; btn.setAttribute("aria-busy","true"); btn.textContent="Memeriksa…";
+    window.setTimeout(function(){
+      btn.disabled=false; btn.removeAttribute("aria-busy"); btn.textContent="Masuk panel admin";
+      if(value==="kasih2026"){
+        input.value=""; error.textContent="";
+        setAdminLoggedIn(true);
+        TK.notifyChanged();
+        window.scrollTo({top:0,behavior:"auto"});
+        var h=document.getElementById("adminJudul");
+        if(h) h.focus({preventScroll:true});
+      }else{
+        error.textContent="Kata sandi salah. Coba lagi ya.";
+        input.setAttribute("aria-invalid","true");
+        input.value=""; input.focus();
+        if(card&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+          card.classList.remove("goyang"); void card.offsetWidth; card.classList.add("goyang");
+        }
+      }
+    },280);
+  });
+  var logoutBtn=document.getElementById("adminLogoutBtn");
+  if(logoutBtn) logoutBtn.addEventListener("click",function(){
+    setAdminLoggedIn(false);
+    window.scrollTo({top:0,behavior:"auto"});
+    var t=document.getElementById("adminLoginTitle");
+    if(t) t.focus({preventScroll:true});
+    if(input) input.focus({preventScroll:true});
+  });
+})();
+
+(function(){
+  "use strict";
+
+  /* Panel admin contoh: membaca dan mengubah data yang sama dengan
+     form pesanan dan dashboard user. Tidak ada data dobel. */
+  var TK=window.TepianKasih;
+  if(!TK) return;
+  var esc=TK.esc,shortName=TK.shortName,formatDate=TK.formatDate,formatTime=TK.formatTime;
+  var STATUS_LABEL=TK.statusLabel;
+  var RSVP_LABEL={ya:"Hadir",ragu:"Masih ragu",tidak:"Tidak hadir"};
+
+  var pantauList=document.getElementById("pantauList");
+  var pantauStats=document.getElementById("pantauStats");
+  var pantauStatus=document.getElementById("pantauStatus");
+  var searchEl=document.getElementById("pantauCari");
+  var activeFilter="semua";
+  var lastTautan=null; /* tautan terakhir yang dibuat, supaya tidak hilang saat daftar digambar ulang */
+
+  function state(){ return TK.getState(); }
+  function accountRows(){
+    return Object.keys(TK.accounts).map(function(id){
+      var account=TK.accounts[id],draft=state().accounts[id];
+      return {kind:"account",id:id,account:account,draft:draft,inv:draft,
+        template:TK.templateById(draft.templateId),status:TK.statusKey(draft),
+        loggedIn:state().session===id,
+        names:shortName(draft.content.bride,"Mempelai wanita")+" & "+shortName(draft.content.groom,"Mempelai pria")};
+    });
+  }
+  function allInvitations(){
+    var rows=accountRows().map(function(r){
+      return {kind:"account",id:r.id,label:r.names+" (dashboard "+r.account.name+")",
+        draft:r.draft,inv:r.draft,package:r.draft.package,status:r.status};
+    });
+    state().orders.forEach(function(o){
+      rows.push({kind:"order",id:o.id,
+        label:shortName(o.wanita,"Mempelai wanita")+" & "+shortName(o.pria,"Mempelai pria")+
+          (o.source==="form"?" (dari form pesanan)":" (data contoh lama)"),
+        draft:TK.orderDraftLike(o),inv:o,package:o.package,status:TK.statusKey(o),order:o});
+    });
+    return rows;
+  }
+  function countStatus(rows,key){
+    return rows.filter(function(r){ return r.status===key; }).length;
+  }
+  /* aktif = terbit dan masa aktif berjalan, termasuk pesanan lama berstatus Selesai */
+  function countAktif(rows){
+    return rows.filter(function(r){
+      return r.status==="aktif"||
+        (r.status==="selesai"&&r.inv.published&&!TK.isActiveExpired(r.inv));
+    }).length;
+  }
+
+  /* ---------- ringkasan pendapatan & angka admin ---------- */
+  function renderRevenue(){
+    var invs=allInvitations();
+    var paid=invs.filter(function(r){ return r.inv.payment==="dibayar"; });
+    var expired=paid.filter(function(r){ return TK.isActiveExpired(r.inv); });
+    var waiting=invs.filter(function(r){ return r.inv.payment==="menunggu"; });
+    var revenue=paid.reduce(function(sum,r){ return sum+TK.packages[r.package].price; },0);
+    var potential=waiting.reduce(function(sum,r){ return sum+TK.packages[r.package].price; },0);
+    var perPaket=Object.keys(TK.packages).map(function(name){
+      var n=paid.filter(function(r){ return r.package===name; }).length;
+      return name+" "+n+" ("+TK.rupiah(n*TK.packages[name].price)+")";
+    }).join(" · ");
+    document.getElementById("adminRevenue").innerHTML=
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Pendapatan contoh dari '+paid.length+' undangan yang ditandai lunas</span></div>'+
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Menunggu pembayaran contoh dari '+waiting.length+' undangan</span></div>'+
+      '<div class="revenue-card"><b>'+paid.length+' undangan</b><span>Sudah dibayar contoh, '+expired.length+' di antaranya masa aktifnya habis. '+esc(perPaket)+'</span></div>'+
+      '<div class="revenue-card"><b>'+invs.length+' undangan</b><span>Dari dashboard user dan form pesanan, satu data yang sama</span></div>';
+
+    var totalRsvp=invs.reduce(function(sum,r){ return sum+r.draft.rsvp.length; },0);
+    var totalOpens=invs.reduce(function(sum,r){
+      return sum+r.draft.links.reduce(function(s,l){ return s+l.opens; },0);
+    },0);
+    document.getElementById("statTotal").textContent=invs.length;
+    document.getElementById("statAktif").textContent=countAktif(invs);
+    document.getElementById("statDraft").textContent=countStatus(invs,"draft")+countStatus(invs,"menunggu");
+    document.getElementById("statRsvp").textContent=totalRsvp;
+    document.getElementById("statOpens").textContent=totalOpens;
+  }
+
+  /* ---------- pantauan user ---------- */
+  function renderPantauStats(rows){
+    var totalLinks=rows.reduce(function(s,r){ return s+r.draft.links.length; },0);
+    var totalRsvp=rows.reduce(function(s,r){ return s+r.draft.rsvp.length; },0);
+    var totalUcapan=rows.reduce(function(s,r){
+      return s+r.draft.rsvp.filter(function(x){ return x.message&&!x.hidden; }).length;
+    },0);
+    var totalOpens=rows.reduce(function(s,r){
+      return s+r.draft.links.reduce(function(a,l){ return a+l.opens; },0);
+    },0);
+    var stats=[
+      [rows.length,"User contoh"],
+      [rows.filter(function(r){ return r.loggedIn; }).length,"Sedang login di browser ini"],
+      [countStatus(rows,"draft"),"Masih draft"],
+      [countStatus(rows,"menunggu"),"Menunggu pembayaran"],
+      [countStatus(rows,"aktif")+countStatus(rows,"selesai")+countStatus(rows,"sembunyi")+countStatus(rows,"habis"),"Sudah dibayar contoh"],
+      [countAktif(rows),"Aktif, sudah terbit"],
+      [countStatus(rows,"habis"),"Masa aktif habis, undangan tamu tertutup"],
+      [totalLinks,"Link Khusus dibuat · dibuka "+totalOpens+" kali di browser ini"],
+      [totalRsvp,"RSVP masuk · "+totalUcapan+" ucapan tampil"]
+    ];
+    pantauStats.innerHTML=stats.map(function(st){
+      return '<div class="pantau-stat"><b>'+esc(st[0])+'</b><span>'+esc(st[1])+'</span></div>';
+    }).join("");
+    document.querySelectorAll("[data-pantau-count]").forEach(function(el){
+      var key=el.getAttribute("data-pantau-count");
+      var n=key==="semua"?rows.length:
+        key==="dibayar"?countStatus(rows,"aktif")+countStatus(rows,"selesai")+countStatus(rows,"sembunyi")+countStatus(rows,"habis"):
+        countStatus(rows,key);
+      el.textContent="("+n+")";
+    });
+  }
+  function matches(row){
+    if(activeFilter==="dibayar"){
+      if(row.status!=="aktif"&&row.status!=="selesai"&&row.status!=="sembunyi"&&row.status!=="habis") return false;
+    }else if(activeFilter!=="semua"&&row.status!==activeFilter) return false;
+    var q=searchEl.value.trim().toLowerCase();
+    if(!q) return true;
+    var c=row.draft.content;
+    var active=TK.activeInfo(row.draft);
+    var hay=[row.account.name,row.account.email,c.bride,c.groom,row.template.name,
+      row.draft.package,c.akadVenue,c.akadCity,c.resepsiVenue,c.resepsiCity,
+      STATUS_LABEL[row.status],"masa aktif",active.summary,active.startText,active.endText,
+      row.draft.links.map(function(l){ return l.name; }).join(" ")].join(" ").toLowerCase();
+    return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; });
+  }
+  function rsvpItemHTML(r,invKind,invId){
+    return '<div class="rsvp-item'+(r.hidden?" tersembunyi":"")+'"><b>'+esc(r.name)+'</b>'+
+      '<span class="hadir-tag hadir-'+esc(r.status)+'">'+esc(RSVP_LABEL[r.status]||r.status)+'</span>'+
+      (r.hidden&&r.message?'<span class="hadir-tag tag-sembunyi">Ucapan disembunyikan</span>':'')+
+      (r.message?'<p>“'+esc(r.message)+'”</p>':'')+
+      '<div class="rsvp-aksi">'+
+      (r.message?'<button class="mini-btn kecil" type="button" data-moderasi="sembunyi" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">'+(r.hidden?"Tampilkan ucapan":"Sembunyikan ucapan")+'</button>'+
+                 '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus-ucapan" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">Hapus ucapan</button>':'')+
+      '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">Hapus RSVP</button>'+
+      '</div></div>';
+  }
+  function findInv(kind,id){
+    if(kind==="account") return state().accounts[id];
+    return state().orders.filter(function(o){ return o.id===id; })[0];
+  }
+  function bindModeration(root){
+    root.querySelectorAll("[data-moderasi]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var inv=findInv(btn.getAttribute("data-kind"),btn.getAttribute("data-inv"));
+        if(!inv) return;
+        var r=inv.rsvp.filter(function(x){ return x.id===btn.getAttribute("data-rsvp"); })[0];
+        if(!r) return;
+        var aksi=btn.getAttribute("data-moderasi");
+        if(aksi==="hapus"||aksi==="hapus-ucapan"){
+          if(btn.getAttribute("data-confirm-hapus")!=="1"){
+            var asli=btn.textContent;
+            btn.setAttribute("data-confirm-hapus","1");
+            btn.textContent="Yakin hapus? Klik lagi";
+            window.setTimeout(function(){
+              if(document.body.contains(btn)&&btn.getAttribute("data-confirm-hapus")==="1"){
+                btn.removeAttribute("data-confirm-hapus"); btn.textContent=asli;
+              }
+            },5000);
+            return;
+          }
+        }
+        if(aksi==="sembunyi") r.hidden=!r.hidden;
+        if(aksi==="hapus-ucapan"){ r.message=""; r.hidden=false; }
+        if(aksi==="hapus") inv.rsvp=inv.rsvp.filter(function(x){ return x.id!==r.id; });
+        TK.save(); renderAll(true);
+        pantauStatus.textContent=(aksi==="hapus"?"RSVP "+r.name+" sudah dihapus ✓":
+          aksi==="hapus-ucapan"?"Ucapan "+r.name+" sudah dihapus ✓":
+          "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user membaca data yang sama.";
+      });
+    });
+  }
+  function pantauItemHTML(row){
+    var draft=row.draft,c=draft.content;
+    var location=[c.resepsiVenue||c.akadVenue,c.resepsiCity||c.akadCity].filter(Boolean).join(", ")||"Lokasi menyusul";
+    var limits=TK.packages[draft.package];
+    var linkNames=draft.links.slice(0,3).map(function(l){ return l.name; }).join(", ");
+    if(draft.links.length>3) linkNames+=", dan "+(draft.links.length-3)+" lainnya";
+    var opens=draft.links.reduce(function(s,l){ return s+l.opens; },0);
+    var counts={ya:0,ragu:0,tidak:0};
+    draft.rsvp.forEach(function(r){ if(counts[r.status]!==undefined) counts[r.status]++; });
+    var ucapan=draft.rsvp.filter(function(r){ return r.message&&!r.hidden; });
+    var active=TK.activeInfo(draft);
+    var actions='<button class="mini-btn solid" type="button" data-pantau-preview="'+esc(row.id)+'">Lihat preview undangan</button>';
+    if(draft.payment!=="dibayar")
+      actions+='<button class="mini-btn" type="button" data-pantau-bayar="dibayar" data-pantau-id="'+esc(row.id)+'">Tandai lunas contoh, mulai masa aktif &amp; terbitkan</button>';
+    if(draft.payment==="dibayar"){
+      if(!active.expired)
+        actions+='<button class="mini-btn" type="button" data-pantau-terbit="'+(draft.published?"sembunyi":"terbit")+'" data-pantau-id="'+esc(row.id)+'">'+
+          (draft.published?"Sembunyikan undangan":"Terbitkan undangan")+'</button>';
+      actions+='<button class="mini-btn" type="button" data-pantau-perpanjang="'+esc(row.id)+'">Perpanjang masa aktif contoh (+'+active.months+' bulan)</button>';
+      actions+='<button class="mini-btn" type="button" data-pantau-bayar="menunggu" data-pantau-id="'+esc(row.id)+'">Ubah ke menunggu pembayaran contoh</button>';
+    }
+    return '<article class="pantau-item">'+
+      '<div><div class="pantau-user"><span class="pantau-avatar" aria-hidden="true">'+esc(row.account.initial)+'</span>'+
+      '<span><h4>'+esc(row.account.name)+'</h4><small>'+esc(row.account.email)+'</small></span></div>'+
+      '<div class="pantau-badges">'+
+      '<span class="pantau-chip pantau-login'+(row.loggedIn?"":" off")+'">'+
+        (row.loggedIn?"Sedang login di browser ini":"Belum login di browser ini")+'</span>'+
+      '<span class="pantau-chip pantau-st-'+esc(row.status==="sembunyi"?"sembunyi":row.status)+'">'+esc(STATUS_LABEL[row.status])+'</span>'+
+      '</div></div>'+
+      '<div class="pantau-detail"><h4>'+esc(row.names)+'</h4>'+
+      '<p><b>Template:</b> '+esc(row.template.name)+(row.template.tanpaWajah?" · Tanpa Wajah":"")+
+      ' &nbsp;·&nbsp; <b>Paket:</b> '+esc(draft.package)+": "+esc(limits.priceText)+
+      ' &nbsp;·&nbsp; <b>Masa aktif:</b> '+active.months+' bulan'+
+      (draft.package==="Emas"?' &nbsp;·&nbsp; <b>Prioritas Emas:</b> bantuan &amp; revisi didahulukan':"")+'</p>'+
+      '<p><b>Akad:</b> '+esc(formatDate(c.akadDate,true))+" · "+esc(formatTime(c.akadTime))+
+      '<br><b>Resepsi:</b> '+esc(formatDate(c.resepsiDate||c.akadDate,true))+" · "+esc(formatTime(c.resepsiTime))+
+      '<br>'+esc(location)+'</p>'+
+      '<p><b>Pembayaran contoh:</b> '+esc(TK.paymentLabel[draft.payment])+" · "+esc(draft.paymentMethod)+
+      ' &nbsp;·&nbsp; <b>Terbit:</b> '+(active.expired?"tertutup, masa aktif habis":draft.published?"ya":"belum")+'</p>'+
+      '<p class="masa-aktif-admin"><b>Masa aktif:</b> <span data-active-kind="account" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
+      '<br><b>Mulai:</b> <span data-active-kind="account" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
+      '<br><b>Berakhir:</b> <span data-active-kind="account" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
+      '<br><b>Sisa waktu:</b> <span data-active-kind="account" data-active-id="'+esc(row.id)+'" data-active-field="remaining">'+esc(active.remainingText)+'</span>'+
+      '<br><span data-active-kind="account" data-active-id="'+esc(row.id)+'" data-active-field="detail">'+esc(active.detail)+'</span></p>'+
+      '<p><b>Warna pilihan user:</b><span class="pantau-warna" aria-hidden="true">'+
+      '<i style="background:'+esc(draft.colors.primary)+'"></i><i style="background:'+esc(draft.colors.accent)+'"></i>'+
+      '<i style="background:'+esc(draft.colors.background)+'"></i></span> '+
+      esc(draft.colors.primary.toUpperCase())+" · "+esc(draft.colors.accent.toUpperCase())+" · "+esc(draft.colors.background.toUpperCase())+'</p></div>'+
+      '<div class="pantau-angka">'+
+      '<div><b>'+draft.links.length+'</b><span>Link Khusus</span><small>Batas '+esc(TK.limitText(limits.guestLimit))+
+        ' tamu · dibuka '+opens+' kali di browser ini'+(linkNames?'<br>Untuk: '+esc(linkNames):'<br>Belum ada link khusus tamu.')+'</small></div>'+
+      '<div><b>'+draft.gallery.length+'</b><span>Foto galeri</span><small>Batas '+limits.photoLimit+' foto paket '+esc(draft.package)+'</small></div>'+
+      '<div><b>'+draft.rsvp.length+'</b><span>RSVP masuk</span><small>'+counts.ya+' hadir · '+counts.ragu+
+        ' masih ragu · '+counts.tidak+' tidak hadir</small></div>'+
+      '<div><b>'+ucapan.length+'</b><span>Ucapan tampil</span><small>'+
+        (ucapan.length?esc(ucapan[0].name+": “"+ucapan[0].message+"”"):"Belum ada ucapan tampil.")+'</small></div>'+
+      '</div>'+
+      '<details class="pantau-rsvp"><summary>Lihat RSVP &amp; ucapan '+esc(row.names)+'</summary>'+
+      '<div class="pantau-rsvp-list">'+
+      (draft.rsvp.length?draft.rsvp.map(function(r){ return rsvpItemHTML(r,"account",row.id); }).join("")
+        :'<p class="sub">Belum ada RSVP masuk.</p>')+'</div></details>'+
+      '<div class="pantau-actions">'+actions+'</div></article>';
+  }
+  function renderPantau(keepStatus){
+    var rows=accountRows();
+    rows.sort(function(a,b){
+      if(a.loggedIn!==b.loggedIn) return a.loggedIn?-1:1;
+      var order={menunggu:0,habis:1,draft:2,sembunyi:3,aktif:4,selesai:5};
+      return order[a.status]-order[b.status];
+    });
+    renderPantauStats(rows);
+    var visible=rows.filter(matches);
+    if(!visible.length){
+      pantauList.innerHTML='<div class="pantau-empty"><p>Tidak ada user yang cocok dengan pencarian atau saringan ini.</p>'+
+        '<button class="mini-btn solid" type="button" id="pantauReset">Tampilkan semua user</button></div>';
+      document.getElementById("pantauReset").addEventListener("click",function(){
+        searchEl.value=""; setFilter("semua"); renderPantau(false); searchEl.focus();
+      });
+    }else{
+      pantauList.innerHTML=visible.map(pantauItemHTML).join("");
+      pantauList.querySelectorAll("[data-pantau-preview]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          if(!TK.openPreview("account",btn.getAttribute("data-pantau-preview"),btn))
+            pantauStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
+        });
+      });
+      pantauList.querySelectorAll("[data-pantau-bayar]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var id=btn.getAttribute("data-pantau-id"),target=btn.getAttribute("data-pantau-bayar");
+          TK.setPayment("account",id,target);
+          renderAll(true);
+          var inv=state().accounts[id],active=TK.activeInfo(inv);
+          pantauStatus.textContent=target==="dibayar"
+            ?"Undangan ditandai lunas contoh dan diterbitkan ✓ Hitung mundur masa aktif "+active.months+" bulan langsung berjalan, berakhir "+active.endText+". Dashboard user memakai status yang sama."
+            :"Undangan dikembalikan ke menunggu pembayaran contoh dan tidak terbit lagi. Masa aktif belum berjalan selama belum lunas.";
+          pantauStatus.focus({preventScroll:true});
+        });
+      });
+      pantauList.querySelectorAll("[data-pantau-terbit]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var terbit=btn.getAttribute("data-pantau-terbit")==="terbit";
+          TK.setPublished("account",btn.getAttribute("data-pantau-id"),terbit);
+          renderAll(true);
+          pantauStatus.textContent=terbit?"Undangan diterbitkan lagi ✓":"Undangan disembunyikan dari tamu. Hitung mundur masa aktif tetap berjalan.";
+          pantauStatus.focus({preventScroll:true});
+        });
+      });
+      pantauList.querySelectorAll("[data-pantau-perpanjang]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var id=btn.getAttribute("data-pantau-perpanjang");
+          if(!TK.extendActive("account",id)) return;
+          renderAll(true);
+          var active=TK.activeInfo(state().accounts[id]);
+          pantauStatus.textContent="Masa aktif contoh diperpanjang "+active.months+
+            " bulan ✓ Sekarang berakhir "+active.endText+" dan undangan tamu terbuka lagi.";
+          pantauStatus.focus({preventScroll:true});
+        });
+      });
+      bindModeration(pantauList);
+    }
+    if(!keepStatus){
+      pantauStatus.textContent="Menampilkan "+visible.length+" dari "+rows.length+" user contoh"+
+        (activeFilter==="semua"?".":" berstatus "+(STATUS_LABEL[activeFilter]||activeFilter)+".");
+    }
+  }
+  function setFilter(key){
+    activeFilter=key;
+  document.querySelectorAll("[data-pantau-filter]").forEach(function(btn){
+      btn.setAttribute("aria-pressed",btn.getAttribute("data-pantau-filter")===key?"true":"false");
+    });
+  }
+
+  /* ---------- pesanan & undangan pelanggan (satu daftar) ---------- */
+  var adminList=document.getElementById("adminList");
+  var adminStatus=document.getElementById("adminStatus");
+  function renderOrders(){
+    var rows=allInvitations();
+    adminList.innerHTML=rows.length?"":'<p class="sub">Belum ada pesanan.</p>';
+    rows.forEach(function(row){
+      var inv=row.inv,draft=row.draft;
+      var tpl=TK.templateById(draft.templateId);
+      var el=document.createElement("article");
+      el.className="order-item";
+      var sumber=row.kind==="account"?"Dashboard user":(row.order.source==="form"?"Dari form pesanan":"Data contoh lama");
+      var pemesan=row.kind==="account"?TK.accounts[row.id].name:row.order.pemesan;
+      var tanggal=draft.content.akadDate,kota=draft.content.resepsiCity||draft.content.akadCity;
+      var active=TK.activeInfo(inv);
+      el.innerHTML='<div class="oi-top"><h4>'+esc(shortName(draft.content.bride,"Mempelai wanita"))+
+        ' &amp; '+esc(shortName(draft.content.groom,"Mempelai pria"))+'</h4>'+
+        '<span class="status-tag st-'+esc(row.status)+'">'+esc(STATUS_LABEL[row.status])+'</span></div>'+
+        '<p class="oi-meta">'+esc(sumber)+' · Pemesan: '+esc(pemesan||"-")+' · '+
+        esc(row.package)+": "+esc(TK.packages[row.package].priceText)+
+        ' · masa aktif '+active.months+' bulan'+
+        (row.package==="Emas"?" · Prioritas Emas":"")+'<br>'+
+        'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(kota?" · "+esc(kota):"")+
+        '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
+        '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
+        '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
+        ' · Sisa: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="remaining">'+esc(active.remainingText)+'</span>'+
+        '<br><span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="detail">'+esc(active.detail)+'</span>'+
+        '<br>Link tamu '+draft.links.length+"/"+esc(TK.limitText(TK.packages[row.package].guestLimit))+
+        " · RSVP "+draft.rsvp.length+" · dibuka "+
+        draft.links.reduce(function(s,l){ return s+l.opens; },0)+" kali di browser ini</p>"+
+        '<div class="oi-actions">'+
+        '<button class="mini-btn" type="button" data-aksi="preview">Lihat undangan</button>'+
+        '<button class="mini-btn" type="button" data-aksi="tautan">Tautan nama tamu</button>'+
+        (inv.payment!=="dibayar"
+          ?'<button class="mini-btn" type="button" data-aksi="lunas">Tandai lunas contoh &amp; mulai masa aktif</button>'
+          :'<button class="mini-btn" type="button" data-aksi="perpanjang">Perpanjang masa aktif contoh (+'+active.months+' bulan)</button>'+
+           (active.expired?"":'<button class="mini-btn" type="button" data-aksi="terbit">'+(inv.published?"Sembunyikan undangan":"Terbitkan undangan")+'</button>')+
+           '<button class="mini-btn" type="button" data-aksi="menunggu">Ubah ke menunggu pembayaran contoh</button>')+
+        (row.kind==="order"?'<button class="mini-btn bahaya" type="button" data-aksi="hapus">Hapus</button>':"")+
+        '</div>'+
+        '<div class="oi-link"><div class="row">'+
+        '<input type="text" placeholder="Nama tamu, contoh: Bapak Ahmad" aria-label="Nama tamu">'+
+        '<button class="mini-btn solid" type="button" data-aksi="buat">Buat tautan</button>'+
+        '<button class="mini-btn" type="button" data-aksi="salin">Salin link</button>'+
+        '<button class="mini-btn" type="button" data-aksi="wa">Salin teks WhatsApp</button>'+
+        '</div><output>Tautan akan muncul di sini. Isi teks undangan ikut terbawa di link.</output></div>';
+      var lastLink=null,lastUrl="";
+      if(lastTautan&&lastTautan.key===row.kind+":"+row.id){
+        lastUrl=lastTautan.url;
+        lastLink=draft.links.filter(function(l){ return l.name===lastTautan.name; })[0]||null;
+        el.querySelector(".oi-link").classList.add("show");
+        el.querySelector(".oi-link input").value=lastTautan.name;
+        el.querySelector("output").textContent=lastUrl;
+      }
+      el.querySelector('[data-aksi="preview"]').addEventListener("click",function(){
+        TK.openPreview(row.kind,row.id,this);
+      });
+      el.querySelector('[data-aksi="tautan"]').addEventListener("click",function(){
+        el.querySelector(".oi-link").classList.toggle("show");
+      });
+      var lunasBtn=el.querySelector('[data-aksi="lunas"]');
+      if(lunasBtn) lunasBtn.addEventListener("click",function(){
+        TK.setPayment(row.kind,row.id,"dibayar");
+        renderAll(true);
+        var activeNow=TK.activeInfo(findInv(row.kind,row.id));
+        adminStatus.textContent="Pembayaran ditandai lunas contoh ✓ Hitung mundur masa aktif "+
+          activeNow.months+" bulan langsung berjalan dan berakhir "+activeNow.endText+".";
+      });
+      var perpanjangBtn=el.querySelector('[data-aksi="perpanjang"]');
+      if(perpanjangBtn) perpanjangBtn.addEventListener("click",function(){
+        if(!TK.extendActive(row.kind,row.id)) return;
+        renderAll(true);
+        var activeNow=TK.activeInfo(findInv(row.kind,row.id));
+        adminStatus.textContent="Masa aktif contoh diperpanjang "+activeNow.months+
+          " bulan ✓ Sekarang berakhir "+activeNow.endText+".";
+      });
+      var terbitBtn=el.querySelector('[data-aksi="terbit"]');
+      if(terbitBtn) terbitBtn.addEventListener("click",function(){
+        var target=findInv(row.kind,row.id);
+        TK.setPublished(row.kind,row.id,!target.published);
+        renderAll(true);
+        adminStatus.textContent=target.published
+          ?"Undangan diterbitkan lagi ✓ Hitung mundur masa aktif tetap berjalan."
+          :"Undangan disembunyikan dari tamu. Hitung mundur masa aktif tetap berjalan.";
+      });
+      var menungguBtn=el.querySelector('[data-aksi="menunggu"]');
+      if(menungguBtn) menungguBtn.addEventListener("click",function(){
+        TK.setPayment(row.kind,row.id,"menunggu");
+        renderAll(true);
+        adminStatus.textContent="Undangan dikembalikan ke menunggu pembayaran contoh. Masa aktif belum berjalan selama belum lunas.";
+      });
+      el.querySelector('[data-aksi="buat"]').addEventListener("click",function(){
+        var nama=el.querySelector(".oi-link input").value.trim()||"Bapak Ahmad & Keluarga";
+        var target=row.kind==="account"?state().accounts[row.id]:row.order;
+        var result=TK.addGuestLinks(target,[nama]);
+        if(!result.added.length){
+          adminStatus.textContent=result.skipped[0]&&result.skipped[0].indexOf("batas")>=0
+            ?"Batas tamu paket "+row.package+" sudah penuh."
+            :"Link untuk "+nama+" sudah ada, memakai link yang sama.";
+        }
+        lastLink=target.links.filter(function(l){ return l.name.toLowerCase()===nama.toLowerCase(); })[0];
+        if(lastLink){
+          var slug=row.kind==="account"?TK.accounts[row.id].slug:
+            TK.slugify(shortName(draft.content.bride,"")+"-"+shortName(draft.content.groom,""));
+          var draftNow=row.kind==="account"?state().accounts[row.id]:TK.orderDraftLike(row.order);
+          lastUrl=TK.guestUrl(slug,draftNow,lastLink);
+          lastTautan={key:row.kind+":"+row.id,url:lastUrl,name:lastLink.name};
+          el.querySelector("output").textContent=lastUrl;
+          TK.save(); renderAll(true);
+          adminStatus.textContent="Tautan khusus untuk "+nama+" siap disalin ✓";
+        }
+      });
+      el.querySelector('[data-aksi="salin"]').addEventListener("click",function(){
+        if(!lastUrl){ adminStatus.textContent="Buat tautannya dulu ya."; return; }
+        TK.copyText(lastUrl).then(function(ok){
+          adminStatus.textContent=ok?"Tautan tersalin ✓":"Tautan belum bisa disalin otomatis.";
+        });
+      });
+      el.querySelector('[data-aksi="wa"]').addEventListener("click",function(){
+        if(!lastUrl||!lastLink){ adminStatus.textContent="Buat tautannya dulu ya."; return; }
+        var draftNow=row.kind==="account"?state().accounts[row.id]:TK.orderDraftLike(row.order);
+        TK.copyText(TK.waText(draftNow,lastLink,lastUrl)).then(function(ok){
+          adminStatus.textContent=ok?"Teks WhatsApp tersalin ✓ Tinggal tempel ke chat tamu.":"Teks belum bisa disalin otomatis.";
+        });
+      });
+      if(row.kind==="order"){
+        el.querySelector('[data-aksi="hapus"]').addEventListener("click",function(){
+          var btn=this;
+          if(btn.getAttribute("data-confirm-hapus")!=="1"){
+            btn.setAttribute("data-confirm-hapus","1");
+            btn.textContent="Yakin hapus pesanan ini? Klik lagi";
+            window.setTimeout(function(){
+              if(document.body.contains(btn)&&btn.getAttribute("data-confirm-hapus")==="1"){
+                btn.removeAttribute("data-confirm-hapus"); btn.textContent="Hapus";
+              }
+            },5000);
+            return;
+          }
+          state().orders=state().orders.filter(function(o){ return o.id!==row.id; });
+          TK.save(); renderAll(true);
+          adminStatus.textContent="Pesanan dihapus dari contoh lokal.";
+        });
+      }
+      adminList.appendChild(el);
+    });
+  }
+  function val(id){ return document.getElementById(id).value.trim(); }
+
+  /* ---------- rekap RSVP, wishlist, ekspor ---------- */
+  function renderRsvpAdmin(){
+    var select=document.getElementById("rsvpUndangan");
+    var current=select.value;
+    var rows=allInvitations();
+    select.innerHTML=rows.map(function(r){
+      return '<option value="'+r.kind+":"+esc(r.id)+'">'+esc(r.label)+'</option>';
+    }).join("");
+    if(current&&rows.some(function(r){ return r.kind+":"+r.id===current; })) select.value=current;
+    var html="";
+    rows.forEach(function(row){
+      row.draft.rsvp.forEach(function(r){
+        html+='<div class="rsvp-item'+(r.hidden?" tersembunyi":"")+'"><b>'+esc(r.name)+'</b>'+
+          '<span class="hadir-tag hadir-'+esc(r.status)+'">'+esc(RSVP_LABEL[r.status]||r.status)+'</span>'+
+          (r.hidden&&r.message?'<span class="hadir-tag tag-sembunyi">Ucapan disembunyikan</span>':'')+
+          '<p>'+esc(row.label)+(r.message?' · “'+esc(r.message)+'”':"")+'</p>'+
+          '<div class="rsvp-aksi">'+
+          (r.message?'<button class="mini-btn kecil" type="button" data-moderasi="sembunyi" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">'+(r.hidden?"Tampilkan ucapan":"Sembunyikan ucapan")+'</button>'+
+                     '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus-ucapan" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">Hapus ucapan</button>':'')+
+          '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">Hapus RSVP</button>'+
+          '</div></div>';
+      });
+    });
+    document.getElementById("rsvpList").innerHTML=html||'<p class="sub">Belum ada RSVP masuk.</p>';
+    bindModeration(document.getElementById("rsvpList"));
+
+    var wishHtml="";
+    rows.forEach(function(row){
+      var chosen=row.draft.wishlistChosen||{};
+      Object.keys(chosen).forEach(function(item){
+        wishHtml+='<div class="wish-item"><span class="w-nama"><b>'+esc(item)+'</b><small>'+
+          esc(row.label)+" · dipilih oleh "+esc(chosen[item])+'</small></span></div>';
+      });
+      (row.draft.giftConfirmations||[]).forEach(function(g){
+        wishHtml+='<div class="wish-item"><span class="w-nama"><b>Konfirmasi amplop digital</b><small>'+
+          esc(row.label)+" · dari "+esc(g.name)+'</small></span></div>';
+      });
+    });
+    document.getElementById("wishList").innerHTML=wishHtml||
+      '<p class="sub">Belum ada kado yang dipilih tamu dan belum ada konfirmasi amplop digital.</p>';
+  }
+  document.getElementById("rsvpForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var parts=document.getElementById("rsvpUndangan").value.split(":");
+    var inv=findInv(parts[0],parts[1]);
+    if(!inv) return;
+    inv.rsvp.unshift({id:TK.uid("rsvp"),name:val("rNama"),status:val("rHadir"),
+      message:val("rUcapan"),hidden:false});
+    TK.save(); renderAll(true); e.target.reset();
+    adminStatus.textContent="RSVP contoh ditambahkan dan langsung tampil di dashboard user yang sama ✓";
+  });
+  document.getElementById("adminExportRsvp").addEventListener("click",function(){
+    var rows=[["Undangan","Nama tamu","Kehadiran","Ucapan","Status ucapan"]];
+    allInvitations().forEach(function(row){
+      rows=rows.concat(TK.rsvpRows(row.label,row.draft));
+    });
+    TK.downloadFile("semua-rsvp-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
+    adminStatus.textContent="Semua RSVP diunduh sebagai CSV ✓";
+  });
+  document.getElementById("adminExportTamu").addEventListener("click",function(){
+    var rows=[["Undangan","Nama tamu","Link khusus","Dibuka di browser ini","Terakhir dibuka","Teks WhatsApp siap kirim",
+      "Masa aktif","Mulai aktif","Berakhir","Sisa masa aktif"]];
+    allInvitations().forEach(function(row){
+      var slug=row.kind==="account"?TK.accounts[row.id].slug:
+        TK.slugify(shortName(row.draft.content.bride,"")+"-"+shortName(row.draft.content.groom,""));
+      var active=TK.activeInfo(row.inv);
+      row.draft.links.forEach(function(link){
+        var url=TK.guestUrl(slug,row.draft,link);
+        rows.push([row.label,link.name,url,link.opens,
+          link.lastOpenedAt?formatDate(link.lastOpenedAt.slice(0,10),false):"",
+          TK.waText(row.draft,link,url),active.summary,active.startText,active.endText,active.remainingText]);
+      });
+    });
+    TK.downloadFile("semua-tamu-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
+    adminStatus.textContent="Semua tamu dan linknya diunduh sebagai CSV ✓";
+  });
+  document.getElementById("adminReset").addEventListener("click",function(){
+    var btn=this;
+    if(btn.getAttribute("data-confirm-hapus")!=="1"){
+      btn.setAttribute("data-confirm-hapus","1");
+      btn.textContent="Yakin? Semua editan contoh diganti data awal. Klik lagi";
+      window.setTimeout(function(){
+        if(document.body.contains(btn)&&btn.getAttribute("data-confirm-hapus")==="1"){
+          btn.removeAttribute("data-confirm-hapus"); btn.textContent="Kembalikan data contoh awal";
+        }
+      },5000);
+      return;
+    }
+    TK.resetAll(); renderAll(false);
+    document.getElementById("wishStatus").textContent="";
+    adminStatus.textContent="Data contoh awal dikembalikan. Draft lama di browser ini sudah diganti data awal.";
+  });
+
+  function crc32(bytes){
+    var table=crc32.table;
+    if(!table){
+      table=[];
+      for(var n=0;n<256;n++){
+        var c=n;
+        for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+        table[n]=c>>>0;
+      }
+      crc32.table=table;
+    }
+    var crc=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;
+  }
+  function zipBlob(files){
+    var encoder=new TextEncoder();
+    var chunks=[],central=[],offset=0;
+    function u16(v){ return [v&255,(v>>>8)&255]; }
+    function u32(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
+    files.forEach(function(file){
+      var name=encoder.encode(file.name);
+      var data=encoder.encode(file.text);
+      var crc=crc32(data);
+      var local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),
+        u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+      chunks.push(local,name,data);
+      var head=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),
+        u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),
+        u32(0),u32(offset)));
+      central.push(head,name);
+      offset+=local.length+name.length+data.length;
+    });
+    var centralSize=central.reduce(function(sum,part){ return sum+part.length; },0);
+    var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),
+      u32(centralSize),u32(offset),u16(0)));
+    return new Blob(chunks.concat(central,[end]),{type:"application/zip"});
+  }
+  function unduhHtml(){
+    /* Salinan bersih berisi struktur file yang sudah terpisah. */
+    var daftar=[
+      ["index.html","../"],
+      ["assets/dashboard.html","dashboard.html"],
+      ["assets/admin.html","admin.html"],
+      ["assets/favicon.svg","favicon.svg"],
+      ["assets/css/tepiankasih.css","css/tepiankasih.css"],
+      ["assets/js/data-bersama.js","js/data-bersama.js"],
+      ["assets/js/tamu.js","js/tamu.js"],
+      ["assets/js/landing.js","js/landing.js"],
+      ["assets/js/dashboard.js","js/dashboard.js"],
+      ["assets/js/admin.js","js/admin.js"]
+    ];
+    var btn=document.getElementById("unduhHtml");
+    btn.disabled=true; btn.setAttribute("aria-busy","true");
+    adminStatus.textContent="Menyiapkan salinan halaman…";
+    Promise.all(daftar.map(function(item){
+      return fetch(item[1],{cache:"no-store"}).then(function(res){
+        if(!res.ok) throw new Error(item[0]);
+        return res.text();
+      }).then(function(text){ return {name:item[0],text:text}; });
+    })).then(function(files){
+      var blob=zipBlob(files);
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="tepiankasih-halaman.zip";
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+      adminStatus.textContent="Salinan halaman terpisah diunduh sebagai ZIP ✓";
+    }).catch(function(){
+      adminStatus.textContent="Salinan belum bisa disiapkan dari alamat ini. Buka panel admin dari alamat halaman yang terpasang, lalu coba lagi.";
+    }).then(function(){
+      btn.disabled=false; btn.removeAttribute("aria-busy");
+    });
+  }
+  document.getElementById("unduhHtml").addEventListener("click",unduhHtml);
+
+  /* ---------- mulai & ikuti perubahan dashboard/form ---------- */
+  function renderWaSetting(){
+  var input=document.getElementById("waAdminNumber");
+  var number=TK.getAdminWhatsapp()||"";
+  if(input&&document.activeElement!==input) input.value=number;
+  var stateEl=document.getElementById("waAdminState");
+  if(stateEl){
+    stateEl.className="wa-state"+(number?"":" belum");
+    stateEl.textContent=number
+      ?"Nomor aktif: +"+number+", tombol Bantuan Admin di dashboard user langsung membuka WhatsApp ke nomor ini."
+      :"Nomor belum diatur, tombol Bantuan Admin di dashboard user menampilkan penjelasan ini, bukan tombol mati.";
+  }
+  var clear=document.getElementById("waAdminClear");
+  if(clear) clear.disabled=!number;
+}
+document.getElementById("waAdminForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=document.getElementById("waAdminNumber");
+  var status=document.getElementById("waAdminStatus");
+  var raw=input.value.trim();
+  var saved=TK.setAdminWhatsapp(raw);
+  if(saved===null){
+    status.textContent="Nomor belum tepat. Tulis nomor WhatsApp Indonesia yang aktif, contoh format 0812-3456-7890.";
+    input.focus();
+    return;
+  }
+  input.value=saved;
+  status.textContent=saved
+    ?"Nomor WhatsApp admin tersimpan di browser ini ✓ Tombol Bantuan Admin di dashboard user sekarang membuka chat ke nomor itu."
+    :"Nomor WhatsApp admin dikosongkan. Tombol Bantuan Admin akan menampilkan keterangan nomor belum diatur.";
+  renderAll(true);
+});
+document.getElementById("waAdminClear").addEventListener("click",function(){
+  TK.setAdminWhatsapp("");
+  document.getElementById("waAdminNumber").value="";
+  document.getElementById("waAdminStatus").textContent="Nomor WhatsApp admin dikosongkan. Tombol Bantuan Admin akan menampilkan keterangan nomor belum diatur.";
+  renderAll(true);
+});
+  function renderHelpAdmin(){
+    var list=document.getElementById("helpAdminList");
+    if(!list) return;
+    var items=[];
+    Object.keys(TK.accounts).forEach(function(id){
+      var account=TK.accounts[id],draft=state().accounts[id];
+      (draft.helpMessages||[]).forEach(function(h){ items.push({account:account,h:h}); });
+    });
+    items.sort(function(a,b){ return String(b.h.createdAt).localeCompare(String(a.h.createdAt)); });
+    if(!items.length){
+      list.innerHTML='<p class="sub">Belum ada pesan bantuan dari user.</p>';
+      return;
+    }
+    list.innerHTML="";
+    items.forEach(function(item){
+      var h=item.h,account=item.account;
+      var el=document.createElement("article");
+      el.className="help-admin-item";
+      var when=h.createdAt?TK.formatDateTime(h.createdAt):"";
+      el.innerHTML='<div class="help-top"><b>'+esc(account.name)+'</b>'+
+        '<span class="help-tag '+(h.kind==="terima-jadi"?"terima":"tanya")+'">'+esc(TK.helpKindLabel(h.kind))+'</span>'+
+        '<span class="help-tag '+(h.reply?"sudah":"belum")+'">'+(h.reply?"Sudah dibalas":"Belum dibalas")+'</span>'+
+        (when?'<small>'+esc(when)+'</small>':"")+'</div>'+
+        '<p>“'+esc(h.message)+'”</p>'+
+        (h.reply?'<p class="help-reply"><b>Balasan admin:</b> '+esc(h.reply)+'</p>':"")+
+        '<div class="help-reply-row"><textarea aria-label="Balasan untuk '+esc(account.name)+'" placeholder="Tulis balasan untuk '+esc(account.name)+'"></textarea>'+
+        '<button class="mini-btn solid" type="button">'+(h.reply?"Perbarui balasan":"Kirim balasan contoh")+'</button></div>';
+      var ta=el.querySelector("textarea");
+      ta.value=h.reply||"";
+      el.querySelector("button").addEventListener("click",function(){
+        var reply=ta.value.trim();
+        var status=document.getElementById("helpAdminStatus");
+        if(!reply){ status.textContent="Tulis balasannya dulu ya."; ta.focus(); return; }
+        h.reply=reply; h.repliedAt=new Date().toISOString();
+        TK.save(); renderAll(true);
+        status.textContent="Balasan untuk "+account.name+" tersimpan ✓";
+      });
+      list.appendChild(el);
+    });
+  }
+  function renderAll(keepStatus){
+    renderRevenue(); renderPantau(keepStatus); renderOrders(); renderRsvpAdmin(); renderWaSetting(); renderHelpAdmin();
+  }
+  document.querySelectorAll("[data-pantau-filter]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      setFilter(btn.getAttribute("data-pantau-filter")); renderPantau(false);
+    });
+  });
+  searchEl.addEventListener("input",function(){ renderPantau(false); });
+  document.getElementById("pantauRefresh").addEventListener("click",function(){
+    renderAll(true);
+    pantauStatus.textContent="Pantauan diperbarui dari data yang tersimpan di browser ini ✓";
+  });
+  var refreshTimer=null;
+  document.addEventListener("tepiankasih:data-berubah",function(){
+    if(refreshTimer) window.clearTimeout(refreshTimer);
+    refreshTimer=window.setTimeout(function(){ renderAll(true); },250);
+  });
+  renderAll(false);
+})();
