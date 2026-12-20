@@ -2330,3 +2330,42 @@ a.nav-login{text-decoration:none}
 .login-lupa{background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;
   color:#9c452c;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .login-lupa:hover{color:#7c3520}
+
+/* Halaman khusus lupa kata sandi user, mitra, dan admin */
+.login-lupa{display:inline-block}
+.login-status.galat{color:#9c2b1b}
+.lupa-langkah{list-style:none;margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--line);
+  display:grid;gap:14px}
+.lupa-langkah li{display:flex;gap:13px;align-items:flex-start}
+.lupa-langkah li>span{flex:none;width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--emas);color:#8a6a1f;display:grid;place-items:center;
+  font-family:var(--serif);font-size:1rem;background:#fffdf6}
+.lupa-langkah b{display:block;line-height:1.35;color:var(--ink)}
+.lupa-langkah small{display:block;color:#46523f;line-height:1.5}
+.lupa-sukses{border:1px solid var(--line);border-radius:16px;background:#fff8e8;
+  padding:16px 18px;color:var(--ink)}
+.lupa-sukses b{display:block;font-family:var(--serif);font-weight:400;font-size:1.2rem;color:var(--zamrud)}
+.lupa-sukses p{margin:6px 0 0;color:#46523f;overflow-wrap:anywhere}
+.lupa-aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lupa-aksi .btn{flex:1;min-width:150px}
+.login-card section{padding:0}
+
+/* Kelengkapan halaman login user, mitra, dan admin */
+.login-divider{display:flex;align-items:center;gap:14px;margin:22px 0 4px;color:#5d6657;font-size:.9rem}
+.login-divider::before,.login-divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+.login-card .login-google-row{margin-top:14px;padding-top:0;border-top:0}
+.admin-gate-card .login-divider{margin:16px 0 0}
+.mitra-gate-card .login-divider{margin:16px 0 10px}
+.login-ingat-baris{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:2px 0 6px}
+.login-ingat{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;color:var(--ink);cursor:pointer}
+.login-ingat input{width:20px;height:20px;flex:none;accent-color:var(--zamrud);cursor:pointer}
+.login-caps{margin:7px 0 0;color:#9c452c;font-size:.88rem;font-weight:700}
+.login-notice{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff8e8;color:var(--ink);font-weight:600}
+.login-setuju{display:flex;align-items:flex-start;gap:10px;margin:4px 0 16px;color:#46523f;line-height:1.55;cursor:pointer}
+.login-setuju input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--zamrud);cursor:pointer}
+.field input[aria-invalid="true"]{border-color:#b3543a;box-shadow:0 0 0 3px rgba(179,84,58,.18)}
+.admin-gate-error.info{color:var(--zamrud)}
+.btn:disabled,.mini-btn:disabled{opacity:.62;cursor:wait}
+.mitra-gate-card .btn.ghost .google-g,.admin-gate-card .btn.ghost .google-g{width:19px;height:19px;flex:none}
+.admin-pass-row{flex-wrap:nowrap}
+.admin-pass-row input{min-width:0}

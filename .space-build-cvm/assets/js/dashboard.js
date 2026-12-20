@@ -387,7 +387,7 @@
     stopMusic(); TK.keluarAkun();
     var layanan=window.TepianKasihLayanan;
     if(layanan) layanan.keluar().catch(function(){});
-    window.location.href="../#beranda";
+    window.location.href="masuk.html?keluar=1";
   }
   /* Akun asli hasil daftar/masuk formulir atau Google dibuka di sini.
      Profil dan undangan dibaca dari database, jadi masuk dari HP atau

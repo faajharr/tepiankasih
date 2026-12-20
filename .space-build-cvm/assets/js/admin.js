@@ -20,13 +20,11 @@
   var toggle=document.getElementById("adminPasswordToggle");
   var card=document.getElementById("adminGateCard");
   setAdminLoggedIn(false);
-  toggle.addEventListener("click",function(){
-    var show=input.type==="password";
-    input.type=show?"text":"password";
-    toggle.textContent=show?"Sembunyikan":"Lihat";
-    toggle.setAttribute("aria-pressed",show?"true":"false");
-    input.focus();
-  });
+  var loginBersama=window.TepianKasihLogin;
+  function aturIngatAdmin(){
+    var kotak=document.getElementById("adminIngatSaya");
+    if(kotak&&layanan&&layanan.aturIngatSesi) layanan.aturIngatSesi(kotak.checked);
+  }
   /* Panel hanya terbuka untuk akun yang perannya admin di database. */
   function periksaAdmin(){
     return layanan.userSaatIni().then(function(user){
@@ -46,11 +44,22 @@
   form.addEventListener("submit",function(e){
     e.preventDefault();
     var email=emailInput.value.trim(),value=input.value;
-    if(!email||email.indexOf("@")===-1||!value){
-      error.textContent="Isi email dan kata sandi admin dulu.";
-      return;
+    if(!email){
+      if(loginBersama) loginBersama.tandaiSalah(emailInput,true);
+      error.textContent="Isi email admin dulu ya."; emailInput.focus(); return;
     }
+    if(loginBersama&&!loginBersama.emailBenar.test(email)){
+      loginBersama.tandaiSalah(emailInput,true);
+      error.textContent="Alamat email itu belum benar. Contohnya nama@email.com.";
+      emailInput.focus(); return;
+    }
+    if(!value){
+      if(loginBersama) loginBersama.tandaiSalah(input,true);
+      error.textContent="Isi kata sandi admin dulu ya."; input.focus(); return;
+    }
+    aturIngatAdmin();
     btn.disabled=true; btn.setAttribute("aria-busy","true"); btn.textContent="Memeriksa…";
+    var gb=document.getElementById("adminGoogleBtn"); if(gb) gb.disabled=true;
     layanan.masukFormulir(email,value).then(periksaAdmin).then(function(){
       input.value="";
     }).catch(function(err){
@@ -61,11 +70,18 @@
       }
     }).then(function(){
       btn.disabled=false; btn.removeAttribute("aria-busy"); btn.textContent="Masuk panel admin";
+      var gb2=document.getElementById("adminGoogleBtn"); if(gb2) gb2.disabled=false;
     });
   });
   var googleBtn=document.getElementById("adminGoogleBtn");
   if(googleBtn) googleBtn.addEventListener("click",function(){
+    aturIngatAdmin();
+    googleBtn.disabled=true; btn.disabled=true;
+    error.classList.add("info");
+    error.textContent="Membuka halaman masuk Google…";
     layanan.masukGoogle(window.location.href).catch(function(err){
+      googleBtn.disabled=false; btn.disabled=false;
+      error.classList.remove("info");
       error.textContent=err.message;
     });
   });
@@ -73,6 +89,8 @@
   if(logoutBtn) logoutBtn.addEventListener("click",function(){
     layanan.keluar().catch(function(){});
     setAdminLoggedIn(false);
+    error.classList.add("info");
+    error.textContent="Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka panel admin.";
     window.scrollTo({top:0,behavior:"auto"});
     var t=document.getElementById("adminLoginTitle");
     if(t) t.focus({preventScroll:true});

@@ -268,13 +268,6 @@
     btn.addEventListener("click", function(){ tampilGate(btn.getAttribute("data-gate-tab")); });
   });
 
-  $("mitraPasswordToggle").addEventListener("click", function(){
-    var input = $("mitraPassword");
-    var lihat = input.type === "password";
-    input.type = lihat ? "text" : "password";
-    this.textContent = lihat ? "Sembunyikan" : "Lihat";
-    this.setAttribute("aria-pressed", lihat ? "true" : "false");
-  });
 
   function tampilTab(nama){
     semua("[data-mitra-menu]").forEach(function(btn){
@@ -350,25 +343,84 @@
     });
   }
 
+  var loginBersama = window.TepianKasihLogin;
+  function pesanGate(id, teks, info){
+    var el = $(id);
+    el.textContent = teks || "";
+    el.classList.toggle("info", !!info);
+    el.setAttribute("role", info ? "status" : "alert");
+  }
+  function salahGate(id, pesanId, pesan){
+    var input = $(id);
+    if (loginBersama) loginBersama.tandaiSalah(input, true);
+    pesanGate(pesanId, pesan);
+    input.focus();
+  }
+  function sibukGate(ids, ya){
+    ids.forEach(function(id){
+      var b = $(id); if (!b) return;
+      b.disabled = ya;
+      if (ya) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy");
+    });
+  }
+  function aturIngatMitra(){
+    var kotak = $("mitraIngatSaya");
+    if (kotak && layanan.aturIngatSesi) layanan.aturIngatSesi(kotak.checked);
+  }
+
   $("mitraLoginForm").addEventListener("submit", function(ev){
     ev.preventDefault();
     var email = $("mitraEmail").value.trim();
     var sandi = $("mitraPassword").value;
-    if (!email || email.indexOf("@") === -1 || !sandi){
-      $("mitraLoginError").textContent = "Isi email dan kata sandi akun mitra dulu.";
-      return;
+    if (!email){ salahGate("mitraEmail", "mitraLoginError", "Isi email akun mitramu dulu ya."); return; }
+    if (!loginBersama.emailBenar.test(email)){
+      salahGate("mitraEmail", "mitraLoginError", "Alamat email itu belum benar. Contohnya nama@email.com."); return;
     }
-    $("mitraLoginError").textContent = "Memeriksa akun mitra…";
+    if (!sandi){ salahGate("mitraPassword", "mitraLoginError", "Isi kata sandi akun mitramu dulu ya."); return; }
+    aturIngatMitra();
+    sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], true);
+    $("mitraLoginBtn").textContent = "Memeriksa akun mitra…";
+    pesanGate("mitraLoginError", "Memeriksa akun mitra…", true);
     layanan.masukFormulir(email, sandi)
       .then(periksaAkunMitra)
-      .then(function(){ $("mitraLoginError").textContent = ""; })
-      .catch(function(err){ $("mitraLoginError").textContent = err.message; });
+      .then(function(){ $("mitraPassword").value = ""; pesanGate("mitraLoginError", ""); })
+      .catch(function(err){
+        $("mitraPassword").value = "";
+        $("mitraKirimUlangRow").hidden = !/belum diverifikasi/i.test(err.message || "");
+        if (loginBersama) loginBersama.tandaiSalah($("mitraPassword"), true);
+        pesanGate("mitraLoginError", err.message);
+        $("mitraPassword").focus();
+      })
+      .then(function(){
+        sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], false);
+        $("mitraLoginBtn").textContent = "Masuk dashboard mitra";
+      });
+  });
+
+  $("mitraKirimUlangBtn").addEventListener("click", function(){
+    var email = $("mitraEmail").value.trim();
+    if (!loginBersama.emailBenar.test(email)){
+      salahGate("mitraEmail", "mitraLoginError", "Isi email akun mitramu dengan benar dulu ya."); return;
+    }
+    var btn = $("mitraKirimUlangBtn");
+    btn.disabled = true;
+    pesanGate("mitraLoginError", "Mengirim ulang email verifikasi ke " + email + "…", true);
+    layanan.kirimUlangVerifikasi(email).then(function(){
+      pesanGate("mitraLoginError",
+        "Email verifikasi sudah dikirim ulang ke " + email + ". Buka tautan di dalamnya, lalu masuk lagi di halaman ini.", true);
+    }).catch(function(err){
+      pesanGate("mitraLoginError", err.message);
+    }).then(function(){ btn.disabled = false; });
   });
 
   var googleBtn = $("mitraGoogleBtn");
   if (googleBtn) googleBtn.addEventListener("click", function(){
+    aturIngatMitra();
+    sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], true);
+    pesanGate("mitraLoginError", "Membuka halaman masuk Google…", true);
     layanan.masukGoogle(window.location.href).catch(function(err){
-      $("mitraLoginError").textContent = err.message;
+      sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], false);
+      pesanGate("mitraLoginError", err.message);
     });
   });
 
@@ -380,22 +432,45 @@
     var kota = $("daftarKota").value.trim();
     var email = $("daftarEmail").value.trim();
     var sandi = $("daftarPassword").value;
-    if (!nama || !wa || !email || email.indexOf("@") === -1 || sandi.length < 6){
-      $("mitraDaftarError").textContent = "Lengkapi nama, nomor WhatsApp, email yang benar, dan kata sandi minimal 6 karakter.";
+    var ulang = $("daftarPasswordUlang").value;
+    if (!nama){ salahGate("daftarNama", "mitraDaftarError", "Isi nama lengkap atau nama usahamu dulu ya."); return; }
+    if (!wa || !loginBersama.waBenar(wa)){
+      salahGate("daftarWa", "mitraDaftarError", "Nomor WhatsApp itu belum benar. Tulis nomor aktifmu, contohnya 0812-3456-7890."); return;
+    }
+    if (!loginBersama.emailBenar.test(email)){
+      salahGate("daftarEmail", "mitraDaftarError", "Alamat email itu belum benar. Contohnya nama@email.com."); return;
+    }
+    if (sandi.length < 6){ salahGate("daftarPassword", "mitraDaftarError", "Kata sandi minimal 6 karakter ya."); return; }
+    if (sandi !== ulang){
+      salahGate("daftarPasswordUlang", "mitraDaftarError", "Kata sandi dan ulangannya belum sama. Periksa lagi ya."); return;
+    }
+    if (!$("daftarSetujuMitra").checked){
+      pesanGate("mitraDaftarError", "Centang dulu persetujuan dihubungi admin supaya pendaftaran dan komisimu bisa diproses.");
+      $("daftarSetujuMitra").focus();
       return;
     }
-    $("mitraDaftarError").textContent = "Mengirim pendaftaran…";
+    sibukGate(["mitraDaftarBtn"], true);
+    $("mitraDaftarBtn").textContent = "Mengirim pendaftaran…";
+    pesanGate("mitraDaftarError", "Mengirim pendaftaran…", true);
     layanan.daftarMitra({ nama: nama, jenis: jenis, whatsapp: wa, kota: kota,
       email: email, password: sandi })
     .then(function(hasil){
-      $("mitraDaftarError").textContent = "";
+      $("daftarPassword").value = "";
+      $("daftarPasswordUlang").value = "";
+      pesanGate("mitraDaftarError", "");
       tampilMenunggu({ nama: nama, jenis: jenis, kode: hasil.kode }, hasil.perluVerifikasi);
     })
-    .catch(function(err){ $("mitraDaftarError").textContent = err.message; });
+    .catch(function(err){ pesanGate("mitraDaftarError", err.message); })
+    .then(function(){
+      sibukGate(["mitraDaftarBtn"], false);
+      $("mitraDaftarBtn").textContent = "Kirim pendaftaran";
+    });
   });
 
   var keDaftarLink = $("mitraKeDaftarLink");
   if (keDaftarLink) keDaftarLink.addEventListener("click", function(){ tampilGate("daftar"); });
+  var keMasukLink = $("mitraKeMasukLink");
+  if (keMasukLink) keMasukLink.addEventListener("click", function(){ tampilGate("masuk"); });
   /* Tautan langsung ke pendaftaran mitra: mitra.html#daftar atau
      mitra.html?daftar membuka tab daftar, bukan tab masuk. */
   if (window.location.hash === "#daftar" ||
@@ -407,6 +482,7 @@
     $("mitraContent").hidden = true;
     $("mitraGate").hidden = false;
     tampilGate("masuk");
+    pesanGate("mitraLoginError", "Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka dashboard mitra.", true);
     window.scrollTo({ top: 0, behavior: "instant" });
     $("mitraJudul").focus({ preventScroll: true });
   });

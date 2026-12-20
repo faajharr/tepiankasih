@@ -187,14 +187,35 @@
   /* ---------- Supabase: login dan data ---------- */
   var sb = CONFIG.supabase;
   function supabaseSiap(){ return !!(sb.url && sb.publishableKey); }
+  /* Ingat saya di halaman login: dicentang berarti sesi tersimpan
+     di perangkat ini, tidak dicentang berarti sesi hanya selama
+     tab ini terbuka. Pilihan ini juga dibawa saat masuk Google. */
+  function ingatSesi(){
+    try{ return localStorage.getItem("tepiankasih-ingat-sesi-v1") !== "0"; }
+    catch(e){ return true; }
+  }
+  function aturIngatSesi(ya){
+    try{ localStorage.setItem("tepiankasih-ingat-sesi-v1", ya ? "1" : "0"); }
+    catch(e){}
+  }
   function sesiTersimpan(){
-    try{ return JSON.parse(localStorage.getItem("tepiankasih-sesi-v1") || "null"); }
-    catch(e){ return null; }
+    try{
+      return JSON.parse(sessionStorage.getItem("tepiankasih-sesi-v1") ||
+        localStorage.getItem("tepiankasih-sesi-v1") || "null");
+    }catch(e){ return null; }
   }
   function simpanSesi(sesi){
     try{
-      if(sesi) localStorage.setItem("tepiankasih-sesi-v1", JSON.stringify(sesi));
-      else localStorage.removeItem("tepiankasih-sesi-v1");
+      if(!sesi){
+        localStorage.removeItem("tepiankasih-sesi-v1");
+        sessionStorage.removeItem("tepiankasih-sesi-v1");
+      }else if(ingatSesi()){
+        localStorage.setItem("tepiankasih-sesi-v1", JSON.stringify(sesi));
+        sessionStorage.removeItem("tepiankasih-sesi-v1");
+      }else{
+        sessionStorage.setItem("tepiankasih-sesi-v1", JSON.stringify(sesi));
+        localStorage.removeItem("tepiankasih-sesi-v1");
+      }
     }catch(e){}
   }
   function belumSiap(){
@@ -306,11 +327,18 @@
   }
 
   /* Lupa kata sandi: tautan pemulihan dikirim ke email, kembali ke
-     halaman masuk, lalu kata sandi baru dipasang dari sana. */
+     halaman khusus lupa kata sandi, lalu kata sandi baru dipasang
+     dari sana. */
   function lupaKataSandi(email, alamatKembali){
     var kembali = alamatKembali || window.location.href;
     return sbFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(kembali),
       { method: "POST", body: { email: email } });
+  }
+  /* Kirim ulang email verifikasi untuk akun yang baru daftar
+     tetapi tautan verifikasinya belum dibuka atau sudah hilang. */
+  function kirimUlangVerifikasi(email){
+    return sbFetch("/auth/v1/resend",
+      { method: "POST", body: { type: "signup", email: email } });
   }
   function sedangGantiSandi(){
     try{ return localStorage.getItem("tepiankasih-ganti-sandi-v1") === "1"; }
@@ -515,9 +543,12 @@
     masukGoogle: masukGoogle,
     tangkapSesiDariUrl: tangkapSesiDariUrl,
     lupaKataSandi: lupaKataSandi,
+    kirimUlangVerifikasi: kirimUlangVerifikasi,
     sedangGantiSandi: sedangGantiSandi,
     gantiKataSandi: gantiKataSandi,
     keluar: keluar,
+    ingatSesi: ingatSesi,
+    aturIngatSesi: aturIngatSesi,
     sesiTersimpan: sesiTersimpan,
     penggunaDariSesi: penggunaDariSesi,
     userSaatIni: userSaatIni,

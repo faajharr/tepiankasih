@@ -7,7 +7,7 @@
 <meta name="description" content="Halaman daftar akun baru TepianKasih untuk mulai menyusun undangan digitalmu.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Daftar TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-14">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-16">
 </head>
 <body data-page="daftar">
 <main class="user-overlay app-login-page" aria-labelledby="akunTitle">
@@ -20,31 +20,50 @@
     <h1 id="akunTitle" tabindex="-1">Daftar akun baru</h1>
     <p class="login-note">Baru pertama kali di TepianKasih? Buat akunmu di sini, lalu lengkapi data mempelai dan susun undanganmu dari dashboard.</p>
     <p class="login-note" id="loginChoiceNote" role="status" hidden></p>
+    <p class="login-notice" data-login-notice role="status" hidden></p>
     <form id="daftarForm" novalidate>
       <div class="field"><label for="daftarNamaUser">Nama lengkap</label>
-        <input id="daftarNamaUser" type="text" autocomplete="name" placeholder="Aisyah Putri"></div>
+        <input id="daftarNamaUser" type="text" autocomplete="name" required data-fokus-awal aria-describedby="loginStatus" placeholder="Aisyah Putri"></div>
       <div class="field"><label for="daftarEmailUser">Email</label>
-        <input id="daftarEmailUser" type="email" autocomplete="email" placeholder="nama@email.com"></div>
-      <div class="field"><label for="daftarWaUser">Nomor WhatsApp</label>
-        <input id="daftarWaUser" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890"></div>
-      <div class="field"><label for="daftarPasswordUser">Kata sandi</label>
-        <input id="daftarPasswordUser" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter"></div>
+        <input id="daftarEmailUser" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-prefill-email data-cek-email="daftarEmailHint" aria-describedby="daftarEmailHint loginStatus" placeholder="nama@email.com">
+        <div class="hint" id="daftarEmailHint" hidden></div></div>
+      <div class="field"><label for="daftarWaUser">Nomor WhatsApp (boleh kosong)</label>
+        <input id="daftarWaUser" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="daftarWaHint loginStatus" placeholder="0812-3456-7890">
+        <div class="hint" id="daftarWaHint">Nomor aktif memudahkan admin membantumu soal pesanan dan pembayaran.</div></div>
+      <div class="field"><label for="daftarPasswordUser">Buat kata sandi</label>
+        <div class="admin-pass-row">
+          <input id="daftarPasswordUser" type="password" autocomplete="new-password" required data-caps="daftarCaps" data-sandi-kuat="daftarSandiHint" aria-describedby="daftarSandiHint loginStatus" placeholder="Minimal 6 karakter">
+          <button class="mini-btn" type="button" data-lihat-sandi="daftarPasswordUser" aria-pressed="false">Lihat</button>
+        </div>
+        <p class="login-caps" id="daftarCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p>
+        <div class="hint" id="daftarSandiHint">Minimal 6 karakter. Campuran huruf dan angka lebih aman.</div></div>
+      <div class="field"><label for="daftarPasswordUlangUser">Ulangi kata sandi</label>
+        <div class="admin-pass-row">
+          <input id="daftarPasswordUlangUser" type="password" autocomplete="new-password" required data-caps="daftarUlangCaps" aria-describedby="loginStatus" placeholder="Ketik ulang kata sandimu">
+          <button class="mini-btn" type="button" data-lihat-sandi="daftarPasswordUlangUser" aria-pressed="false">Lihat</button>
+        </div>
+        <p class="login-caps" id="daftarUlangCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p></div>
       <div class="field"><label for="daftarMitraId">ID mitra (boleh kosong)</label>
         <input id="daftarMitraId" type="text" autocomplete="off" data-mitra-id placeholder="Terisi otomatis bila datang dari link mitra">
         <div class="hint" id="daftarMitraHint">Kosongkan saja bila kamu daftar dari link biasa.</div></div>
+      <label class="login-setuju"><input type="checkbox" id="daftarSetujuUser" aria-label="Saya setuju dihubungi admin lewat WhatsApp atau email untuk urusan akun, pesanan, dan pembayaran saya"> <span>Saya setuju dihubungi admin lewat WhatsApp atau email untuk urusan akun, pesanan, dan pembayaran saya.</span></label>
       <div class="ud-actions">
         <button class="btn terra" type="submit" id="daftarSubmitBtn">Daftar Akun Baru</button>
       </div>
     </form>
+    <div class="login-divider" aria-hidden="true"><span>atau</span></div>
     <div class="login-google-row">
       <button class="btn ghost" type="button" id="masukGoogleBtn"><svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Daftar dengan Google</button>
     </div>
     <p class="login-status" id="loginStatus" role="status"></p>
     <p class="login-pindah">Sudah punya akun? <a href="masuk.html">Masuk di sini</a></p>
+    <p class="login-pindah">Lupa kata sandi akun lamamu? <a href="lupa-kata-sandi.html?dari=user">Pulihkan di sini</a></p>
+    <p class="login-pindah">Masih kesulitan daftar? Tanya admin di <a href="https://wa.me/6281528469182" target="_blank" rel="noopener">WhatsApp 0815-2846-9182</a></p>
   </div>
 </main>
-<script src="js/layanan.js?v=20261220-14"></script>
-<script src="js/data-bersama.js?v=20261220-14"></script>
-<script src="js/akun.js?v=20261220-14"></script>
+<script src="js/layanan.js?v=20261220-16"></script>
+<script src="js/data-bersama.js?v=20261220-16"></script>
+<script src="js/login-bersama.js?v=20261220-16"></script>
+<script src="js/akun.js?v=20261220-16"></script>
 </body>
 </html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="description" content="Halaman lupa kata sandi TepianKasih. Minta tautan pemulihan ke emailmu, lalu buat kata sandi baru.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Lupa Kata Sandi TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-16">
+</head>
+<body data-page="lupa-kata-sandi">
+<main class="user-overlay app-login-page" aria-labelledby="lupaTitle">
+  <div class="login-card">
+    <a class="login-back" id="lupaBack" href="masuk.html">← Kembali masuk</a>
+    <div class="login-brand">
+      <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"> <path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/> <path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/> <line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/> <line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/> <line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/> <line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/> <g fill="#F2C4A0"> <circle cx="400" cy="52" r="24"/> <circle cx="436" cy="78" r="24"/> <circle cx="422" cy="120" r="24"/> <circle cx="378" cy="120" r="24"/> <circle cx="364" cy="78" r="24"/> </g> <circle cx="400" cy="86" r="17" fill="#C9A227"/> <path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/> <polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/> <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/> <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
+      <span><b>TepianKasih</b><small id="lupaBrandSmall">Pemulihan akunmu</small></span>
+    </div>
+    <h1 id="lupaTitle" tabindex="-1">Lupa kata sandi</h1>
+    <p class="login-note" id="lupaNote">Tenang, akunmu tetap aman. Isi email yang kamu pakai saat daftar, kami kirim tautan untuk membuat kata sandi baru ke email itu.</p>
+
+    <section id="lupaMinta" aria-label="Minta tautan pemulihan">
+      <form id="lupaForm" novalidate>
+        <div class="field"><label for="lupaEmail" id="lupaEmailLabel">Email akunmu</label>
+          <input id="lupaEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-cek-email="lupaEmailHint" aria-describedby="lupaEmailHint lupaStatus" placeholder="nama@email.com">
+          <div class="hint" id="lupaEmailHint" hidden></div>
+          <div class="hint">Pakai email yang sama seperti saat kamu daftar.</div></div>
+        <div class="ud-actions">
+          <button class="btn terra" type="submit" id="lupaKirimBtn">Kirim tautan pemulihan</button>
+        </div>
+      </form>
+      <ol class="lupa-langkah">
+        <li><span>1</span><div><b>Kirim tautan pemulihan</b><small>Tautan dikirim ke email yang kamu isi di atas.</small></div></li>
+        <li><span>2</span><div><b>Buka tautan dari email</b><small>Cek kotak masuk, dan folder spam bila belum terlihat.</small></div></li>
+        <li><span>3</span><div><b>Buat kata sandi baru</b><small>Tautan itu membawamu kembali ke halaman ini untuk memasang kata sandi baru.</small></div></li>
+      </ol>
+    </section>
+
+    <section id="lupaTerkirim" aria-label="Tautan pemulihan terkirim" hidden>
+      <div class="lupa-sukses">
+        <b>Tautan pemulihan terkirim</b>
+        <p id="lupaTerkirimText">Buka emailmu, lalu tekan tautan pemulihan di dalamnya untuk membuat kata sandi baru.</p>
+      </div>
+      <div class="ud-actions lupa-aksi">
+        <button class="btn ghost" type="button" id="lupaUlangBtn">Kirim ulang tautan</button>
+        <button class="btn ghost" type="button" id="lupaGantiEmailBtn">Ganti email</button>
+      </div>
+    </section>
+
+    <section id="lupaGanti" aria-label="Buat kata sandi baru" hidden>
+      <form id="lupaGantiForm" novalidate>
+        <div class="field"><label for="lupaSandiBaru">Kata sandi baru</label>
+          <div class="admin-pass-row">
+            <input id="lupaSandiBaru" type="password" autocomplete="new-password" required data-caps="lupaSandiCaps" data-sandi-kuat="lupaSandiHint" aria-describedby="lupaSandiHint lupaStatus" placeholder="Minimal 6 karakter">
+            <button class="mini-btn" type="button" id="lupaSandiBaruToggle" aria-pressed="false">Lihat</button>
+          </div>
+          <p class="login-caps" id="lupaSandiCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p>
+          <div class="hint" id="lupaSandiHint">Minimal 6 karakter. Campuran huruf dan angka lebih aman.</div></div>
+        <div class="field"><label for="lupaSandiUlang">Ulangi kata sandi baru</label>
+          <div class="admin-pass-row">
+            <input id="lupaSandiUlang" type="password" autocomplete="new-password" required data-caps="lupaSandiUlangCaps" aria-describedby="lupaStatus" placeholder="Ketik ulang kata sandi baru">
+            <button class="mini-btn" type="button" id="lupaSandiUlangToggle" aria-pressed="false">Lihat</button>
+          </div>
+          <p class="login-caps" id="lupaSandiUlangCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p></div>
+        <div class="ud-actions">
+          <button class="btn terra" type="submit" id="lupaSimpanBtn">Simpan kata sandi baru</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="login-status" id="lupaStatus" role="status"></p>
+    <p class="login-pindah">Sudah ingat kata sandinya? <a id="lupaMasukLink" href="masuk.html">Masuk di sini</a></p>
+    <p class="login-pindah">Masih kesulitan? Tanya admin di <a href="https://wa.me/6281528469182" target="_blank" rel="noopener">WhatsApp 0815-2846-9182</a></p>
+  </div>
+</main>
+<script src="js/layanan.js?v=20261220-16"></script>
+<script src="js/login-bersama.js?v=20261220-16"></script>
+<script src="js/lupa-kata-sandi.js?v=20261220-16"></script>
+</body>
+</html>

@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
 <meta name="description" content="Halaman masuk dan daftar mitra TepianKasih. Komisi 20 persen dari harga paket setelah pembayaran pembeli lunas.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Masuk dan Daftar Mitra TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-14">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-16">
 </head>
 <body data-page="mitra">
 <a class="skip-link" href="#atasMitra">Lewati ke isi halaman</a>
@@ -43,20 +44,30 @@
               <p class="mitra-gate-note">Masuk dengan email dan kata sandi akun mitra yang sudah disetujui admin.</p>
               <div class="field">
                 <label for="mitraEmail">Email mitra</label>
-                <input id="mitraEmail" type="email" autocomplete="email" placeholder="nama@email.com">
+                <input id="mitraEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required data-prefill-email data-cek-email="mitraEmailHint" aria-describedby="mitraEmailHint mitraLoginError" placeholder="nama@email.com">
+                <div class="hint" id="mitraEmailHint" hidden></div>
               </div>
               <div class="field">
                 <label for="mitraPassword">Kata sandi</label>
                 <div class="admin-pass-row">
-                  <input id="mitraPassword" type="password" autocomplete="current-password" placeholder="Kata sandi akun mitra">
-                  <button class="mini-btn" type="button" id="mitraPasswordToggle" aria-pressed="false">Lihat</button>
+                  <input id="mitraPassword" type="password" autocomplete="current-password" required data-caps="mitraCaps" aria-describedby="mitraCaps mitraLoginError" placeholder="Kata sandi akun mitra">
+                  <button class="mini-btn" type="button" id="mitraPasswordToggle" data-lihat-sandi="mitraPassword" aria-pressed="false">Lihat</button>
                 </div>
+                <p class="login-caps" id="mitraCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p>
               </div>
+              <div class="login-ingat-baris">
+                <label class="login-ingat"><input type="checkbox" id="mitraIngatSaya" data-ingat-sesi checked aria-label="Ingat saya di perangkat ini"> Ingat saya di perangkat ini</label>
+                <a class="login-lupa" href="lupa-kata-sandi.html?dari=mitra" data-lupa-dari="mitra" data-email-dari="mitraEmail">Lupa kata sandi mitra?</a>
+              </div>
+              <p class="login-notice" data-login-notice role="status" hidden></p>
               <p class="admin-gate-error" id="mitraLoginError" role="alert"></p>
-              <button class="btn terra mitra-gate-submit" type="submit">Masuk dashboard mitra</button>
-              <button class="btn ghost mitra-gate-submit" type="button" id="mitraGoogleBtn">Masuk dengan Google</button>
-              <p class="mitra-gate-note kecil"><a href="masuk.html?lupa=1">Lupa kata sandi mitra?</a></p>
-              <p class="mitra-gate-note kecil">Belum disetujui? Daftar dulu lewat tab Daftar jadi mitra, atau tanya admin di WhatsApp 0815-2846-9182.</p>
+              <button class="btn terra mitra-gate-submit" type="submit" id="mitraLoginBtn">Masuk dashboard mitra</button>
+              <div class="login-divider" aria-hidden="true"><span>atau</span></div>
+              <button class="btn ghost mitra-gate-submit" type="button" id="mitraGoogleBtn"><svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Masuk dengan Google</button>
+              <p class="mitra-gate-note kecil" id="mitraKirimUlangRow" hidden><button class="login-lupa" type="button" id="mitraKirimUlangBtn">Kirim ulang email verifikasi</button></p>
+              <p class="mitra-gate-note kecil">Belum jadi mitra? <button class="login-lupa" type="button" id="mitraKeDaftarLink">Daftar jadi mitra di sini</button></p>
+              <p class="mitra-gate-note kecil">Belum disetujui? Tunggu pemeriksaan admin, atau tanya admin di <a href="https://wa.me/6281528469182" target="_blank" rel="noopener">WhatsApp 0815-2846-9182</a>.</p>
+              <p class="mitra-gate-note kecil">Bukan mitra? <a href="masuk.html">Masuk sebagai user di sini</a></p>
             </form>
 
             <form id="mitraDaftarForm" novalidate hidden>
@@ -64,7 +75,7 @@
               <p class="mitra-gate-note">Pendaftaran diperiksa admin dulu. Link promosi dan dashboard aktif setelah disetujui.</p>
               <div class="field">
                 <label for="daftarNama">Nama lengkap atau nama usaha</label>
-                <input id="daftarNama" type="text" autocomplete="name" placeholder="Sari Wulandari atau Studio Sari">
+                <input id="daftarNama" type="text" autocomplete="name" required aria-describedby="mitraDaftarError" placeholder="Sari Wulandari atau Studio Sari">
               </div>
               <div class="field">
                 <label for="daftarJenis">Jenis mitra</label>
@@ -77,29 +88,47 @@
               <div class="two">
                 <div class="field">
                   <label for="daftarWa">Nomor WhatsApp</label>
-                  <input id="daftarWa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890">
+                  <input id="daftarWa" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="mitraDaftarError" placeholder="0812-3456-7890">
                 </div>
                 <div class="field">
-                  <label for="daftarKota">Kota</label>
+                  <label for="daftarKota">Kota (boleh kosong)</label>
                   <input id="daftarKota" type="text" autocomplete="address-level2" placeholder="Sambas">
                 </div>
               </div>
               <div class="field">
                 <label for="daftarEmail">Email untuk masuk</label>
-                <input id="daftarEmail" type="email" autocomplete="email" placeholder="nama@email.com">
+                <input id="daftarEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-cek-email="daftarMitraEmailHint" aria-describedby="daftarMitraEmailHint mitraDaftarError" placeholder="nama@email.com">
+                <div class="hint" id="daftarMitraEmailHint" hidden></div>
               </div>
               <div class="field">
                 <label for="daftarPassword">Buat kata sandi</label>
-                <input id="daftarPassword" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+                <div class="admin-pass-row">
+                  <input id="daftarPassword" type="password" autocomplete="new-password" required data-caps="daftarMitraCaps" data-sandi-kuat="daftarMitraSandiHint" aria-describedby="daftarMitraSandiHint mitraDaftarError" placeholder="Minimal 6 karakter">
+                  <button class="mini-btn" type="button" data-lihat-sandi="daftarPassword" aria-pressed="false">Lihat</button>
+                </div>
+                <p class="login-caps" id="daftarMitraCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p>
+                <div class="hint" id="daftarMitraSandiHint">Minimal 6 karakter. Campuran huruf dan angka lebih aman.</div>
               </div>
+              <div class="field">
+                <label for="daftarPasswordUlang">Ulangi kata sandi</label>
+                <div class="admin-pass-row">
+                  <input id="daftarPasswordUlang" type="password" autocomplete="new-password" required data-caps="daftarMitraUlangCaps" aria-describedby="mitraDaftarError" placeholder="Ketik ulang kata sandimu">
+                  <button class="mini-btn" type="button" data-lihat-sandi="daftarPasswordUlang" aria-pressed="false">Lihat</button>
+                </div>
+                <p class="login-caps" id="daftarMitraUlangCaps" hidden>Caps Lock menyala, periksa huruf besar dan kecil kata sandimu.</p>
+              </div>
+              <label class="login-setuju"><input type="checkbox" id="daftarSetujuMitra" aria-label="Saya setuju dihubungi admin lewat WhatsApp atau email untuk pemeriksaan pendaftaran, komisi, dan pencairan saya"> <span>Saya setuju dihubungi admin lewat WhatsApp atau email untuk pemeriksaan pendaftaran, komisi, dan pencairan saya.</span></label>
               <p class="admin-gate-error" id="mitraDaftarError" role="alert"></p>
-              <button class="btn terra mitra-gate-submit" type="submit">Kirim pendaftaran</button>
+              <button class="btn terra mitra-gate-submit" type="submit" id="mitraDaftarBtn">Kirim pendaftaran</button>
+              <p class="mitra-gate-note kecil">Sudah punya akun mitra? <button class="login-lupa" type="button" id="mitraKeMasukLink">Masuk mitra di sini</button></p>
+              <p class="mitra-gate-note kecil">Masih kesulitan daftar? Tanya admin di <a href="https://wa.me/6281528469182" target="_blank" rel="noopener">WhatsApp 0815-2846-9182</a></p>
             </form>
 
             <div id="mitraDaftarSukses" hidden>
               <span class="ud-status draft">Menunggu persetujuan admin</span>
               <h3>Pendaftaran terkirim</h3>
               <p class="mitra-gate-note" id="mitraDaftarSuksesText">Admin akan memeriksa pendaftaran ini. Setelah disetujui, mitra bisa masuk dari halaman ini dan mendapat link promosi sendiri.</p>
+              <a class="btn ghost mitra-gate-submit" href="https://wa.me/6281528469182" target="_blank" rel="noopener">Kabari admin di WhatsApp</a>
               <button class="mini-btn mitra-gate-plain" type="button" id="mitraKembaliMasukBtn">Kembali ke masuk mitra</button>
             </div>
           </div>
@@ -379,7 +408,8 @@
     </div>
   </section>
 </main>
-<script src="js/layanan.js?v=20261220-14"></script>
-<script src="js/mitra.js?v=20261220-14"></script>
+<script src="js/layanan.js?v=20261220-16"></script>
+<script src="js/login-bersama.js?v=20261220-16"></script>
+<script src="js/mitra.js?v=20261220-16"></script>
 </body>
 </html>
