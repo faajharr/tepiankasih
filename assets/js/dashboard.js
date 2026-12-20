@@ -62,15 +62,27 @@
     if(currentAccount())
       document.title=dashboardTitle(page);
     ["udTemplateStatus","udColorStatus","udGuestStatus","udBulkStatus","udRsvpStatus","udHelpStatus","udPaymentStatus","udPreviewStatus","udGalleryStatus"].forEach(function(id){ setText(id,""); });
-    if(page==="edit"&&typeof autoGrowAll==="function")
-      window.requestAnimationFrame(autoGrowAll);
+    if(page==="edit"){
+      goEditStep(options.editStep||1,{scroll:false,focus:false});
+      if(typeof autoGrowAll==="function") window.requestAnimationFrame(autoGrowAll);
+    }
     if(options.scroll!==false) window.scrollTo({top:0,behavior:"instant"});
   }
-  function scrollToPart(id){
+  function scrollToPart(id,options){
+    options=options||{};
     var page=UD_PAGE_OF[id];
+    var behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+    if(page==="edit"){
+      /* masuk menu Edit selalu mulai dari langkah pertama, kecuali
+         diarahkan ke langkah tertentu, misalnya kolom yang masih kosong */
+      showUdPage("edit",{scroll:false,editStep:options.editStep||(id==="udColorCard"?7:1)});
+      var tujuan=id==="udColorCard"?document.getElementById(id):document.getElementById("udWizardCard");
+      if(tujuan) tujuan.scrollIntoView({behavior:behavior,block:"start"});
+      return;
+    }
     if(page) showUdPage(page,{scroll:false});
     var el=document.getElementById(id);
-    if(el) el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    if(el) el.scrollIntoView({behavior:behavior,block:"start"});
   }
   function setActiveMenu(id){
     var page=UD_PAGE_OF[id]||id;
@@ -78,6 +90,169 @@
       b.setAttribute("aria-current",b.getAttribute("data-ud-menu")===page?"true":"false");
     });
   }
+
+  /* Panduan edit langkah demi langkah: memilih menu Edit langsung
+     diarahkan dari langkah pertama sampai akhir, satu langkah setiap
+     kali. Tombol langkah tetap bisa ditekan untuk kembali ke bagian
+     mana pun, dan langkah yang boleh dilewati ditandai dengan jelas. */
+  var EDIT_STEPS=[
+    {title:"Pilih template",desc:"Klik template yang paling cocok. Paket, harga, dan masa aktif mengikuti kategori template ini, tidak ada pilihan paket terpisah."},
+    {title:"Data mempelai",desc:"Tulis nama kedua mempelai, nama orang tua, dan ayat atau doa pembuka."},
+    {title:"Tanggal & tempat acara",desc:"Atur tanggal, jam, dan tempat akad serta resepsi. Hitung mundur pernikahan mengikuti tanggal dan jam acara yang kamu atur di sini, jadi tidak perlu diatur terpisah."},
+    {title:"Sampul & foto",desc:"Atur tulisan di sampul, sapaan untuk tamu, foto mempelai, dan galeri foto. Langkah ini boleh dilewati bila belum punya foto."},
+    {title:"Cerita & teks undangan",desc:"Tulis teks pembuka, kisah cinta, keterangan Kabar Kehadiran, dan teks penutup. Isi contohnya sudah ada, tinggal disesuaikan."},
+    {title:"Amplop digital & kado",desc:"Isi nomor rekening atau e-wallet dan daftar kado anti-dobel. Langkah ini boleh dilewati bila tidak ingin menampilkan amplop digital."},
+    {title:"Musik & tampilan",desc:"Pilih musik latar, bagian undangan yang ditampilkan, video, siaran langsung, warna, gaya huruf, dan ornamen."},
+    {title:"Selesai & pratinjau",desc:"Periksa ringkasannya. Kalau sudah pas, lihat pratinjau seperti yang akan dibuka tamu, lalu lanjut ke pembayaran."}
+  ];
+  var currentEditStep=1,wizardSummaryHTML="";
+  function editStepStatus(draft,n){
+    var c=draft?draft.content:{};
+    function done(note){ return {done:true,optional:false,note:note}; }
+    function kurang(note){ return {done:false,optional:false,note:note}; }
+    function lewati(note){ return {done:false,optional:true,note:note}; }
+    if(n===1) return draft&&draft.templateChosen
+      ?done("Template "+templateById(draft.templateId).name+" dipilih, paket "+draft.package+" "+PACKAGES[draft.package].priceText+".")
+      :kurang("Template belum dipilih. Klik template yang paling cocok.");
+    if(n===2){
+      var m2=[];
+      if(!c.bride||!c.bride.trim()) m2.push("nama mempelai perempuan");
+      if(!c.groom||!c.groom.trim()) m2.push("nama mempelai laki-laki");
+      return m2.length?kurang("Yang masih kurang: "+m2.join(" dan ")+".")
+        :done("Nama mempelai sudah terisi: "+fullNames(draft)+".");
+    }
+    if(n===3){
+      var m3=[];
+      if(!c.akadDate) m3.push("tanggal akad");
+      if(!(c.akadVenue||"").trim()&&!(c.resepsiVenue||"").trim()) m3.push("nama lokasi acara");
+      if(!(c.akadCity||"").trim()&&!(c.resepsiCity||"").trim()) m3.push("kota acara");
+      return m3.length?kurang("Yang masih kurang: "+m3.join(", ")+".")
+        :done("Acara "+formatDate(c.akadDate,true)+" di "+locationSummary(draft)+". Hitung mundur mengikuti tanggal dan jam ini.");
+    }
+    if(n===4) return (draft&&(draft.gallery.length||c.coverPhoto||c.bridePhoto||c.groomPhoto))
+      ?done("Foto sampul atau galeri sudah ada.")
+      :lewati("Belum ada foto. Boleh dilewati, bisa ditambah lagi nanti.");
+    if(n===5) return (c.opening&&c.opening.trim()&&c.closing&&c.closing.trim())
+      ?done("Teks pembuka dan penutup sudah ada, tinggal disesuaikan.")
+      :lewati("Teks undangan masih kosong. Boleh dilewati dulu.");
+    if(n===6) return c.bankNumber&&c.bankNumber.trim()
+      ?done("Amplop digital terisi: "+(c.bankName||"rekening")+" atas nama "+(c.bankHolder||"mempelai")+".")
+      :lewati("Amplop digital belum diisi. Boleh dilewati bila tidak ingin menampilkannya.");
+    if(n===7) return done("Musik, warna, huruf, dan ornamen sudah ada contohnya, bisa disesuaikan di sini.");
+    var wajibLengkap=[1,2,3].every(function(k){ return editStepStatus(draft,k).done; });
+    return wajibLengkap?done("Semua yang wajib sudah lengkap. Undangan siap dilihat pratinjaunya.")
+      :kurang("Masih ada yang kurang di langkah sebelumnya. Kamu tetap bisa melihat pratinjau.");
+  }
+  function buildWizardSteps(){
+    var wrap=document.getElementById("udWizardSteps");
+    if(!wrap||wrap.children.length) return;
+    EDIT_STEPS.forEach(function(step,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="ud-wizard-step";
+      b.setAttribute("data-wizard-step",String(i+1));
+      b.innerHTML='<span class="ud-wizard-no" aria-hidden="true">'+(i+1)+'</span>'+
+        '<span><b>'+esc(step.title)+'</b><small></small></span>';
+      b.addEventListener("click",function(){
+        goEditStep(i+1,{scroll:true,focus:true});
+      });
+      wrap.appendChild(b);
+    });
+    var back=document.getElementById("udWizardBack"),next=document.getElementById("udWizardNext");
+    if(back) back.addEventListener("click",function(){
+      if(currentEditStep>1) goEditStep(currentEditStep-1,{scroll:true,focus:true});
+    });
+    if(next) next.addEventListener("click",function(){
+      if(currentEditStep>=EDIT_STEPS.length) showUdPage("preview");
+      else goEditStep(currentEditStep+1,{scroll:true,focus:true});
+    });
+  }
+  function renderWizard(){
+    buildWizardSteps();
+    var draft=currentDraft(),n=currentEditStep,step=EDIT_STEPS[n-1];
+    setText("udWizardProgressText","Langkah "+n+" dari "+EDIT_STEPS.length+": "+step.title);
+    var fill=document.getElementById("udWizardBarFill");
+    if(fill) fill.style.width=(n/EDIT_STEPS.length*100)+"%";
+    setText("udWizardDesc",step.desc);
+    document.querySelectorAll("[data-wizard-step]").forEach(function(b){
+      var k=parseInt(b.getAttribute("data-wizard-step"),10);
+      var st=draft?editStepStatus(draft,k):{done:false,optional:false};
+      b.classList.toggle("selesai",!!st.done);
+      if(k===n) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current");
+      var no=b.querySelector(".ud-wizard-no");
+      if(no) no.textContent=st.done?"\u2713":String(k);
+      var small=b.querySelector("small");
+      if(small) small.textContent=(k===n?"Sekarang \u00b7 ":"")+
+        (st.done?"Sudah lengkap":st.optional?"Boleh dilewati":"Belum lengkap");
+      b.setAttribute("aria-label","Langkah "+k+": "+EDIT_STEPS[k-1].title+
+        (k===n?", langkah yang sedang dibuka":st.done?", sudah lengkap":st.optional?", boleh dilewati":", belum lengkap"));
+    });
+    var back=document.getElementById("udWizardBack"),next=document.getElementById("udWizardNext");
+    if(back){
+      back.disabled=n<=1;
+      back.textContent=n>1?"Kembali: "+EDIT_STEPS[n-2].title:"Kembali";
+    }
+    if(next) next.textContent=n>=EDIT_STEPS.length?"Selesai, lihat pratinjau":"Lanjut: "+EDIT_STEPS[n].title;
+    var stNow=draft?editStepStatus(draft,n):{done:false,optional:false};
+    setText("udWizardNavNote",n>=EDIT_STEPS.length
+      ?(stNow.done?"Sudah lengkap. Lihat pratinjau untuk memeriksa hasil akhirnya sebelum lanjut bayar."
+        :"Masih ada yang kurang, lihat ringkasan di atas. Kamu tetap bisa melihat pratinjau.")
+      :stNow.optional?"Langkah ini boleh dilewati. Tekan Lanjut untuk ke langkah berikutnya."
+      :stNow.done?"Langkah ini sudah lengkap. Tekan Lanjut untuk ke langkah berikutnya."
+      :"Belum lengkap tidak apa-apa, bisa dilengkapi lagi nanti. Tekan Lanjut bila mau jalan terus.");
+    renderWizardSummary(draft);
+  }
+  function renderWizardSummary(draft){
+    var box=document.getElementById("udWizardSummary");
+    if(!box||!draft) return;
+    var tpl=templateById(draft.templateId),c=draft.content;
+    var wajibLengkap=[1,2,3].every(function(k){ return editStepStatus(draft,k).done; });
+    var html="<h4>"+(wajibLengkap?"Undanganmu sudah lengkap":"Periksa lagi sebelum selesai")+"</h4>"+
+      "<p>Template "+esc(tpl.name)+" \u00b7 Paket "+esc(draft.package)+" "+esc(PACKAGES[draft.package].priceText)+
+      " \u00b7 "+esc(fullNames(draft))+" \u00b7 "+esc(formatDate(c.akadDate,true))+"</p>";
+    for(var k=1;k<EDIT_STEPS.length;k++){
+      var st=editStepStatus(draft,k);
+      html+='<div class="ud-wizard-summary-row'+(st.done?" selesai":"")+'">'+
+        '<span class="ud-wizard-no" aria-hidden="true">'+(st.done?"\u2713":k)+'</span>'+
+        '<span><b>Langkah '+k+": "+esc(EDIT_STEPS[k-1].title)+"</b><small>"+esc(st.note)+"</small></span>"+
+        '<button class="mini-btn" type="button" data-wizard-goto="'+k+'">'+
+        (st.done||st.optional?"Buka langkah ini":"Lengkapi")+"</button></div>";
+    }
+    if(html===wizardSummaryHTML) return;
+    wizardSummaryHTML=html;
+    box.innerHTML=html;
+    box.querySelectorAll("[data-wizard-goto]").forEach(function(b){
+      b.addEventListener("click",function(){
+        goEditStep(parseInt(b.getAttribute("data-wizard-goto"),10),{scroll:true,focus:true});
+      });
+    });
+  }
+  function goEditStep(n,options){
+    options=options||{};
+    n=Math.max(1,Math.min(EDIT_STEPS.length,parseInt(n,10)||1));
+    currentEditStep=n;
+    document.querySelectorAll("[data-edit-step]").forEach(function(el){
+      el.hidden=parseInt(el.getAttribute("data-edit-step"),10)!==n;
+    });
+    var grid=document.getElementById("udEditGrid");
+    if(grid) grid.hidden=n===1;
+    var awal=document.getElementById("udAwalGrid");
+    if(awal) awal.hidden=!(n===2||n===3||n===5);
+    renderWizard();
+    if(n>1&&typeof autoGrowAll==="function") window.requestAnimationFrame(autoGrowAll);
+    if(options.scroll!==false){
+      var card=document.getElementById("udWizardCard");
+      if(card) card.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    }
+    if(options.focus){
+      var title=document.getElementById("udWizardTitle");
+      if(title) title.focus({preventScroll:true});
+    }
+  }
+  function editStepOf(el){
+    var host=el&&el.closest?el.closest("[data-edit-step]"):null;
+    return host?parseInt(host.getAttribute("data-edit-step"),10)||1:1;
+  }
+
   /* Pilihan dari katalog atau halaman harga terbawa ke dashboard:
      disimpan sebentar di browser ini sampai user masuk, lalu langsung
      terpasang. Tanpa pilihan, user diarahkan memilih template dulu
@@ -187,7 +362,7 @@
       var card=document.getElementById("udTemplateCard");
       if(card) card.scrollIntoView({behavior:"auto",block:"start"});
       setText("udTemplateStatus",(choiceMessage?choiceMessage+" ":"")+
-        "Sekarang pilih template dulu ya. Klik template yang paling cocok, setelah itu baru edit isi undanganmu.");
+        "Kamu akan dipandu edit langkah demi langkah dari sini sampai selesai. Langkah pertama: pilih template yang paling cocok, lalu tekan Lanjut.");
       var first=document.querySelector("#udTemplateGrid .ud-template-option");
       if(first) first.focus({preventScroll:true});
       return;
@@ -345,7 +520,7 @@
     setText("onboardIntro",(choiceMessage?choiceMessage+" ":"")+
       (draft.templateChosen
         ?"Data ini langsung masuk ke template "+templateById(draft.templateId).name+", tampil di pratinjau dan editor tanpa perlu isi ulang."
-        :"Isi data mempelai dulu ya. Setelah disimpan, kamu diarahkan memilih template, baru mengedit isi undangan."));
+        :"Isi data mempelai dulu ya. Setelah disimpan, kamu dipandu edit langkah demi langkah, mulai dari memilih template sampai selesai."));
     popup.hidden=false;
     document.getElementById("obGroom").focus();
     return true;
@@ -484,7 +659,7 @@
         :draft.payment==="dibayar"
           ?"Masa aktifnya sudah habis; admin bisa memperpanjang contoh dari panel admin."
           :"Masa aktif berlaku setelah melakukan pembayaran. Selama masih edit atau belum lunas, hitung mundurnya belum berjalan.")+
-      " Lanjut edit isi dan warnanya di bawah.");
+      " Tekan tombol Lanjut di bawah untuk ke langkah berikutnya, data mempelai.");
     setText("udColorStatus","Warna awal mengikuti template "+tpl.name+".");
   }
   function selectTemplate(id){
@@ -660,7 +835,7 @@
             ". Isi yang sudah ditulis tidak dihapus.</span>"+
             '<button class="mini-btn kecil" type="button" data-upgrade="'+esc(need)+'">Ubah Template</button>';
           note.querySelector("[data-upgrade]").addEventListener("click",function(){
-            featureLockPopup(judulFitur,need,function(){ scrollToPart("udEditCard"); });
+            featureLockPopup(judulFitur,need,function(){ scrollToPart("udEditCard",{editStep:editStepOf(fs)}); });
           });
         }
       }
@@ -1362,7 +1537,7 @@
       draft.payment==="dibayar"?"Sudah dibayar contoh ✓ masa aktif berjalan":
       draft.payment==="menunggu"?"Menunggu pembayaran contoh, klik untuk mengingatkan":"Selesai, lanjut bayar (contoh)";
 
-    renderTemplates(); renderPackageRow(); renderPresets(); renderLocks(); renderFeatureAccess(); refreshTemplateLock();
+    renderTemplates(); renderPackageRow(); renderPresets(); renderLocks(); renderFeatureAccess(); refreshTemplateLock(); renderWizard();
     renderGallery(); renderLinks(); renderRsvp(); renderHelp(); renderForm();
   }
   function markDraftSaved(message){
@@ -1561,8 +1736,9 @@
     if(!c.akadCity.trim()&&!c.resepsiCity.trim()) missing.push(["udAkadCity","kota acara"]);
     if(missing.length){
       setText("udPaymentStatus","Sebentar, "+missing[0][1]+" masih kosong. Lengkapi dulu ya, draftmu tetap tersimpan.");
-      setActiveMenu("udEditCard"); scrollToPart("udEditCard");
-      window.setTimeout(function(){ document.getElementById(missing[0][0]).focus(); },500);
+      var kolomKosong=document.getElementById(missing[0][0]);
+      setActiveMenu("udEditCard"); scrollToPart("udEditCard",{editStep:editStepOf(kolomKosong)});
+      window.setTimeout(function(){ if(kolomKosong) kolomKosong.focus(); },500);
       return;
     }
     var payBtnEl=document.getElementById("udPayBtn");
