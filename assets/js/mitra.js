@@ -394,7 +394,12 @@
     .catch(function(err){ $("mitraDaftarError").textContent = err.message; });
   });
 
-  $("mitraKeDaftarLink").addEventListener("click", function(){ tampilGate("daftar"); });
+  var keDaftarLink = $("mitraKeDaftarLink");
+  if (keDaftarLink) keDaftarLink.addEventListener("click", function(){ tampilGate("daftar"); });
+  /* Tautan langsung ke pendaftaran mitra: mitra.html#daftar atau
+     mitra.html?daftar membuka tab daftar, bukan tab masuk. */
+  if (window.location.hash === "#daftar" ||
+      new URLSearchParams(window.location.search).has("daftar")) tampilGate("daftar");
   $("mitraKembaliMasukBtn").addEventListener("click", function(){ tampilGate("masuk"); });
   $("mitraLogoutBtn").addEventListener("click", function(){
     layanan.keluar().catch(function(){});

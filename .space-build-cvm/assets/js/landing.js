@@ -740,28 +740,44 @@
       window.location.replace("assets/admin.html");
       return true;
     }
+    if(hash==="masuk"||hash==="login"){
+      window.location.replace("assets/masuk.html");
+      return true;
+    }
+    if(hash==="daftar"){
+      window.location.replace("assets/daftar.html");
+      return true;
+    }
     return false;
   }
   if(legacyRoute()) return;
   window.addEventListener("hashchange",legacyRoute);
   var TK=window.TepianKasih;
-  var btn=document.getElementById("navLoginBtn");
-  if(!TK||!btn) return;
+  var btnMasuk=document.getElementById("navMasukBtn");
+  var btnDaftar=document.getElementById("navDaftarBtn");
+  if(!btnMasuk) return;
+  /* Halaman masuk dan halaman daftar terpisah di navbar. User yang
+     sudah masuk melihat tombol Dashboard, bukan Masuk dan Daftar
+     lagi, supaya tidak balik ke halaman masuk setelah login. */
   function renderNavLogin(){
     var account=TK.currentAccount();
-    if(account){
-      btn.innerHTML='<span class="ud-avatar" aria-hidden="true">'+TK.esc(account.initial)+'</span><span>Dashboard</span>';
-      btn.setAttribute("aria-label","Buka dashboard undangan "+account.name);
+    var layanan=window.TepianKasihLayanan;
+    var sesiBerlaku=layanan&&layanan.penggunaDariSesi&&layanan.penggunaDariSesi();
+    if(account||sesiBerlaku){
+      btnMasuk.innerHTML=(account?'<span class="ud-avatar" aria-hidden="true">'+TK.esc(account.initial)+'</span>':'')+'<span>Dashboard</span>';
+      btnMasuk.setAttribute("href",layanan?layanan.tautanDenganMitra("assets/dashboard.html"):"assets/dashboard.html");
+      btnMasuk.setAttribute("aria-label","Buka dashboard undanganmu");
+      if(btnDaftar) btnDaftar.hidden=true;
     }else{
-      btn.innerHTML='<svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Login Google</span>';
-      btn.setAttribute("aria-label","Daftar atau masuk dengan Google");
+      btnMasuk.innerHTML='<span>Masuk</span>';
+      btnMasuk.setAttribute("href",layanan?layanan.tautanDenganMitra("assets/masuk.html"):"assets/masuk.html");
+      btnMasuk.setAttribute("aria-label","Masuk ke akun TepianKasih");
+      if(btnDaftar){
+        btnDaftar.hidden=false;
+        btnDaftar.setAttribute("href",layanan?layanan.tautanDenganMitra("assets/daftar.html"):"assets/daftar.html");
+      }
     }
-    btn.removeAttribute("aria-haspopup");
   }
-  btn.addEventListener("click",function(){
-    window.location.href=window.TepianKasihLayanan?
-      window.TepianKasihLayanan.tautanDenganMitra("assets/dashboard.html"):"assets/dashboard.html";
-  });
   document.addEventListener("tepiankasih:state-diganti",renderNavLogin);
   window.addEventListener("pageshow",renderNavLogin);
   renderNavLogin();

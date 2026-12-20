@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Halaman daftar akun baru TepianKasih untuk mulai menyusun undangan digitalmu.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Daftar TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-13">
+</head>
+<body data-page="daftar">
+<main class="user-overlay app-login-page" aria-labelledby="akunTitle">
+  <div class="login-card">
+    <a class="login-back" href="../#beranda">← Beranda</a>
+    <div class="login-brand">
+      <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"> <path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/> <path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/> <line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/> <line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/> <line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/> <line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/> <g fill="#F2C4A0"> <circle cx="400" cy="52" r="24"/> <circle cx="436" cy="78" r="24"/> <circle cx="422" cy="120" r="24"/> <circle cx="378" cy="120" r="24"/> <circle cx="364" cy="78" r="24"/> </g> <circle cx="400" cy="86" r="17" fill="#C9A227"/> <path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/> <polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/> <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/> <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
+      <span><b>TepianKasih</b><small>Dashboard undanganmu</small></span>
+    </div>
+    <h1 id="akunTitle" tabindex="-1">Daftar akun baru</h1>
+    <p class="login-note">Baru pertama kali di TepianKasih? Buat akunmu di sini, lalu lengkapi data mempelai dan susun undanganmu dari dashboard.</p>
+    <p class="login-note" id="loginChoiceNote" role="status" hidden></p>
+    <form id="daftarForm" novalidate>
+      <div class="field"><label for="daftarNamaUser">Nama lengkap</label>
+        <input id="daftarNamaUser" type="text" autocomplete="name" placeholder="Aisyah Putri"></div>
+      <div class="field"><label for="daftarEmailUser">Email</label>
+        <input id="daftarEmailUser" type="email" autocomplete="email" placeholder="nama@email.com"></div>
+      <div class="field"><label for="daftarWaUser">Nomor WhatsApp</label>
+        <input id="daftarWaUser" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890"></div>
+      <div class="field"><label for="daftarPasswordUser">Kata sandi</label>
+        <input id="daftarPasswordUser" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter"></div>
+      <div class="field"><label for="daftarMitraId">ID mitra (boleh kosong)</label>
+        <input id="daftarMitraId" type="text" autocomplete="off" data-mitra-id placeholder="Terisi otomatis bila datang dari link mitra">
+        <div class="hint" id="daftarMitraHint">Kosongkan saja bila kamu daftar dari link biasa.</div></div>
+      <div class="ud-actions">
+        <button class="btn terra" type="submit" id="daftarSubmitBtn">Daftar Akun Baru</button>
+      </div>
+    </form>
+    <div class="login-google-row">
+      <button class="btn ghost" type="button" id="masukGoogleBtn"><svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Daftar dengan Google</button>
+    </div>
+    <p class="login-status" id="loginStatus" role="status"></p>
+    <p class="login-pindah">Sudah punya akun? <a href="masuk.html">Masuk di sini</a></p>
+  </div>
+</main>
+<script src="js/layanan.js?v=20261220-13"></script>
+<script src="js/data-bersama.js?v=20261220-13"></script>
+<script src="js/akun.js?v=20261220-12"></script>
+</body>
+</html>

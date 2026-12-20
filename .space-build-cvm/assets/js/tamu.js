@@ -289,6 +289,13 @@
       window.history.replaceState(null,"",window.location.pathname+(page==="landing"?"#beranda":""));
     }
     if(lastGuestFocus&&document.contains(lastGuestFocus)) lastGuestFocus.focus();
+    /* Link tamu dibuka di halaman dashboard tanpa akun: setelah
+       undangan ditutup, arahkan ke halaman masuk user, bukan
+       meninggalkan halaman kosong. */
+    var halaman=document.body?document.body.getAttribute("data-page"):"";
+    var dash=document.getElementById("dashboardUser");
+    if(halaman==="dashboard"&&dash&&dash.hidden&&!(TK.currentAccount&&TK.currentAccount()))
+      window.location.href="masuk.html";
   }
   var guestCloseBtnEl=document.getElementById("guestCloseBtn");
   if(guestCloseBtnEl) guestCloseBtnEl.addEventListener("click",closeGuestInvitation);

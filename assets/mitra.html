@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Dashboard mitra TepianKasih untuk memantau pembeli dari link promosi dan komisi 20 persen setelah pembayaran lunas.">
+<meta name="description" content="Halaman masuk dan daftar mitra TepianKasih. Komisi 20 persen dari harga paket setelah pembayaran pembeli lunas.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<title>Dashboard Mitra TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-11">
+<title>Masuk dan Daftar Mitra TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-13">
 </head>
 <body data-page="mitra">
 <a class="skip-link" href="#atasMitra">Lewati ke isi halaman</a>
@@ -15,7 +15,6 @@
   <section id="mitraDashboard" class="app-page mitra-page" aria-labelledby="mitraJudul">
     <nav class="app-bar wrap" aria-label="Navigasi Dashboard Mitra">
       <a class="app-back" href="../#beranda">← Beranda</a>
-      <a class="app-cross" href="dashboard.html">Dashboard User</a>
     </nav>
     <span class="ud-awan kiri" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
     <span class="ud-awan kanan" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
@@ -23,32 +22,11 @@
     <div class="wrap">
       <!-- PINTU MASUK MITRA -->
       <div id="mitraGate">
+        <div class="mitra-gate-head">
+          <h2 id="mitraJudul" tabindex="-1">Masuk atau daftar jadi mitra</h2>
+          <p class="lead">Sudah jadi mitra? Masuk dengan akun mitramu. Belum? Daftar dulu, admin memeriksa pendaftaranmu, lalu link promosi dan dashboard mitra aktif setelah disetujui. Komisi mitra 20 persen dari harga paket, masuk setelah pembeli benar benar lunas.</p>
+        </div>
         <div class="mitra-gate-grid">
-          <div class="mitra-gate-copy">
-            <h2 id="mitraJudul" tabindex="-1">Dashboard mitra <em>TepianKasih.</em></h2>
-            <p class="lead">Mitra masuk dari halaman khusus ini, bukan dari login pembeli. Setelah pendaftaran disetujui admin, mitra mendapat link promosi sendiri dan bisa memantau pembeli serta komisinya dari sini.</p>
-            <div class="mitra-gate-cepat">
-              <a class="btn terra mitra-gate-daftar-link" href="#mitraGateCard" id="mitraKeDaftarLink">Daftar jadi mitra</a>
-            </div>
-
-            <div class="mitra-komisi-tabel" aria-label="Komisi mitra per paket">
-              <h3>Komisi 20 persen dari harga paket</h3>
-              <p>Sama untuk mitra penyedia pernikahan dan Teman TepianKasih. Komisi baru masuk setelah pembeli benar benar lunas.</p>
-              <ul>
-                <li><span class="paket-tag tag-perunggu">Perunggu</span><span>Harga Rp49.000</span><b>Komisi Rp9.800</b></li>
-                <li><span class="paket-tag tag-perak">Perak</span><span>Harga Rp99.000</span><b>Komisi Rp19.800</b></li>
-                <li><span class="paket-tag tag-emas">Emas</span><span>Harga Rp149.000</span><b>Komisi Rp29.800</b></li>
-              </ul>
-            </div>
-
-            <ol class="mitra-langkah">
-              <li><span>1</span><div><b>Daftar jadi mitra</b><small>Isi nama, jenis mitra, dan kontak yang aktif.</small></div></li>
-              <li><span>2</span><div><b>Admin menyetujui</b><small>Setelah disetujui, akun mitra bisa masuk dan link promosi dibuatkan.</small></div></li>
-              <li><span>3</span><div><b>Bagikan link promosi</b><small>Pembeli yang daftar lewat link itu tercatat atas nama mitra.</small></div></li>
-              <li><span>4</span><div><b>Komisi masuk setelah lunas</b><small>Pembeli yang belum lunas tampil sebagai belum masuk, belum bisa dicairkan.</small></div></li>
-            </ol>
-          </div>
-
           <div class="mitra-gate-card" id="mitraGateCard">
             <div class="login-brand">
               <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"><path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/><path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/><line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/><line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/><line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><g fill="#F2C4A0"><circle cx="400" cy="52" r="24"/><circle cx="436" cy="78" r="24"/><circle cx="422" cy="120" r="24"/><circle cx="378" cy="120" r="24"/><circle cx="364" cy="78" r="24"/></g><circle cx="400" cy="86" r="17" fill="#C9A227"/><path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/><polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/><polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/><polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
@@ -123,6 +101,23 @@
               <p class="mitra-gate-note" id="mitraDaftarSuksesText">Admin akan memeriksa pendaftaran ini. Setelah disetujui, mitra bisa masuk dari halaman ini dan mendapat link promosi sendiri.</p>
               <button class="mini-btn mitra-gate-plain" type="button" id="mitraKembaliMasukBtn">Kembali ke masuk mitra</button>
             </div>
+          <div class="mitra-gate-copy">
+            <div class="mitra-komisi-tabel" aria-label="Komisi mitra per paket">
+              <h3>Komisi 20 persen dari harga paket</h3>
+              <p>Sama untuk mitra penyedia pernikahan dan Teman TepianKasih. Komisi baru masuk setelah pembeli benar benar lunas.</p>
+              <ul>
+                <li><span class="paket-tag tag-perunggu">Perunggu</span><span>Harga Rp49.000</span><b>Komisi Rp9.800</b></li>
+                <li><span class="paket-tag tag-perak">Perak</span><span>Harga Rp99.000</span><b>Komisi Rp19.800</b></li>
+                <li><span class="paket-tag tag-emas">Emas</span><span>Harga Rp149.000</span><b>Komisi Rp29.800</b></li>
+              </ul>
+            </div>
+
+            <ol class="mitra-langkah">
+              <li><span>1</span><div><b>Daftar jadi mitra</b><small>Isi nama, jenis mitra, dan kontak yang aktif.</small></div></li>
+              <li><span>2</span><div><b>Admin menyetujui</b><small>Setelah disetujui, akun mitra bisa masuk dan link promosi dibuatkan.</small></div></li>
+              <li><span>3</span><div><b>Bagikan link promosi</b><small>Pembeli yang daftar lewat link itu tercatat atas nama mitra.</small></div></li>
+              <li><span>4</span><div><b>Komisi masuk setelah lunas</b><small>Pembeli yang belum lunas tampil sebagai belum masuk, belum bisa dicairkan.</small></div></li>
+            </ol>
           </div>
         </div>
       </div>
@@ -382,7 +377,7 @@
     </div>
   </section>
 </main>
-<script src="js/layanan.js?v=20261220-12"></script>
-<script src="js/mitra.js?v=20261220-11"></script>
+<script src="js/layanan.js?v=20261220-13"></script>
+<script src="js/mitra.js?v=20261220-12"></script>
 </body>
 </html>

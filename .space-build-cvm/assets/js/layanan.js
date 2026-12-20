@@ -56,7 +56,7 @@
   function sebarkanMitraId(){
     var id = mitraIdDariUrl();
     if(!id) return;
-    document.querySelectorAll('a[href*="dashboard.html"],a[href*="mitra.html"]').forEach(function(a){
+    document.querySelectorAll('a[href*="dashboard.html"],a[href*="mitra.html"],a[href*="masuk.html"],a[href*="daftar.html"]').forEach(function(a){
       a.setAttribute("href", tautanDenganMitra(a.getAttribute("href"), id));
     });
     document.querySelectorAll("[data-mitra-id]").forEach(function(el){
@@ -274,6 +274,27 @@
     }
     return null;
   }
+  /* Isi token sesi dibaca di perangkat ini saja, untuk memastikan
+     user yang sudah berhasil masuk langsung membuka dashboard dan
+     tidak dilempar balik ke halaman masuk hanya karena pembacaan
+     profil ke server sedang gagal. Token yang sudah kedaluwarsa
+     tidak dipakai. */
+  function penggunaDariSesi(){
+    var sesi = sesiTersimpan();
+    if(!sesi || !sesi.access_token) return null;
+    try{
+      var bagian = String(sesi.access_token).split(".")[1];
+      if(!bagian) return null;
+      bagian = bagian.replace(/-/g, "+").replace(/_/g, "/");
+      while(bagian.length % 4) bagian += "=";
+      var isi = JSON.parse(decodeURIComponent(escape(atob(bagian))));
+      var kedaluwarsa = isi.exp || sesi.expires_at || 0;
+      if(!isi.sub || (kedaluwarsa && kedaluwarsa * 1000 <= Date.now())) return null;
+      var meta = isi.user_metadata || {};
+      return { id: isi.sub, email: isi.email || "",
+        name: meta.full_name || meta.name || "" };
+    }catch(e){ return null; }
+  }
   function keluar(){
     var janji = supabaseSiap()
       ? sbFetch("/auth/v1/logout", { method: "POST" }).catch(function(){})
@@ -302,7 +323,13 @@
         .then(function(baru){
           if(baru && baru.access_token){ simpanSesi(baru); return sbFetch("/auth/v1/user"); }
           return null;
-        }).catch(function(){ simpanSesi(null); return null; });
+        }).catch(function(){
+          /* Sesi yang tokennya masih berlaku jangan dihapus hanya
+             karena server gagal dibaca; dashboard tetap dibuka dari
+             isi token, bukan balik ke halaman masuk. */
+          if(!penggunaDariSesi()) simpanSesi(null);
+          return null;
+        });
     });
   }
   function profilSaya(userId){
@@ -449,6 +476,7 @@
     tangkapSesiDariUrl: tangkapSesiDariUrl,
     keluar: keluar,
     sesiTersimpan: sesiTersimpan,
+    penggunaDariSesi: penggunaDariSesi,
     userSaatIni: userSaatIni,
     profilSaya: profilSaya,
     sinkronMitraProfil: sinkronMitraProfil,

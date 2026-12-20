@@ -24,8 +24,7 @@
   function stopMusic(){ if(TK.stopMusic) TK.stopMusic(); }
   function openGuestInvitation(context,opener){ return TK.openGuestInvitation(context,opener); }
   var dashboard=document.getElementById("dashboardUser");
-  var loginOverlay=document.getElementById("loginOverlay");
-  if(!dashboard||!loginOverlay) return;
+  if(!dashboard) return;
 
   /* Setiap tab dashboard adalah halaman sendiri: hanya halaman tab terpilih yang tampil. */
   var currentUdPage="undangan";
@@ -286,22 +285,6 @@
       try{ window.history.replaceState(null,"",window.location.pathname+(qs?"?"+qs:"")+window.location.hash); }catch(e){}
     }
   })();
-  function renderChoiceNote(){
-    var note=document.getElementById("loginChoiceNote"),pending=readPendingChoice();
-    if(!note) return;
-    if(!pending){ note.hidden=true; note.textContent=""; return; }
-    note.hidden=false;
-    if(pending.templateId){
-      var tpl=templateById(pending.templateId);
-      note.textContent="Template pilihanmu dari katalog: "+tpl.name+" (paket "+tpl.package+", "+
-        PACKAGES[tpl.package].priceText+", masa aktif "+PACKAGES[tpl.package].activeMonths+
-        " bulan setelah pembayaran lunas). Masuk di bawah, lengkapi data mempelai, template ini langsung terpasang di dashboardmu.";
-    }else{
-      note.textContent="Kamu melihat template kategori "+pending.package+" ("+PACKAGES[pending.package].priceText+
-        ", masa aktif "+PACKAGES[pending.package].activeMonths+
-        " bulan setelah pembayaran lunas). Paket selalu mengikuti kategori template, jadi masuk di bawah, lengkapi data mempelai, lalu pilih template kategori "+pending.package+".";
-    }
-  }
   function applyPendingChoice(){
     var draft=currentDraft(),pending=readPendingChoice();
     choiceMessage="";
@@ -374,7 +357,6 @@
   }
   function showDashboard(scroll){
     if(!currentAccount()) return;
-    loginOverlay.hidden=true;
     dashboard.hidden=false;
     showUdPage("undangan",{scroll:false});
     document.title=dashboardTitle("undangan");
@@ -384,20 +366,22 @@
       window.setTimeout(function(){ document.getElementById("udGreeting").focus({preventScroll:true}); },0);
     }
   }
-  function isiMitraIdForm(){
-    var layanan=window.TepianKasihLayanan;
-    var id=layanan?layanan.mitraIdDariUrl():"";
-    var kolom=document.getElementById("daftarMitraId");
-    if(kolom&&id&&!kolom.value) kolom.value=id;
-    if(id) setText("daftarMitraHint","ID mitra "+id+" terisi otomatis dari link mitra. Komisi mitra masuk setelah pembayaranmu lunas.");
-    return id;
+  /* Halaman masuk dan halaman daftar user terpisah dari dashboard:
+     masuk.html untuk yang sudah punya akun, daftar.html untuk akun
+     baru. Dashboard hanya dibuka setelah masuk. User yang datang
+     dari katalog dengan template pilihan diarahkan daftar dulu,
+     yang lain diarahkan masuk. Undangan tamu yang sedang terbuka
+     tidak pernah dilempar ke halaman akun. */
+  function tamuSedangTerbuka(){
+    var g=document.getElementById("guestOverlay");
+    return !!(g&&!g.hidden);
   }
-  function showLogin(){
-    dashboard.hidden=true;
-    loginOverlay.hidden=false;
-    renderChoiceNote();
-    isiMitraIdForm();
-    document.title="Masuk Dashboard User TepianKasih";
+  function pergiKeHalamanAkun(){
+    if(tamuSedangTerbuka()) return;
+    var tujuan=readPendingChoice()?"daftar.html":"masuk.html";
+    var layanan=window.TepianKasihLayanan;
+    var mitra=layanan?layanan.mitraIdDariUrl():"";
+    window.location.replace(tujuan+(mitra?"?mitra="+encodeURIComponent(mitra):""));
   }
   function logout(){
     stopMusic(); TK.keluarAkun();
@@ -411,6 +395,14 @@
   function bukaAkunAsli(namaForm,mitraForm){
     var layanan=window.TepianKasihLayanan;
     return layanan.userSaatIni().then(function(user){
+      if(!user){
+        /* Login sudah berhasil dan token sesi masih berlaku, tetapi
+           pembacaan profil ke server gagal: dashboard tetap dibuka
+           dari isi token, jangan balik ke halaman masuk. */
+        var dariSesi=layanan.penggunaDariSesi?layanan.penggunaDariSesi():null;
+        if(dariSesi) user={id:dariSesi.id,email:dariSesi.email,
+          user_metadata:{full_name:dariSesi.name}};
+      }
       if(!user) throw new Error("Sesi masuk belum terbaca. Coba masuk lagi ya.");
       return layanan.sinkronMitraProfil(user.id).then(function(){
         return layanan.profilSaya(user.id).catch(function(){ return null; });
@@ -1574,68 +1566,6 @@
 
   /* ---------- interaksi dashboard ---------- */
   document.getElementById("udLogoutBtn").addEventListener("click",logout);
-  (function(){
-    var form=document.getElementById("daftarForm");
-    if(!form) return;
-    isiMitraIdForm();
-    function ambil(){
-      return { nama:document.getElementById("daftarNamaUser").value.trim(),
-        email:document.getElementById("daftarEmailUser").value.trim(),
-        whatsapp:document.getElementById("daftarWaUser").value.trim(),
-        password:document.getElementById("daftarPasswordUser").value,
-        mitraId:window.TepianKasihLayanan.bersihMitraId(
-          document.getElementById("daftarMitraId").value) };
-    }
-    function sibuk(ya){
-      ["daftarSubmitBtn","masukFormBtn","masukGoogleBtn"].forEach(function(id){
-        var b=document.getElementById(id); if(b) b.disabled=ya;
-      });
-    }
-    form.addEventListener("submit",function(e){
-      e.preventDefault();
-      var d=ambil();
-      if(!d.nama||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||d.password.length<6){
-        setText("loginStatus","Lengkapi nama, email yang benar, dan kata sandi minimal 6 karakter ya.");
-        return;
-      }
-      sibuk(true);
-      setText("loginStatus","Mendaftarkan akunmu\u2026");
-      window.TepianKasihLayanan.daftarFormulir(d).then(function(hasil){
-        if(hasil&&hasil.access_token){
-          setText("loginStatus","Pendaftaran berhasil. Dashboard undanganmu sedang disiapkan."+
-            (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
-          return bukaAkunAsli(d.nama,d.mitraId).then(function(){ sibuk(false); });
-        }
-        sibuk(false);
-        setText("loginStatus","Pendaftaran diterima. Periksa emailmu untuk verifikasi, lalu masuk dengan email dan kata sandi yang sama."+
-          (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
-      }).catch(function(err){
-        sibuk(false);
-        setText("loginStatus",err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182"+
-          (d.mitraId?", sebutkan ID mitra "+d.mitraId+".":"."));
-      });
-    });
-    document.getElementById("masukFormBtn").addEventListener("click",function(){
-      var d=ambil();
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||!d.password){
-        setText("loginStatus","Isi email dan kata sandi akunmu dulu ya.");
-        return;
-      }
-      sibuk(true);
-      window.TepianKasihLayanan.masukFormulir(d.email,d.password).then(function(){
-        setText("loginStatus","Berhasil masuk. Dashboard undanganmu sedang disiapkan.");
-        return bukaAkunAsli(d.nama,d.mitraId).then(function(){ sibuk(false); });
-      }).catch(function(err){
-        sibuk(false);
-        setText("loginStatus",err.message);
-      });
-    });
-    document.getElementById("masukGoogleBtn").addEventListener("click",function(){
-      window.TepianKasihLayanan.masukGoogle(window.location.href).catch(function(err){
-        setText("loginStatus",err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182.");
-      });
-    });
-  })();
   document.querySelectorAll("[data-ud-menu]").forEach(function(b){
     b.addEventListener("click",function(){ showUdPage(b.getAttribute("data-ud-menu")); });
   });
@@ -2080,12 +2010,11 @@
     var ob=document.getElementById("onboardPopup");
     if(ob&&currentDraft()&&currentDraft().onboarded) ob.hidden=true;
     if(currentAccount()){
-      loginOverlay.hidden=true;
       dashboard.hidden=false;
       showUdPage(currentUdPage,{scroll:false});
       renderForm(); syncColorInputs(); renderDynamic();
     }else{
-      showLogin();
+      pergiKeHalamanAkun();
     }
   });
 
@@ -2186,11 +2115,15 @@
     if(!maybeOnboard()) afterOnboardRouteIfChoice();
   }
   else{
-    showLogin();
+    /* Baru selesai masuk atau daftar, atau kembali dari Google dan
+       tautan verifikasi email: sesi yang tersimpan langsung membuka
+       dashboard di sini. Halaman masuk hanya dituju bila memang
+       belum ada sesi yang berlaku. */
     var layananAwal=window.TepianKasihLayanan;
     if(layananAwal&&layananAwal.supabaseSiap()&&layananAwal.sesiTersimpan()){
-      setText("loginStatus","Menyiapkan dashboard undanganmu…");
-      bukaAkunAsli("","").catch(function(){ setText("loginStatus",""); });
+      bukaAkunAsli("","").catch(function(){ pergiKeHalamanAkun(); });
+    }else{
+      pergiKeHalamanAkun();
     }
   }
 })();
