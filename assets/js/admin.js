@@ -144,7 +144,13 @@
     var potential=waiting.reduce(function(sum,r){ return sum+TK.waitingAmountOf(r.inv); },0);
     var kartuPaket=Object.keys(TK.packages).map(function(name){
       var masuk=hitung.filter(function(r){
-        return (r.inv.paidPackage||(r.inv.payment==="dibayar"?r.package:""))===name;
+        /* lunas dihitung di paket sekarang; yang menunggu selisih naik
+           paket dihitung di paket lama yang uangnya sudah masuk, supaya
+           rincian per paket selalu sama dengan total pendapatan */
+        var atribusi=r.inv.payment==="dibayar"?r.package:
+          (TK.packages[r.inv.paidPackage]?r.inv.paidPackage:
+            (TK.paidAmountOf(r.inv)>0?r.package:""));
+        return atribusi===name;
       }).reduce(function(sum,r){ return sum+TK.paidAmountOf(r.inv); },0);
       var n=paid.filter(function(r){ return r.package===name; }).length;
       var w=waiting.filter(function(r){ return r.package===name&&TK.waitingAmountOf(r.inv)>0; });

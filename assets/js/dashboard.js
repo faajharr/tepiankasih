@@ -586,6 +586,14 @@
        validDateTime(draft.activeEndsAt)&&validDateTime(draft.activeEndsAt).getTime()>Date.now()){
       draft.payment="dibayar"; draft.published=true; draft.activePendingUpgrade=false;
       draft.paidAmount=PACKAGES[newPackage].price; draft.paidPackage=newPackage;
+      if(limits.activeMonths<(draft.activePackageMonths||0)){
+        /* turun di bawah paket yang sudah lunas: tanggal berakhir ikut
+           masa aktif paket baru dari tanggal mulai yang sama, supaya
+           label, tanggal berakhir, dan sisa hari selalu sepakat */
+        var mulai=validDateTime(draft.activeStartedAt);
+        if(mulai) draft.activeEndsAt=TK.addMonths(mulai,limits.activeMonths).toISOString();
+        draft.activePackageMonths=limits.activeMonths;
+      }
       note+=" Paket kembali ke yang sudah lunas, jadi undangan terbit lagi dan masa aktifnya tetap berjalan dari tanggal mulai sebelumnya.";
     }else if(draft.payment==="dibayar"&&PACKAGES[newPackage].rank>PACKAGES[old].rank){
       draft.payment="menunggu"; draft.published=false; draft.activePendingUpgrade=true;

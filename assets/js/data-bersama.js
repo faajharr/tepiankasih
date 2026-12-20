@@ -334,9 +334,13 @@
       info.state="berjalan";
       info.remainingMs=Math.max(0,end.getTime()-now.getTime());
       info.remainingText=remainingText(info.remainingMs);
+      /* sisa bisa lebih panjang dari masa aktif paket hanya bila admin
+         memperpanjangnya; sebutkan supaya tidak terlihat bertentangan */
+      var diperpanjang=end.getTime()>addMonths(start,months).getTime()+86400000;
       info.headline="Hitung mundur masa aktif sedang berjalan";
-      info.summary=months+" bulan · "+info.remainingText.toLowerCase();
-      info.detail="Masa aktif "+months+" bulan dimulai "+info.startText+" dan berakhir "+info.endText+". "+info.remainingText+".";
+      info.summary=months+" bulan"+(diperpanjang?" + perpanjangan":"")+" · "+info.remainingText.toLowerCase();
+      info.detail="Masa aktif "+months+" bulan dimulai "+info.startText+
+        (diperpanjang?", sudah diperpanjang admin,":"")+" dan berakhir "+info.endText+". "+info.remainingText+".";
     }else if(paid&&!end){
       /* tautan lama dari sebelum masa aktif dicatat: jangan tiba-tiba ditutup */
       info.state="berjalan";
@@ -373,6 +377,18 @@
     if(start&&!end) end=addMonths(start,[3,6,12].indexOf(savedMonths)>=0?savedMonths:months);
     if(start&&end&&end.getTime()<=start.getTime())
       end=addMonths(start,[3,6,12].indexOf(savedMonths)>=0?savedMonths:months);
+    /* paket mengikuti kategori template: bila data lama menyimpan masa
+       aktif paket lain (misalnya label Perak 6 bulan tetapi berakhir
+       12 bulan sisa paket Emas sebelumnya), tanggal berakhir diselaraskan
+       ke masa aktif paket sekarang dari tanggal mulai yang sama.
+       Perpanjangan admin tidak ikut terhapus karena perpanjangan tetap
+       mencatat bulan paket yang sama. Menunggu selisih naik paket juga
+       tidak diubah: tanggal berakhir lama memang masih berlaku. */
+    if(inv.payment==="dibayar"&&start&&end&&
+       [3,6,12].indexOf(savedMonths)>=0&&savedMonths!==months){
+      end=addMonths(start,months);
+      savedMonths=months;
+    }
     if(inv.payment!=="dibayar"&&!pendingUpgrade){
       inv.activeStartedAt=""; inv.activeEndsAt="";
       inv.activePackageMonths=0; inv.activePendingUpgrade=false;
@@ -394,6 +410,15 @@
         var adjusted=addMonths(start,months);
         if(adjusted.getTime()<=now.getTime()) adjusted=addMonths(now,months);
         if(adjusted.getTime()>end.getTime()) inv.activeEndsAt=adjusted.toISOString();
+      }else if([3,6,12].indexOf(inv.activePackageMonths)>=0&&inv.activePackageMonths!==months){
+        /* sisa masa aktif paket lain yang lebih panjang tidak boleh ikut
+           terbawa: Perak tetap berakhir 6 bulan dari mulai, bukan 12 */
+        var selaras=addMonths(start,months);
+        if(selaras.getTime()<=now.getTime()){
+          inv.activeStartedAt=now.toISOString();
+          selaras=addMonths(now,months);
+        }
+        inv.activeEndsAt=selaras.toISOString();
       }
       inv.activePackageMonths=months;
     }else{
@@ -438,6 +463,13 @@
     var savedPaid=parseInt(saved&&saved.paidAmount,10);
     var savedPkg=saved&&PACKAGES[saved.paidPackage]?saved.paidPackage:"";
     if(manual&&!(savedPaid>0)){ inv.paidAmount=0; inv.paidPackage=""; return inv; }
+    /* sudah lunas berarti harga paket sekarang yang masuk: catatan lama
+       yang masih Rp0 atau masih menyebut paket sebelumnya diselaraskan,
+       supaya total pendapatan dan rincian per paket tidak bertentangan */
+    if(!manual&&inv.payment==="dibayar"){
+      inv.paidAmount=PACKAGES[inv.package].price; inv.paidPackage=inv.package;
+      return inv;
+    }
     if(saved&&typeof saved.paidAmount!=="undefined"&&isFinite(savedPaid)&&savedPaid>=0){
       inv.paidAmount=savedPaid;
       inv.paidPackage=savedPkg||(savedPaid?inv.package:"");
@@ -454,6 +486,10 @@
   }
   function paidAmountOf(inv){
     if(!inv) return 0;
+    /* lunas selalu berarti harga paket sekarang sudah masuk, kecuali
+       data contoh lama yang memang tidak dihitung sebagai pendapatan */
+    if(inv.payment==="dibayar"&&inv.source!=="manual")
+      return PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
     if(typeof inv.paidAmount==="number"&&isFinite(inv.paidAmount)) return Math.max(0,inv.paidAmount);
     if(inv.payment==="dibayar") return PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
     if(inv.activePendingUpgrade){
@@ -1400,7 +1436,7 @@
     normalizePackageName:normalizePackageName,packageRank:packageRank,packageForRank:packageForRank,
     rupiah:rupiah,limitText:limitText,activeInfo:activeInfo,isActiveExpired:isActiveExpired,
     paidAmountOf:paidAmountOf,waitingAmountOf:waitingAmountOf,bumpRev:bumpRev,tanpaPisahPanjang:tanpaPisahPanjang,
-    validDateTime:validDateTime,tickCountdowns:tickCountdowns,
+    validDateTime:validDateTime,addMonths:addMonths,tickCountdowns:tickCountdowns,
     statusKey:statusKey,safeUrl:safeUrl,safeImageSrc:safeImageSrc,uid:uid,
     normalizeWhatsapp:normalizeWhatsapp,setText:setText,notifyChanged:notifyChanged,
     orderDraftLike:orderDraftLike,decodePayload:decodePayload,accountBySlug:accountBySlug,
