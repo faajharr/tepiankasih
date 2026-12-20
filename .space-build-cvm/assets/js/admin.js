@@ -220,6 +220,60 @@
     return rows;
   }
 
+  /* Format email pembayaran berhasil, sama dengan
+     assets/email-pembayaran-berhasil.html dan .txt. Tombolnya membuka
+     aplikasi email admin dengan alamat tujuan, judul, dan isi yang
+     sudah terisi data pembayaran sebenarnya, tinggal dikirim. */
+  function tautanEmailPembayaranBerhasil(emailTujuan,namaPemesan,draft,slug){
+    if(!emailTujuan||String(emailTujuan).indexOf("@")<0) return "";
+    var active=TK.activeInfo(draft);
+    var tpl=TK.templateById(draft.templateId);
+    var linkUndangan=TK.guestUrl(slug||"",draft,{name:"",slug:"",plain:true});
+    var linkDashboard=window.location.href.split("#")[0]
+      .replace(/admin\.html.*$/,"dashboard.html");
+    var catatanPerak=draft.package==="Perak"
+      ?" Paket Perak juga bisa membuat Link Khusus dengan nama tiap tamu di sampul, dibuat dari dashboard."
+      :"";
+    var isi=[
+      "Halo "+(namaPemesan||"kak")+",",
+      "",
+      "Terima kasih. Pembayaran undangan "+TK.fullNames(draft)+" sudah kami terima dan ditandai lunas. Hitung mundur masa aktifnya sudah mulai berjalan, dan link undangannya sudah terbit, siap dibagikan ke tamu.",
+      "",
+      "Rincian pembayaran",
+      "Mempelai           : "+TK.fullNames(draft),
+      "Paket              : "+draft.package,
+      "Template           : "+tpl.name,
+      "Nominal dibayar    : "+TK.packages[draft.package].priceText,
+      "Metode pembayaran  : "+(draft.paymentMethod||"Transfer bank"),
+      "Tanggal pembayaran : "+active.startText,
+      "Status             : Lunas",
+      "Masa aktif         : "+active.months+" bulan, "+active.startText+" sampai "+active.endText,
+      "",
+      "Link undanganmu:",
+      linkUndangan,
+      "",
+      "Setelah ini, tinggal tiga langkah:",
+      "1. Periksa lagi isi undangan dari dashboard ("+linkDashboard+"), nama, tanggal, tempat acara, dan foto.",
+      "2. Bagikan link undangan di atas ke tamu lewat WhatsApp atau media sosial."+catatanPerak,
+      "3. Pantau Kabar Kehadiran dan ucapan yang masuk dari dashboard, semuanya terkumpul rapi di sana.",
+      "",
+      "Ada yang perlu diubah atau ditanyakan? Balas email ini, atau hubungi admin lewat WhatsApp di 0815-2846-9182. Kami bantu sampai undanganmu siap dibagikan.",
+      "",
+      "Semoga lancar sampai hari bahagia, dan kasihnya sampai ke setiap tamu.",
+      "",
+      "Salam hangat,",
+      "Tim TepianKasih",
+      "",
+      "TepianKasih, Undangan Digital Melayu",
+      "Kasih yang sampai ke setiap tamu.",
+      "",
+      "Email ini dikirim karena pembayaran undanganmu sudah berhasil. Simpan email ini sebagai bukti pembayaran. Bila kamu tidak merasa melakukan pembayaran ini, hubungi admin lewat WhatsApp 0815-2846-9182."
+    ].join("\n");
+    return "mailto:"+encodeURIComponent(emailTujuan)+
+      "?subject="+encodeURIComponent("Pembayaran berhasil, undanganmu sudah aktif")+
+      "&body="+encodeURIComponent(isi);
+  }
+
   /* Status pembayaran, terbit, dan masa aktif akun asli dicatat ke
      database, supaya dashboard user, undangan tamu, dan komisi mitra
      ikut berubah. Baris pembayaran dibuat bila belum ada, karena
@@ -512,6 +566,9 @@
         actions+='<button class="mini-btn" type="button" data-pantau-terbit="'+(draft.published?"sembunyi":"terbit")+'" data-pantau-id="'+esc(row.id)+'">'+
           (draft.published?"Sembunyikan undangan":"Terbitkan undangan")+'</button>';
       actions+='<button class="mini-btn" type="button" data-pantau-perpanjang="'+esc(row.id)+'">Perpanjang masa aktif (+'+active.months+' bulan)</button>';
+      var emailLunas=tautanEmailPembayaranBerhasil(row.account.email,row.account.name,draft,row.account.slug);
+      if(emailLunas)
+        actions+='<a class="mini-btn" href="'+esc(emailLunas)+'">Kirim email pembayaran berhasil</a>';
       actions+='<button class="mini-btn" type="button" data-pantau-bayar="menunggu" data-pantau-id="'+esc(row.id)+'">Ubah ke menunggu pembayaran</button>';
     }
     return '<article class="pantau-item">'+
@@ -647,6 +704,15 @@
       var tanggal=draft.content.akadDate;
       var lokasi=row.kind==="account"?TK.locationSummary(draft):(row.order.kota||"");
       var active=TK.activeInfo(inv);
+      var emailLunas="";
+      if(inv.payment==="dibayar"){
+        if(row.kind==="account")
+          emailLunas=tautanEmailPembayaranBerhasil(TK.accounts[row.id].email,
+            TK.accounts[row.id].name,draft,TK.accounts[row.id].slug);
+        else if(row.order.kontak&&String(row.order.kontak).indexOf("@")>=0)
+          emailLunas=tautanEmailPembayaranBerhasil(row.order.kontak,row.order.pemesan,
+            draft,TK.slugify(shortName(draft.content.bride,"")+"-"+shortName(draft.content.groom,"")));
+      }
       el.innerHTML='<div class="oi-top"><h4>'+esc(TK.fullNames(draft))+'</h4>'+
         '<span class="status-tag st-'+esc(row.status)+'">'+esc(STATUS_LABEL[row.status])+'</span></div>'+
         '<p class="oi-meta">'+esc(sumber)+' · Pemesan: '+esc(pemesan||"-")+' · '+
@@ -672,6 +738,7 @@
           ?'<button class="mini-btn" type="button" data-aksi="lunas">Tandai lunas &amp; mulai masa aktif</button>'
           :'<button class="mini-btn" type="button" data-aksi="perpanjang">Perpanjang masa aktif (+'+active.months+' bulan)</button>'+
            (active.expired?"":'<button class="mini-btn" type="button" data-aksi="terbit">'+(inv.published?"Sembunyikan undangan":"Terbitkan undangan")+'</button>')+
+           (emailLunas?'<a class="mini-btn" href="'+esc(emailLunas)+'">Kirim email pembayaran berhasil</a>':"")+
            '<button class="mini-btn" type="button" data-aksi="menunggu">Ubah ke menunggu pembayaran</button>')+
         (row.kind==="order"?'<button class="mini-btn bahaya" type="button" data-aksi="hapus">Hapus</button>':"")+
         '</div>'+

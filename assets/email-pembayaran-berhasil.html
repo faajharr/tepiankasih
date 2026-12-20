@@ -1,0 +1,152 @@
+<!doctype html>
+<!--
+  Format email pembayaran berhasil TepianKasih (versi HTML)
+
+  Judul email (subject):
+  Pembayaran berhasil, undanganmu sudah aktif
+
+  Nama pengirim (from name):
+  TepianKasih
+
+  Ganti penanda berikut dengan data pembayaran yang sebenarnya sebelum dikirim:
+  {{nama_pemesan}}        nama pemilik akun, contoh: Aisyah
+  {{nama_mempelai}}       contoh: Aisyah & Rizky
+  {{paket}}               Perunggu / Perak / Emas
+  {{template}}            nama template yang dipilih
+  {{nominal}}             contoh: Rp99.000
+  {{metode_pembayaran}}   contoh: Transfer bank / QRIS
+  {{tanggal_pembayaran}}  contoh: 20 Desember 2026
+  {{masa_aktif}}          contoh: 6 bulan
+  {{masa_aktif_mulai}}    contoh: 20 Desember 2026
+  {{masa_aktif_berakhir}} contoh: 20 Juni 2027
+  {{link_undangan}}       link undangan polosan yang sudah terbit
+  {{link_dashboard}}      link masuk ke dashboard user
+  {{catatan_link_khusus}} khusus Perak: kalimat tentang Link Khusus nama tamu.
+                          Paket lain: kosongkan atau hapus barisnya.
+-->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Pembayaran berhasil, undanganmu sudah aktif</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F4ECDC;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Pembayaran paket {{paket}} sebesar {{nominal}} sudah kami terima. Undangan {{nama_mempelai}} sudah aktif dan siap dibagikan.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F4ECDC;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#FFFDF7;border-radius:18px;overflow:hidden;border:1px solid #E7DCC4;">
+
+        <!-- Kepala -->
+        <tr>
+          <td align="center" style="background-color:#1E4D3F;padding:34px 32px 28px;">
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:#F4ECDC;font-weight:bold;">TepianKasih</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#A8C3A0;margin-top:4px;">Undangan Digital Melayu</div>
+            <div style="width:56px;height:3px;background-color:#C9A227;border-radius:2px;margin:18px auto 0;"></div>
+          </td>
+        </tr>
+
+        <!-- Isi -->
+        <tr>
+          <td style="padding:36px 40px 8px;font-family:Arial,Helvetica,sans-serif;color:#2B2B26;">
+            <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.3;margin:0 0 16px;color:#1E4D3F;font-weight:bold;">Pembayaran berhasil, undanganmu sudah aktif</h1>
+            <p style="font-size:16px;line-height:1.7;margin:0 0 14px;">Halo {{nama_pemesan}},</p>
+            <p style="font-size:16px;line-height:1.7;margin:0 0 14px;">Terima kasih. Pembayaran undangan <b>{{nama_mempelai}}</b> sudah kami terima dan ditandai lunas. Hitung mundur masa aktifnya sudah mulai berjalan, dan link undangannya sudah terbit, siap dibagikan ke tamu.</p>
+          </td>
+        </tr>
+
+        <!-- Rincian pembayaran -->
+        <tr>
+          <td style="padding:10px 40px 4px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9F3E3;border:1px solid #E7DCC4;border-radius:12px;">
+              <tr>
+                <td style="padding:20px 24px 6px;font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1E4D3F;font-weight:bold;">Rincian pembayaran</td>
+              </tr>
+              <tr>
+                <td style="padding:0 24px 18px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#2B2B26;">
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Mempelai</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;font-weight:bold;">{{nama_mempelai}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Paket</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;font-weight:bold;">{{paket}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Template</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;">{{template}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Nominal dibayar</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;font-weight:bold;">{{nominal}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Metode pembayaran</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;">{{metode_pembayaran}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Tanggal pembayaran</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;">{{tanggal_pembayaran}}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;border-bottom:1px solid #E7DCC4;color:#6B675A;">Status</td>
+                      <td align="right" style="padding:7px 0;border-bottom:1px solid #E7DCC4;font-weight:bold;color:#1E4D3F;">Lunas</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:7px 0;color:#6B675A;">Masa aktif</td>
+                      <td align="right" style="padding:7px 0;">{{masa_aktif}}, {{masa_aktif_mulai}} sampai {{masa_aktif_berakhir}}</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Tombol -->
+        <tr>
+          <td align="center" style="padding:26px 40px 6px;">
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td align="center" style="background-color:#C96F4A;border-radius:999px;">
+                  <a href="{{link_undangan}}" style="display:inline-block;padding:15px 36px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#FFFDF7;text-decoration:none;">Buka Undangan Saya</a>
+                </td>
+              </tr>
+            </table>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#6B675A;margin:16px 0 0;">Tombolnya tidak bisa diklik? Salin link ini ke perambanmu:<br>
+            <a href="{{link_undangan}}" style="color:#1E4D3F;word-break:break-all;">{{link_undangan}}</a></p>
+          </td>
+        </tr>
+
+        <!-- Langkah berikutnya -->
+        <tr>
+          <td style="padding:24px 40px 4px;font-family:Arial,Helvetica,sans-serif;color:#2B2B26;">
+            <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.35;margin:0 0 12px;color:#1E4D3F;font-weight:bold;">Setelah ini, tinggal tiga langkah</h2>
+            <ol style="font-size:15px;line-height:1.75;margin:0;padding-left:22px;">
+              <li>Periksa lagi isi undangan dari <a href="{{link_dashboard}}" style="color:#1E4D3F;font-weight:bold;">dashboard</a>, nama, tanggal, tempat acara, dan foto.</li>
+              <li>Bagikan link undangan di atas ke tamu lewat WhatsApp atau media sosial.{{catatan_link_khusus}}</li>
+              <li>Pantau Kabar Kehadiran dan ucapan yang masuk dari dashboard, semuanya terkumpul rapi di sana.</li>
+            </ol>
+            <p style="font-size:15px;line-height:1.7;margin:18px 0 0;">Ada yang perlu diubah atau ditanyakan? Balas email ini, atau hubungi admin lewat WhatsApp di <b>0815-2846-9182</b>. Kami bantu sampai undanganmu siap dibagikan.</p>
+            <p style="font-size:15px;line-height:1.7;margin:18px 0 0;">Semoga lancar sampai hari bahagia, dan kasihnya sampai ke setiap tamu.</p>
+            <p style="font-size:15px;line-height:1.7;margin:18px 0 0;">Salam hangat,<br><b>Tim TepianKasih</b></p>
+          </td>
+        </tr>
+
+        <!-- Kaki -->
+        <tr>
+          <td align="center" style="padding:30px 40px 34px;">
+            <div style="width:56px;height:3px;background-color:#C9A227;border-radius:2px;margin:0 auto 18px;"></div>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6B675A;margin:0;">TepianKasih, Undangan Digital Melayu<br>Kasih yang sampai ke setiap tamu.</p>
+            <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#9A9584;margin:12px 0 0;">Email ini dikirim karena pembayaran undanganmu sudah berhasil. Simpan email ini sebagai bukti pembayaran. Bila kamu tidak merasa melakukan pembayaran ini, hubungi admin lewat WhatsApp 0815-2846-9182.</p>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

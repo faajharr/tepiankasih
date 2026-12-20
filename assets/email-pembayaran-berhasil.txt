@@ -1,0 +1,56 @@
+Format email pembayaran berhasil TepianKasih (versi teks biasa)
+
+Judul email (subject):
+Pembayaran berhasil, undanganmu sudah aktif
+
+Nama pengirim (from name):
+TepianKasih
+
+Ganti penanda {{...}} dengan data pembayaran yang sebenarnya sebelum dikirim.
+Khusus paket Perak, isi {{catatan_link_khusus}} dengan kalimat tentang Link
+Khusus nama tamu. Paket lain, kosongkan atau hapus barisnya.
+
+----------------------------------------------------------------
+
+Halo {{nama_pemesan}},
+
+Terima kasih. Pembayaran undangan {{nama_mempelai}} sudah kami terima
+dan ditandai lunas. Hitung mundur masa aktifnya sudah mulai berjalan,
+dan link undangannya sudah terbit, siap dibagikan ke tamu.
+
+Rincian pembayaran
+Mempelai           : {{nama_mempelai}}
+Paket              : {{paket}}
+Template           : {{template}}
+Nominal dibayar    : {{nominal}}
+Metode pembayaran  : {{metode_pembayaran}}
+Tanggal pembayaran : {{tanggal_pembayaran}}
+Status             : Lunas
+Masa aktif         : {{masa_aktif}}, {{masa_aktif_mulai}} sampai {{masa_aktif_berakhir}}
+
+Link undanganmu:
+{{link_undangan}}
+
+Setelah ini, tinggal tiga langkah:
+1. Periksa lagi isi undangan dari dashboard ({{link_dashboard}}),
+   nama, tanggal, tempat acara, dan foto.
+2. Bagikan link undangan di atas ke tamu lewat WhatsApp atau media
+   sosial.{{catatan_link_khusus}}
+3. Pantau Kabar Kehadiran dan ucapan yang masuk dari dashboard,
+   semuanya terkumpul rapi di sana.
+
+Ada yang perlu diubah atau ditanyakan? Balas email ini, atau hubungi
+admin lewat WhatsApp di 0815-2846-9182. Kami bantu sampai undanganmu
+siap dibagikan.
+
+Semoga lancar sampai hari bahagia, dan kasihnya sampai ke setiap tamu.
+
+Salam hangat,
+Tim TepianKasih
+
+TepianKasih, Undangan Digital Melayu
+Kasih yang sampai ke setiap tamu.
+
+Email ini dikirim karena pembayaran undanganmu sudah berhasil. Simpan
+email ini sebagai bukti pembayaran. Bila kamu tidak merasa melakukan
+pembayaran ini, hubungi admin lewat WhatsApp 0815-2846-9182.

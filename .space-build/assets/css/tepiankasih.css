@@ -593,6 +593,7 @@ footer .logo-mark{height:76px}
 .mini-btn{min-height:40px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--zamrud);
   background:transparent;color:var(--zamrud);font-weight:600;font-size:.88rem}
 .mini-btn:hover{background:var(--sage-soft)}
+a.mini-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .mini-btn.solid{background:var(--zamrud);color:#fbf7ec}
 .mini-btn.bahaya{border-color:#b3543a;color:#9c452c}
 .oi-link{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
