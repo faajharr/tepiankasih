@@ -143,47 +143,8 @@
   }).forEach(function(o){ tplSelect.appendChild(o); });
   tplSelect.value = "Anyaman Songket (Perak, Tanpa Wajah)";
 
-  /* ---------- filter + geser katalog ---------- */
+  /* ---------- saringan katalog template ---------- */
   var countEl = document.getElementById("tplCount");
-  var dotsEl = document.getElementById("tplDots");
-  var barFill = document.getElementById("tplBarFill");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function visibleCards(){
-    return Array.prototype.filter.call(grid.querySelectorAll(".tpl"), function(c){ return !c.hidden; });
-  }
-  function currentIndex(){
-    var cards = visibleCards();
-    if(!cards.length) return 0;
-    var step = cards[0].offsetWidth + 16;
-    var idx = Math.round(grid.scrollLeft / step);
-    return Math.max(0, Math.min(cards.length-1, idx));
-  }
-  function syncProgress(){
-    var cards = visibleCards(), idx = currentIndex();
-    cards.forEach(function(c,j){ c.classList.toggle("is-active", j===idx); });
-    Array.prototype.forEach.call(dotsEl.children, function(d,j){
-      d.setAttribute("aria-current", j===idx ? "true" : "false");
-    });
-    barFill.style.width = (cards.length ? ((idx+1)/cards.length*100) : 0) + "%";
-  }
-  function buildDots(){
-    dotsEl.innerHTML = "";
-    visibleCards().forEach(function(card,j){
-      var d = document.createElement("button");
-      d.type = "button";
-      d.setAttribute("aria-label", "Ke template " + (j+1) + ": " + card.querySelector("h3").textContent);
-      d.addEventListener("click", function(){
-        grid.scrollTo({ left: card.offsetLeft - grid.offsetLeft - 16, behavior: reduceMotion ? "auto" : "smooth" });
-      });
-      dotsEl.appendChild(d);
-    });
-  }
-  var scrollRaf = null;
-  grid.addEventListener("scroll", function(){
-    if(scrollRaf) return;
-    scrollRaf = requestAnimationFrame(function(){ scrollRaf = null; syncProgress(); });
-  }, { passive:true });
 
   function setFilter(f){
     document.querySelectorAll(".filter").forEach(function(b){
@@ -199,9 +160,6 @@
       card.hidden = !show;
       if(show) n++;
     });
-    grid.scrollLeft = 0; /* geseran kembali ke awal tiap ganti filter */
-    buildDots();
-    syncProgress();
     countEl.textContent =
       f==="tanpa-wajah" ? "Koleksi Tanpa Wajah: " + n + " template, tanpa foto mempelai." :
       f==="semua" ? "Menampilkan " + n + " template, termasuk Koleksi Tanpa Wajah. Masa aktif berlaku setelah melakukan pembayaran." :
@@ -460,8 +418,8 @@
       });
       document.getElementById("rsvpStatus").textContent =
         btn.dataset.rsvp === "Hadir"
-          ? "Terima kasih, kehadiran Bapak Ahmad & Keluarga tercatat. Sampai jumpa di hari bahagia."
-          : "Terima kasih sudah memberi kabar. Doa Bapak/Ibu tetap sampai kepada kedua mempelai.";
+          ? "Di undangan kalian, kabar kehadiran tamu langsung tercatat di rekap Kabar Kehadiran."
+          : "Di undangan kalian, kabar tamu yang berhalangan dan doanya langsung masuk ke rekap.";
     });
   });
 
@@ -470,7 +428,7 @@
     var on = konfirmasiBtn.getAttribute("aria-pressed") !== "true";
     konfirmasiBtn.setAttribute("aria-pressed", on ? "true" : "false");
     document.getElementById("konfirmasiStatus").textContent = on
-      ? "Terima kasih, konfirmasi kiriman Bapak/Ibu sudah diteruskan ke mempelai."
+      ? "Di undangan kalian, konfirmasi kiriman tamu langsung diteruskan ke dashboard mempelai."
       : "";
   });
 
@@ -483,14 +441,14 @@
       btn.textContent = on ? "Kalian pilih ini" : "Pilih ini";
       li.classList.toggle("sudah", on);
       document.getElementById("wishStatusPreview").textContent = on
-        ? nama + " ditandai atas nama Bapak Ahmad & Keluarga, tamu lain tidak akan memilih yang sama."
+        ? nama + " akan ditandai atas nama tamu yang memilihnya, jadi tamu lain tidak memilih yang sama."
         : "";
     });
   });
 
   document.getElementById("videoBtn").addEventListener("click", function(){
     document.getElementById("videoStatus").textContent =
-      "Video prewedding kalian diputar langsung di sini.";
+      "Video prewedding kalian tampil dan diputar langsung di bagian ini.";
   });
   document.getElementById("siaranBtn").addEventListener("click", function(){
     if(pratinjauLevel < 3){ document.getElementById("siaranStatus").textContent = "Siaran langsung terkunci di template kategori ini. Fitur ini untuk template kategori Emas."; return; }
@@ -561,6 +519,7 @@
 
   /* ---------- form pesanan ---------- */
   var form = document.getElementById("orderForm");
+  if(window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus(["copyStatus"]);
   var result = document.getElementById("result");
   var resultText = document.getElementById("resultText");
   var copyStatus = document.getElementById("copyStatus");

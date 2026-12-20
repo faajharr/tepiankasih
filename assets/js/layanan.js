@@ -150,12 +150,15 @@
         return res.json().catch(function(){ return {}; }).then(function(data){
           if(!res.ok || !data.secure_url){
             var pesan = data && data.error && data.error.message ? data.error.message : "";
-            var err = new Error(pesan || "Upload foto gagal.");
+            var err = new Error("Foto belum berhasil diunggah. Periksa koneksi, lalu coba lagi.");
             err.status = res.status; err.pesanAsli = pesan;
             throw err;
           }
           return data;
         });
+      }).catch(function(err){
+        if(err && err.pesanAsli != null) throw err;
+        throw new Error("Foto belum berhasil diunggah. Periksa koneksi, lalu coba lagi.");
       });
   }
   function uploadFoto(file, opsi){
@@ -220,7 +223,7 @@
   }
   function belumSiap(){
     return Promise.reject(new Error(
-      "Pendaftaran belum bisa diproses dari web ini. " +
+      "Layanan sedang terganggu. " +
       "Hubungi admin lewat WhatsApp 0815-2846-9182, nanti dibantu sampai akunmu aktif."));
   }
   function sbFetch(jalur, opsi){
@@ -239,10 +242,16 @@
           try{ data = teks ? JSON.parse(teks) : null; }catch(e){}
           if(!res.ok){
             var pesan = data && (data.msg || data.message || data.error_description || data.error);
-            throw new Error(terjemahGalat(pesan, res.status));
+            var galat = new Error(terjemahGalat(pesan, res.status));
+            galat.sudahRamah = true;
+            throw galat;
           }
           return data;
         });
+      }).catch(function(err){
+        /* Gagal jaringan jangan tampil mentah ke pengguna. */
+        if(err && err.sudahRamah) throw err;
+        throw new Error("Koneksi terputus. Periksa internetmu, lalu coba lagi.");
       });
   }
   /* Pendaftaran formulir biasa. ID mitra boleh kosong, dan terisi
@@ -360,7 +369,8 @@
     if(/rate limit|too many/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
     if(/duplicate|unique/i.test(p)) return "Data itu sudah tercatat. Bila ini pendaftaran mitra, masuk saja dengan email yang sama.";
     if(status === 401 || status === 403) return "Sesi masukmu sudah berakhir. Masuk lagi ya.";
-    return p || "Permintaan gagal. Periksa koneksi internetmu, lalu coba lagi.";
+    if(/network|fetch|failed/i.test(p)) return "Koneksi terputus. Periksa internetmu, lalu coba lagi.";
+    return "Permintaan belum berhasil. Periksa koneksi internetmu, lalu coba lagi.";
   }
   function userSaatIni(){
     var sesi = sesiTersimpan();
@@ -525,6 +535,101 @@
       paid_at: draft.payment === "dibayar" ? new Date().toISOString() : null
     };
   }
+
+
+  /* ---------- popup keterangan hasil ----------
+     Semua halaman memakai popup yang sama untuk hasil tindakan:
+     berhasil, gagal, atau keterangan penting. Teks status kecil di
+     halaman tetap ada, popup ini yang memastikan hasilnya terbaca. */
+  var popupHasilEl=null, popupHasilTutup=null, popupHasilTerakhir=null;
+  function buatPopupHasil(){
+    if(popupHasilEl) return popupHasilEl;
+    var el=document.createElement("div");
+    el.className="tk-hasil-popup";
+    el.hidden=true;
+    el.innerHTML='<div class="tk-hasil-card" role="dialog" aria-modal="true" aria-labelledby="tkHasilJudul" aria-describedby="tkHasilPesan">'+
+      '<div class="tk-hasil-ikon" aria-hidden="true">✓</div>'+
+      '<h3 id="tkHasilJudul"></h3><p id="tkHasilPesan"></p>'+
+      '<div class="tk-hasil-actions"><button class="btn terra" type="button" id="tkHasilBtn">Mengerti</button></div></div>';
+    document.body.appendChild(el);
+    popupHasilEl=el;
+    el.addEventListener("click",function(e){ if(e.target===el) tutupPopupHasil(); });
+    el.querySelector("#tkHasilBtn").addEventListener("click",tutupPopupHasil);
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"&&popupHasilEl&&!popupHasilEl.hidden) tutupPopupHasil();
+    });
+    return el;
+  }
+  function tutupPopupHasil(){
+    if(!popupHasilEl||popupHasilEl.hidden) return;
+    popupHasilEl.hidden=true;
+    document.body.classList.remove("tk-hasil-terbuka");
+    var lanjut=popupHasilTutup; popupHasilTutup=null;
+    var kembali=popupHasilTerakhir; popupHasilTerakhir=null;
+    if(lanjut) lanjut();
+    else if(kembali&&kembali.focus) kembali.focus({preventScroll:true});
+  }
+  function tampilPopupHasil(opsi){
+    opsi=opsi||{};
+    var el=buatPopupHasil();
+    var jenis=opsi.jenis==="gagal"?"gagal":opsi.jenis==="info"?"info":"berhasil";
+    el.dataset.jenis=jenis;
+    el.querySelector(".tk-hasil-ikon").textContent=jenis==="berhasil"?"✓":jenis==="gagal"?"!":"i";
+    el.querySelector("#tkHasilJudul").textContent=opsi.judul||
+      (jenis==="berhasil"?"Berhasil":jenis==="gagal"?"Belum berhasil":"Keterangan");
+    el.querySelector("#tkHasilPesan").textContent=opsi.pesan||"";
+    el.querySelector("#tkHasilBtn").textContent=opsi.tombol||"Mengerti";
+    popupHasilTutup=typeof opsi.onTutup==="function"?opsi.onTutup:null;
+    popupHasilTerakhir=document.activeElement;
+    el.hidden=false;
+    document.body.classList.add("tk-hasil-terbuka");
+    el.querySelector("#tkHasilBtn").focus({preventScroll:true});
+  }
+  window.TepianKasihPopup={
+    tampil:tampilPopupHasil,
+    berhasil:function(judul,pesan,opsi){
+      opsi=opsi||{}; opsi.jenis="berhasil"; opsi.judul=judul; opsi.pesan=pesan;
+      tampilPopupHasil(opsi);
+    },
+    gagal:function(judul,pesan,opsi){
+      opsi=opsi||{}; opsi.jenis="gagal"; opsi.judul=judul; opsi.pesan=pesan;
+      tampilPopupHasil(opsi);
+    },
+    info:function(judul,pesan,opsi){
+      opsi=opsi||{}; opsi.jenis="info"; opsi.judul=judul; opsi.pesan=pesan;
+      tampilPopupHasil(opsi);
+    },
+    /* Pantau teks status hasil tindakan di halaman admin, dashboard,
+       beranda, dan undangan tamu. Proses berjalan dan simpan otomatis
+       tidak memunculkan popup supaya tidak mengganggu. */
+    pantauStatus:function(daftar){
+      if(!window.MutationObserver) return;
+      var terakhir="",terakhirPada=0;
+      function periksa(el){
+        var teks=String(el&&el.textContent||"").trim();
+        if(!teks||teks.length<4) return;
+        if(/^(Memuat|Mengirim|Mencatat|Menampilkan|Mengunggah|Memeriksa|Membuka|Menyimpan|Mendaftarkan|Mengirim ulang)/.test(teks)) return;
+        if(/tersimpan otomatis|sedang dikirim ke akunmu|Tersimpan dan terkirim ke akunmu|langsung berubah di pratinjau|dipakai di pratinjau|Warna awal mengikuti|Tombol .*membuka WhatsApp|Chat WhatsApp admin bisa dibuka|Ini pratinjau|Pratinjau sekarang|Musik bisa diputar|Bagikan dibatalkan|Undangan bergulir sendiri|Gulir otomatis berhenti/.test(teks)) return;
+        if(!/(✓|berhasil|terkirim|tercatat|tersalin|diunduh|sudah dibuat|sudah dihapus|diganti menjadi|diterbitkan|disembunyikan|diperpanjang|ditandai lunas|menunggu pembayaran|dibatalkan|disetujui|ditolak|dinonaktifkan|ditransfer|siap disalin|sudah ada|tidak boleh kosong|dulu ya|belum bisa|belum terkirim|belum tersimpan|tidak bisa|belum tepat|masih kosong|terkunci|sudah penuh|buat tautannya dulu|tulis balasannya dulu|pratinjau belum|moderasi|balasan|pesananmu tercatat|teks pesanan disalin|whatsapp admin dibuka|salin manual|isian form belum|buat teks pesanannya dulu|kabar kehadiranmu|pilihan kado|konfirmasi kirim hadiahmu|nomor amplop|foto tersimpan|foto belum|template .* dipilih|belum terpasang|warna tersimpan|warna dikembalikan|cara bayar diganti|penghapusan diurungkan|link tamu dibuat|foto .* jadi foto sampul|urutan foto|foto .* sudah dihapus|di ujung urutan|bukan foto|terlalu besar|batas .* foto|periksa lagi|perlu diisi|pilih dulu|isi tanggal)/i.test(teks)) return;
+        var sekarang=Date.now();
+        if(teks===terakhir&&sekarang-terakhirPada<1800) return;
+        terakhir=teks; terakhirPada=sekarang;
+        var gagal=/belum bisa|belum terkirim|belum tersimpan|tidak bisa|belum tepat|masih kosong|terkunci|sudah penuh|dulu ya|buat tautannya dulu|tulis balasannya dulu|pratinjau belum|belum terpasang|tidak boleh kosong|salin manual|isian form belum|foto belum|bukan foto|terlalu besar|periksa lagi|perlu diisi|pilih dulu|isi tanggal/i.test(teks)&&
+          !/sudah disalin|tersalin ✓|terkirim ✓|tercatat/i.test(teks);
+        tampilPopupHasil({
+          jenis:gagal?"gagal":"berhasil",
+          judul:gagal?"Belum berhasil":"Berhasil",
+          pesan:teks.replace(/^🔒\s*/,"")
+        });
+      }
+      (daftar||[]).forEach(function(item){
+        var el=typeof item==="string"?document.getElementById(item):item;
+        if(!el) return;
+        new MutationObserver(function(){ periksa(el); })
+          .observe(el,{childList:true,characterData:true,subtree:true});
+      });
+    }
+  };
 
   window.TepianKasihLayanan = {
     config: CONFIG,

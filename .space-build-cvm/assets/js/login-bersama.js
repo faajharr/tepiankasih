@@ -79,10 +79,14 @@
     : params.get("sesi")==="berakhir"
       ? "Sesi masukmu sudah berakhir. Masuk lagi untuk melanjutkan."
       : "";
-  if(kabar) document.querySelectorAll("[data-login-notice]").forEach(function(el){
-    el.hidden=false;
-    el.textContent=kabar;
-  });
+  if(kabar){
+    document.querySelectorAll("[data-login-notice]").forEach(function(el){
+      el.hidden=false;
+      el.textContent=kabar;
+    });
+    if(window.TepianKasihPopup) window.TepianKasihPopup.info(
+      params.get("keluar")==="1"?"Sudah keluar":"Sesi sudah berakhir",kabar);
+  }
 
   /* Petunjuk kekuatan kata sandi baru, tidak menghalangi selain
      aturan minimal 6 karakter dari layanan akun. */

@@ -235,7 +235,10 @@
 
   function salinTeks(teks, statusEl, pesan){
     function selesai(ok){
-      if (statusEl) statusEl.textContent = ok ? pesan : "Belum bisa menyalin otomatis. Tekan lama teksnya lalu salin manual.";
+      var teksHasil = ok ? pesan : "Belum bisa menyalin otomatis. Tekan lama teksnya lalu salin manual.";
+      if (statusEl) statusEl.textContent = teksHasil;
+      if (popup) (ok ? popup.berhasil : popup.gagal)(
+        ok ? "Berhasil disalin" : "Belum bisa disalin", teksHasil);
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(teks).then(function(){ selesai(true); }, function(){ cadangan(); });
@@ -350,11 +353,14 @@
     el.classList.toggle("info", !!info);
     el.setAttribute("role", info ? "status" : "alert");
   }
+  var popup = window.TepianKasihPopup;
   function salahGate(id, pesanId, pesan){
     var input = $(id);
     if (loginBersama) loginBersama.tandaiSalah(input, true);
     pesanGate(pesanId, pesan);
-    input.focus();
+    if (popup) popup.gagal("Periksa isianmu", pesan,
+      { onTutup: function(){ input.focus(); } });
+    else input.focus();
   }
   function sibukGate(ids, ya){
     ids.forEach(function(id){
@@ -383,13 +389,24 @@
     pesanGate("mitraLoginError", "Memeriksa akun mitra…", true);
     layanan.masukFormulir(email, sandi)
       .then(periksaAkunMitra)
-      .then(function(){ $("mitraPassword").value = ""; pesanGate("mitraLoginError", ""); })
+      .then(function(baris){
+        $("mitraPassword").value = ""; pesanGate("mitraLoginError", "");
+        if (popup && baris && baris.status === "disetujui")
+          popup.berhasil("Berhasil masuk mitra",
+            "Selamat datang kembali. Dashboard mitra dan link promosimu sudah dibuka.",
+            { tombol: "Lihat dashboard" });
+        else if (popup && baris && baris.status === "menunggu")
+          popup.info("Pendaftaran masih diperiksa",
+            "Akun mitramu sudah tercatat dan masih menunggu persetujuan admin. Dashboard dan link promosi aktif setelah disetujui.");
+      })
       .catch(function(err){
         $("mitraPassword").value = "";
         $("mitraKirimUlangRow").hidden = !/belum diverifikasi/i.test(err.message || "");
         if (loginBersama) loginBersama.tandaiSalah($("mitraPassword"), true);
         pesanGate("mitraLoginError", err.message);
-        $("mitraPassword").focus();
+        if (popup) popup.gagal("Belum bisa masuk mitra", err.message,
+          { onTutup: function(){ $("mitraPassword").focus(); } });
+        else $("mitraPassword").focus();
       })
       .then(function(){
         sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], false);
@@ -406,10 +423,13 @@
     btn.disabled = true;
     pesanGate("mitraLoginError", "Mengirim ulang email verifikasi ke " + email + "…", true);
     layanan.kirimUlangVerifikasi(email).then(function(){
-      pesanGate("mitraLoginError",
-        "Email verifikasi sudah dikirim ulang ke " + email + ". Buka tautan di dalamnya, lalu masuk lagi di halaman ini.", true);
+      var pesanVerifikasi = "Email verifikasi sudah dikirim ulang ke " + email +
+        ". Buka tautan di dalamnya, lalu masuk lagi di halaman ini.";
+      pesanGate("mitraLoginError", pesanVerifikasi, true);
+      if (popup) popup.berhasil("Email verifikasi sudah dikirim", pesanVerifikasi);
     }).catch(function(err){
       pesanGate("mitraLoginError", err.message);
+      if (popup) popup.gagal("Email verifikasi belum terkirim", err.message);
     }).then(function(){ btn.disabled = false; });
   });
 
@@ -421,6 +441,7 @@
     layanan.masukGoogle(window.location.href).catch(function(err){
       sibukGate(["mitraLoginBtn", "mitraGoogleBtn"], false);
       pesanGate("mitraLoginError", err.message);
+      if (popup) popup.gagal("Google belum bisa dibuka", err.message);
     });
   });
 
@@ -445,8 +466,11 @@
       salahGate("daftarPasswordUlang", "mitraDaftarError", "Kata sandi dan ulangannya belum sama. Periksa lagi ya."); return;
     }
     if (!$("daftarSetujuMitra").checked){
-      pesanGate("mitraDaftarError", "Centang dulu persetujuan dihubungi admin supaya pendaftaran dan komisimu bisa diproses.");
-      $("daftarSetujuMitra").focus();
+      var pesanSetuju = "Centang dulu persetujuan dihubungi admin supaya pendaftaran dan komisimu bisa diproses.";
+      pesanGate("mitraDaftarError", pesanSetuju);
+      if (popup) popup.gagal("Persetujuan belum dicentang", pesanSetuju,
+        { onTutup: function(){ $("daftarSetujuMitra").focus(); } });
+      else $("daftarSetujuMitra").focus();
       return;
     }
     sibukGate(["mitraDaftarBtn"], true);
@@ -459,8 +483,17 @@
       $("daftarPasswordUlang").value = "";
       pesanGate("mitraDaftarError", "");
       tampilMenunggu({ nama: nama, jenis: jenis, kode: hasil.kode }, hasil.perluVerifikasi);
+      if (popup) popup.berhasil("Pendaftaran mitra terkirim",
+        (hasil.perluVerifikasi
+          ? "Periksa email " + email + " untuk verifikasi akun. "
+          : "") +
+        "Pendaftaran atas nama " + nama + " sudah tercatat dengan kode mitra " + hasil.kode +
+        ". Admin akan memeriksanya; dashboard dan link promosi aktif setelah disetujui.");
     })
-    .catch(function(err){ pesanGate("mitraDaftarError", err.message); })
+    .catch(function(err){
+      pesanGate("mitraDaftarError", err.message);
+      if (popup) popup.gagal("Pendaftaran mitra belum berhasil", err.message);
+    })
     .then(function(){
       sibukGate(["mitraDaftarBtn"], false);
       $("mitraDaftarBtn").textContent = "Kirim pendaftaran";
@@ -483,6 +516,8 @@
     $("mitraGate").hidden = false;
     tampilGate("masuk");
     pesanGate("mitraLoginError", "Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka dashboard mitra.", true);
+    if (popup) popup.info("Sudah keluar",
+      "Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka dashboard mitra.");
     window.scrollTo({ top: 0, behavior: "instant" });
     $("mitraJudul").focus({ preventScroll: true });
   });
@@ -515,7 +550,9 @@
   $("mitraCairBtn").addEventListener("click", function(){
     var siap = hitung().siap;
     if (!siap){
-      $("mitraCairStatus").textContent = "Belum ada komisi yang siap dicairkan. Komisi siap setelah pembeli dari link promosimu lunas.";
+      var pesanBelumSiap = "Belum ada komisi yang siap dicairkan. Komisi siap setelah pembeli dari link promosimu lunas.";
+      $("mitraCairStatus").textContent = pesanBelumSiap;
+      if (popup) popup.info("Komisi belum siap dicairkan", pesanBelumSiap);
       return;
     }
     $("mitraCairConfirmText").textContent = "Kirim permintaan pencairan sebesar " + rupiah(siap) + " ke admin?";
@@ -537,15 +574,19 @@
       })
       .then(function(){
         btn.textContent = "Pencairan sudah diminta";
-        $("mitraCairStatus").textContent =
-          "Permintaan pencairan " + rupiah(siap) + " terkirim ke admin. Admin memeriksa lalu mentransfer komisinya; riwayatnya tampil di menu Komisi.";
+        var pesanCair = "Permintaan pencairan " + rupiah(siap) +
+          " terkirim ke admin. Admin memeriksa lalu mentransfer komisinya; riwayatnya tampil di menu Komisi.";
+        $("mitraCairStatus").textContent = pesanCair;
+        if (popup) popup.berhasil("Permintaan pencairan terkirim", pesanCair);
         return layanan.riwayatPencairan(kodeMitra()).catch(function(){ return RIWAYAT; });
       })
       .then(function(rows){ RIWAYAT = rows || RIWAYAT; renderSemua(); })
       .catch(function(err){
         btn.disabled = false;
-        $("mitraCairStatus").textContent = err.message +
+        var pesanCairGagal = err.message +
           " Kamu juga bisa meminta pencairan lewat WhatsApp admin 0815-2846-9182.";
+        $("mitraCairStatus").textContent = pesanCairGagal;
+        if (popup) popup.gagal("Permintaan pencairan belum terkirim", pesanCairGagal);
       });
   });
 
@@ -555,6 +596,8 @@
     var teks = $("mitraBantuanText").value.trim();
     if (!teks){
       $("mitraBantuanError").textContent = "Tulis pertanyaannya dulu.";
+      if (popup) popup.gagal("Pertanyaan masih kosong", "Tulis pertanyaannya dulu ya.",
+        { onTutup: function(){ $("mitraBantuanText").focus(); } });
       return;
     }
     $("mitraBantuanError").textContent = "Mengirim pertanyaan…";
@@ -562,9 +605,13 @@
       $("mitraBantuanError").textContent = "";
       $("mitraBantuanText").value = "";
       muatBantuan();
+      if (popup) popup.berhasil("Pertanyaan terkirim",
+        "Pertanyaanmu sudah terkirim ke admin. Balasannya akan tampil di menu Bantuan ini.");
     }).catch(function(err){
-      $("mitraBantuanError").textContent = err.message +
+      var pesanBantuanGagal = err.message +
         " Kamu juga bisa bertanya lewat WhatsApp admin 0815-2846-9182.";
+      $("mitraBantuanError").textContent = pesanBantuanGagal;
+      if (popup) popup.gagal("Pertanyaan belum terkirim", pesanBantuanGagal);
     });
   });
 

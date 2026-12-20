@@ -22,11 +22,14 @@
     statusEl.classList.toggle("galat",!!galat);
     statusEl.setAttribute("role",galat?"alert":"status");
   }
+  var popup=window.TepianKasihPopup;
   function salahDi(id,pesan){
     var input=document.getElementById(id);
     if(loginBersama) loginBersama.tandaiSalah(input,true);
     setStatus(pesan,true);
-    if(input) input.focus();
+    if(popup) popup.gagal("Periksa isianmu",pesan,
+      {onTutup:function(){ if(input) input.focus(); }});
+    else if(input) input.focus();
   }
   function aturIngat(){
     var kotak=document.getElementById("masukIngatSaya");
@@ -99,7 +102,9 @@
     /* Kembali dari Google langsung ke dashboard, bukan ke halaman ini. */
     layanan.masukGoogle(alamatDashboard()).catch(function(err){
       sibuk(false);
-      setStatus(err.message+" Sementara itu kamu bisa dibantu lewat WhatsApp admin 0815-2846-9182.",true);
+      var pesanGoogle=err.message+" Sementara itu kamu bisa dibantu lewat WhatsApp admin 0815-2846-9182.";
+      setStatus(pesanGoogle,true);
+      if(popup) popup.gagal("Google belum bisa dibuka",pesanGoogle);
     });
   });
 
@@ -131,10 +136,15 @@
     setStatus("Menyimpan kata sandi baru…");
     layanan.gantiKataSandi(sandi).then(function(){
       setStatus("Kata sandi baru tersimpan. Dashboard undanganmu sedang dibuka.");
-      keDashboard();
+      if(popup) popup.berhasil("Kata sandi baru tersimpan",
+        "Kata sandi akunmu sudah diganti. Tekan tombol di bawah untuk membuka dashboard undanganmu.",
+        {tombol:"Buka dashboard",onTutup:keDashboard});
+      else keDashboard();
     }).catch(function(err){
       sibuk(false);
-      setStatus(err.message+" Minta tautan pemulihan baru lewat halaman Lupa kata sandi bila tautannya sudah kedaluwarsa.",true);
+      var pesanSandi=err.message+" Minta tautan pemulihan baru lewat halaman Lupa kata sandi bila tautannya sudah kedaluwarsa.";
+      setStatus(pesanSandi,true);
+      if(popup) popup.gagal("Kata sandi belum tersimpan",pesanSandi);
     });
   });
 
@@ -151,7 +161,10 @@
     setStatus("Memeriksa akunmu…");
     layanan.masukFormulir(email,password).then(function(){
       setStatus("Berhasil masuk. Dashboard undanganmu sedang dibuka.");
-      keDashboard();
+      if(popup) popup.berhasil("Berhasil masuk",
+        "Selamat datang kembali. Tekan tombol di bawah untuk membuka dashboard undanganmu.",
+        {tombol:"Buka dashboard",onTutup:keDashboard});
+      else keDashboard();
     }).catch(function(err){
       sibuk(false);
       var kolom=document.getElementById("masukPasswordUser");
@@ -160,7 +173,9 @@
       setStatus(err.message,true);
       var barisUlang=document.getElementById("kirimUlangVerifikasiRow");
       if(barisUlang) barisUlang.hidden=!/belum diverifikasi/i.test(err.message||"");
-      kolom.focus();
+      if(popup) popup.gagal("Belum bisa masuk",err.message,
+        {onTutup:function(){ kolom.focus(); }});
+      else kolom.focus();
     });
   });
   var ulangVerifikasiBtn=document.getElementById("kirimUlangVerifikasiBtn");
@@ -170,9 +185,12 @@
     ulangVerifikasiBtn.disabled=true;
     setStatus("Mengirim ulang email verifikasi ke "+email+"…");
     layanan.kirimUlangVerifikasi(email).then(function(){
-      setStatus("Email verifikasi sudah dikirim ulang ke "+email+". Buka tautan di dalamnya, lalu masuk lagi di halaman ini.");
+      var pesanVerifikasi="Email verifikasi sudah dikirim ulang ke "+email+". Buka tautan di dalamnya, lalu masuk lagi di halaman ini.";
+      setStatus(pesanVerifikasi);
+      if(popup) popup.berhasil("Email verifikasi sudah dikirim",pesanVerifikasi);
     }).catch(function(err){
       setStatus(err.message,true);
+      if(popup) popup.gagal("Email verifikasi belum terkirim",err.message);
     }).then(function(){ ulangVerifikasiBtn.disabled=false; });
   });
 
@@ -202,26 +220,37 @@
       if(d.password.length<6){ salahDi("daftarPasswordUser","Kata sandi minimal 6 karakter ya."); return; }
       if(d.password!==ulang){ salahDi("daftarPasswordUlangUser","Kata sandi dan ulangannya belum sama. Periksa lagi ya."); return; }
       if(!document.getElementById("daftarSetujuUser").checked){
-        setStatus("Centang dulu persetujuan dihubungi admin supaya kami bisa membantumu soal akun dan pesanan.",true);
-        document.getElementById("daftarSetujuUser").focus();
+        var pesanSetuju="Centang dulu persetujuan dihubungi admin supaya kami bisa membantumu soal akun dan pesanan.";
+        setStatus(pesanSetuju,true);
+        if(popup) popup.gagal("Persetujuan belum dicentang",pesanSetuju,
+          {onTutup:function(){ document.getElementById("daftarSetujuUser").focus(); }});
+        else document.getElementById("daftarSetujuUser").focus();
         return;
       }
       sibuk(true,"Mendaftarkan…");
       setStatus("Mendaftarkan akunmu…");
       layanan.daftarFormulir(d).then(function(hasil){
         if(hasil&&hasil.access_token){
-          setStatus("Pendaftaran berhasil. Dashboard undanganmu sedang dibuka."+
-            (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
-          keDashboard();
+          var pesanDaftar="Pendaftaran berhasil. Dashboard undanganmu siap dibuka."+
+            (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":"");
+          setStatus(pesanDaftar);
+          if(popup) popup.berhasil("Pendaftaran berhasil",pesanDaftar,
+            {tombol:"Buka dashboard",onTutup:keDashboard});
+          else keDashboard();
           return;
         }
         sibuk(false);
-        setStatus("Pendaftaran diterima. Periksa emailmu untuk verifikasi, lalu masuk lewat halaman masuk dengan email dan kata sandi yang sama."+
-          (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
+        var pesanVerifikasiDaftar="Pendaftaran diterima. Periksa email "+d.email+
+          " untuk verifikasi, lalu masuk lewat halaman masuk dengan email dan kata sandi yang sama."+
+          (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":"");
+        setStatus(pesanVerifikasiDaftar);
+        if(popup) popup.berhasil("Pendaftaran diterima",pesanVerifikasiDaftar);
       }).catch(function(err){
         sibuk(false);
-        setStatus(err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182"+
-          (d.mitraId?", sebutkan ID mitra "+d.mitraId+".":"."),true);
+        var pesanDaftarGagal=err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182"+
+          (d.mitraId?", sebutkan ID mitra "+d.mitraId+".":".");
+        setStatus(pesanDaftarGagal,true);
+        if(popup) popup.gagal("Pendaftaran belum berhasil",pesanDaftarGagal);
       });
     });
   }

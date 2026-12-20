@@ -21,6 +21,13 @@
   var card=document.getElementById("adminGateCard");
   setAdminLoggedIn(false);
   var loginBersama=window.TepianKasihLogin;
+  var popup=window.TepianKasihPopup;
+  function gagalAdmin(pesan,input){
+    error.textContent=pesan;
+    if(popup) popup.gagal("Belum bisa masuk admin",pesan,
+      {onTutup:function(){ if(input) input.focus(); }});
+    else if(input) input.focus();
+  }
   function aturIngatAdmin(){
     var kotak=document.getElementById("adminIngatSaya");
     if(kotak&&layanan&&layanan.aturIngatSesi) layanan.aturIngatSesi(kotak.checked);
@@ -46,25 +53,28 @@
     var email=emailInput.value.trim(),value=input.value;
     if(!email){
       if(loginBersama) loginBersama.tandaiSalah(emailInput,true);
-      error.textContent="Isi email admin dulu ya."; emailInput.focus(); return;
+      gagalAdmin("Isi email admin dulu ya.",emailInput); return;
     }
     if(loginBersama&&!loginBersama.emailBenar.test(email)){
       loginBersama.tandaiSalah(emailInput,true);
-      error.textContent="Alamat email itu belum benar. Contohnya nama@email.com.";
-      emailInput.focus(); return;
+      gagalAdmin("Alamat email itu belum benar. Contohnya nama@email.com.",emailInput);
+      return;
     }
     if(!value){
       if(loginBersama) loginBersama.tandaiSalah(input,true);
-      error.textContent="Isi kata sandi admin dulu ya."; input.focus(); return;
+      gagalAdmin("Isi kata sandi admin dulu ya.",input); return;
     }
     aturIngatAdmin();
     btn.disabled=true; btn.setAttribute("aria-busy","true"); btn.textContent="Memeriksa…";
     var gb=document.getElementById("adminGoogleBtn"); if(gb) gb.disabled=true;
     layanan.masukFormulir(email,value).then(periksaAdmin).then(function(){
       input.value="";
+      if(popup) popup.berhasil("Berhasil masuk admin",
+        "Panel admin TepianKasih sudah dibuka. Pantauan user, pesanan, pembayaran, dan mitra siap diperiksa.",
+        {tombol:"Lihat panel admin"});
     }).catch(function(err){
-      error.textContent=err.message;
-      input.value=""; input.focus();
+      input.value="";
+      gagalAdmin(err.message,input);
       if(card&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
         card.classList.remove("goyang"); void card.offsetWidth; card.classList.add("goyang");
       }
@@ -82,7 +92,7 @@
     layanan.masukGoogle(window.location.href).catch(function(err){
       googleBtn.disabled=false; btn.disabled=false;
       error.classList.remove("info");
-      error.textContent=err.message;
+      gagalAdmin(err.message,emailInput);
     });
   });
   var logoutBtn=document.getElementById("adminLogoutBtn");
@@ -91,6 +101,8 @@
     setAdminLoggedIn(false);
     error.classList.add("info");
     error.textContent="Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka panel admin.";
+    if(popup) popup.info("Sudah keluar admin",
+      "Kamu sudah keluar dengan aman. Masuk lagi bila ingin membuka panel admin.");
     window.scrollTo({top:0,behavior:"auto"});
     var t=document.getElementById("adminLoginTitle");
     if(t) t.focus({preventScroll:true});
@@ -110,6 +122,8 @@
   var STATUS_LABEL=TK.statusLabel;
   var RSVP_LABEL={ya:"Hadir",ragu:"Masih ragu",tidak:"Tidak hadir"};
 
+  if(window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus([
+    "pantauStatus","adminStatus","helpAdminStatus","adminMitraStatus","guestStatus"]);
   var pantauList=document.getElementById("pantauList");
   var pantauStats=document.getElementById("pantauStats");
   var pantauStatus=document.getElementById("pantauStatus");
@@ -195,7 +209,7 @@
   function muatDataServer(){
     var layanan=window.TepianKasihLayanan;
     if(!layanan||!layanan.supabaseSiap()) return Promise.resolve(false);
-    pantauStatus.textContent="Memuat data user dan undangan dari database…";
+    pantauStatus.textContent="Memuat data user dan undangan…";
     function ambil(tabel,query){
       return layanan.ambilBaris(tabel,query).catch(function(){ return []; });
     }
@@ -237,10 +251,10 @@
       });
       TK.pasangPesananServer(pesanan);
       renderAll(true);
-      pantauStatus.textContent="Data terbaru dari database sudah dimuat \u2713";
+      pantauStatus.textContent="Data terbaru sudah dimuat \u2713";
       return true;
     }).catch(function(err){
-      pantauStatus.textContent="Data database belum bisa dimuat: "+err.message;
+      pantauStatus.textContent="Data belum bisa dimuat. Periksa koneksi, lalu tekan Perbarui pantauan.";
       return false;
     });
   }
@@ -404,13 +418,13 @@
             :layananMod.ubahBaris("kabar_kehadiran","id=eq."+encodeURIComponent(r.id),
               aksi==="hapus-ucapan"?{pesan:"",hidden:false}:{hidden:r.hidden});
           janjiMod.catch(function(){
-            pantauStatus.textContent="Moderasi belum terkirim ke database. Periksa koneksi, lalu muat ulang pantauan.";
+            pantauStatus.textContent="Moderasi belum tersimpan. Periksa koneksi, lalu muat ulang pantauan.";
           });
         }
         TK.save(); renderAll(true);
         pantauStatus.textContent=(aksi==="hapus"?"Kabar Kehadiran "+r.name+" sudah dihapus ✓":
           aksi==="hapus-ucapan"?"Ucapan "+r.name+" sudah dihapus ✓":
-          "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user membaca data yang sama dari database.";
+          "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user langsung membaca perubahan yang sama.";
       });
     });
   }
@@ -577,7 +591,7 @@
         'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(lokasi?" · "+esc(lokasi):"")+
         (row.kind==="order"&&row.order.kontak?'<br>Kontak pemesan: '+esc(row.order.kontak):"")+
         (row.kind==="order"&&row.order.catatan?'<br>Catatan pemesan: '+esc(row.order.catatan):"")+
-        (row.kind==="order"&&row.order.serverStatus?'<br>Status pesanan: '+esc(row.order.serverStatus):"")+
+        (row.kind==="order"&&row.order.serverStatus?'<br>Status pesanan: '+esc({baru:"Baru masuk",diproses:"Sedang diproses",selesai:"Selesai",batal:"Dibatalkan"}[row.order.serverStatus]||row.order.serverStatus):"")+
         '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
         '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
         '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
@@ -761,7 +775,7 @@
           if(row.order.server&&layananHapus&&layananHapus.supabaseSiap()){
             layananHapus.ubahBaris("pesanan","id=eq."+encodeURIComponent(row.id),
               {status:"batal"}).catch(function(){
-              adminStatus.textContent="Pesanan belum bisa dibatalkan di database. Periksa koneksi, lalu coba lagi.";
+              adminStatus.textContent="Pesanan belum bisa dibatalkan. Periksa koneksi, lalu coba lagi.";
             });
           }
           state().orders=state().orders.filter(function(o){ return o.id!==row.id; });
@@ -821,7 +835,7 @@
       rows=rows.concat(TK.rsvpRows(row.label,row.draft));
     });
     TK.downloadFile("semua-kabar-kehadiran-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
-    adminStatus.textContent="Semua Kabar Kehadiran diunduh sebagai CSV ✓";
+    adminStatus.textContent="Rekap Kabar Kehadiran sudah diunduh ✓";
   });
   document.getElementById("adminExportTamu").addEventListener("click",function(){
     var rows=[["Undangan","Nama tamu","Link khusus","Dibuka ","Terakhir dibuka","Teks WhatsApp siap kirim",
@@ -844,92 +858,8 @@
       });
     });
     TK.downloadFile("semua-tamu-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
-    adminStatus.textContent="Semua tamu dan linknya diunduh sebagai CSV ✓";
+    adminStatus.textContent="Daftar tamu dan linknya sudah diunduh ✓";
   });
-
-  function crc32(bytes){
-    var table=crc32.table;
-    if(!table){
-      table=[];
-      for(var n=0;n<256;n++){
-        var c=n;
-        for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
-        table[n]=c>>>0;
-      }
-      crc32.table=table;
-    }
-    var crc=0xFFFFFFFF;
-    for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
-    return (crc^0xFFFFFFFF)>>>0;
-  }
-  function zipBlob(files){
-    var encoder=new TextEncoder();
-    var chunks=[],central=[],offset=0;
-    function u16(v){ return [v&255,(v>>>8)&255]; }
-    function u32(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
-    files.forEach(function(file){
-      var name=encoder.encode(file.name);
-      var data=encoder.encode(file.text);
-      var crc=crc32(data);
-      var local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),
-        u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
-      chunks.push(local,name,data);
-      var head=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),
-        u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),
-        u32(0),u32(offset)));
-      central.push(head,name);
-      offset+=local.length+name.length+data.length;
-    });
-    var centralSize=central.reduce(function(sum,part){ return sum+part.length; },0);
-    var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),
-      u32(centralSize),u32(offset),u16(0)));
-    return new Blob(chunks.concat(central,[end]),{type:"application/zip"});
-  }
-  function unduhHtml(){
-    /* Salinan bersih berisi struktur file yang sudah terpisah. */
-    var daftar=[
-      ["index.html","../"],
-      ["assets/dashboard.html","dashboard.html"],
-      ["assets/masuk.html","masuk.html"],
-      ["assets/daftar.html","daftar.html"],
-      ["assets/mitra.html","mitra.html"],
-      ["assets/demo.html","demo.html"],
-      ["assets/admin.html","admin.html"],
-      ["assets/favicon.svg","favicon.svg"],
-      ["assets/css/tepiankasih.css","css/tepiankasih.css"],
-      ["assets/js/layanan.js","js/layanan.js"],
-      ["assets/js/data-bersama.js","js/data-bersama.js"],
-      ["assets/js/tamu.js","js/tamu.js"],
-      ["assets/js/landing.js","js/landing.js"],
-      ["assets/js/dashboard.js","js/dashboard.js"],
-      ["assets/js/akun.js","js/akun.js"],
-      ["assets/js/mitra.js","js/mitra.js"],
-      ["assets/js/demo.js","js/demo.js"],
-      ["assets/js/admin.js","js/admin.js"]
-    ];
-    var btn=document.getElementById("unduhHtml");
-    btn.disabled=true; btn.setAttribute("aria-busy","true");
-    adminStatus.textContent="Menyiapkan salinan halaman…";
-    Promise.all(daftar.map(function(item){
-      return fetch(item[1],{cache:"no-store"}).then(function(res){
-        if(!res.ok) throw new Error(item[0]);
-        return res.text();
-      }).then(function(text){ return {name:item[0],text:text}; });
-    })).then(function(files){
-      var blob=zipBlob(files);
-      var a=document.createElement("a");
-      a.href=URL.createObjectURL(blob);
-      a.download="tepiankasih-halaman.zip";
-      document.body.appendChild(a); a.click(); a.remove();
-      window.setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-      adminStatus.textContent="Salinan halaman terpisah diunduh sebagai ZIP ✓";
-    }).catch(function(){
-      adminStatus.textContent="Salinan belum bisa disiapkan dari alamat ini. Buka panel admin dari alamat halaman yang terpasang, lalu coba lagi.";
-    }).then(function(){
-      btn.disabled=false; btn.removeAttribute("aria-busy");
-    });
-  }
-  document.getElementById("unduhHtml").addEventListener("click",unduhHtml);
 
   /* ---------- mulai & ikuti perubahan dashboard/form ---------- */
   function renderHelpAdmin(){
@@ -976,7 +906,7 @@
             {reply:reply,replied_at:new Date().toISOString()})
           .then(tampilkanBalasan)
           .catch(function(){
-            status.textContent="Balasan belum terkirim ke database. Periksa koneksi, lalu coba lagi.";
+            status.textContent="Balasan belum tersimpan. Periksa koneksi, lalu coba lagi.";
           });
         }else tampilkanBalasan();
       });

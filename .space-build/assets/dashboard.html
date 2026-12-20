@@ -6,15 +6,15 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Dashboard TepianKasih untuk mengatur undangan, memilih template, melihat pratinjau, dan membagikan Link Khusus tamu.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<title>Dashboard User TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-16">
+<title>Dashboard Undanganmu TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-19">
 </head>
 <body data-page="dashboard">
 <a class="skip-link" href="#atasDashboard">Lewati ke isi halaman</a>
 <main id="atasDashboard">
   <!-- PREVIEW DASHBOARD USER -->
   <section id="dashboardUser" class="app-page" hidden aria-labelledby="udGreeting">
-    <nav class="app-bar wrap" aria-label="Navigasi Dashboard User">
+    <nav class="app-bar wrap" aria-label="Navigasi dashboard undangan">
       <a class="app-back" href="../#beranda">← Beranda</a>
     </nav>
     <span class="ud-awan kiri" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
@@ -32,7 +32,7 @@
         </div>
       </div>
 
-      <nav class="ud-menu" aria-label="Navigasi utama Dashboard User">
+      <nav class="ud-menu" aria-label="Navigasi utama dashboard undangan">
         <button type="button" data-ud-menu="undangan" aria-current="true" aria-label="Undangan saya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M12 16.8s-2.6-1.7-2.6-3.4c0-.9.7-1.6 1.5-1.6.5 0 .9.2 1.1.6.2-.4.6-.6 1.1-.6.8 0 1.5.7 1.5 1.6 0 1.7-2.6 3.4-2.6 3.4Z"/></svg><span>Undangan</span></button>
         <button type="button" data-ud-menu="edit" aria-label="Edit template dan isi undangan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16v3Z"/><path d="m14.5 6.5 3 3"/></svg><span>Edit</span></button>
         <button type="button" data-ud-menu="preview" aria-label="Pratinjau undangan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Pratinjau</span></button>
@@ -67,21 +67,21 @@
           <div class="ud-invite-main">
             <div class="ud-mini-cover" id="udMiniCover">
               <span class="ud-mini-orn" id="udMiniOrn" aria-hidden="true"></span>
-              <b id="udMiniNames">Aisyah &amp; Rizky</b>
-              <small id="udMiniDate">Minggu, 14 Februari 2027</small>
+              <b id="udMiniNames">Undanganmu</b>
+              <small id="udMiniDate">Tanggal belum diisi</small>
             </div>
             <div class="ud-invite-copy">
               <span class="ud-status draft" id="udInviteStatus">Masih disusun</span>
-              <h3 id="udInviteNames">Aisyah &amp; Rizky</h3>
+              <h3 id="udInviteNames">Undanganmu</h3>
               <p id="udInviteIntro">Undanganmu masih disusun. Lengkapi isinya, lihat pratinjau, lalu lanjut ke pembayaran.</p>
               <dl class="ud-data">
-                <div><dt>Tanggal acara</dt><dd id="udDataDate">Minggu, 14 Februari 2027</dd></div>
-                <div><dt>Waktu mulai</dt><dd id="udDataTime">08.00 WIB</dd></div>
-                <div><dt>Template</dt><dd id="udDataTemplate">Anyaman Songket</dd></div>
-                <div><dt>Paket</dt><dd id="udDataPackage">Perak: Rp99.000</dd></div>
-                <div><dt>Lokasi</dt><dd id="udDataLocation">Sambas</dd></div>
+                <div><dt>Tanggal acara</dt><dd id="udDataDate">Tanggal belum diisi</dd></div>
+                <div><dt>Waktu mulai</dt><dd id="udDataTime">Waktu belum diisi</dd></div>
+                <div><dt>Template</dt><dd id="udDataTemplate">Belum dipilih</dd></div>
+                <div><dt>Paket</dt><dd id="udDataPackage">Paket mengikuti template</dd></div>
+                <div><dt>Lokasi</dt><dd id="udDataLocation">Lokasi belum diisi</dd></div>
                 <div><dt>Status pembayaran</dt><dd id="udDataPayment">Belum dibayar</dd></div>
-                <div><dt>Masa aktif paket</dt><dd id="udDataActive">Perak · 6 bulan · belum berjalan</dd></div>
+                <div><dt>Masa aktif paket</dt><dd id="udDataActive">Belum berjalan</dd></div>
                 <div><dt>Mulai aktif</dt><dd id="udDataActiveStart">Belum mulai</dd></div>
                 <div><dt>Berakhir</dt><dd id="udDataActiveEnd">Ditentukan setelah pembayaran lunas</dd></div>
                 <div><dt>Sisa masa aktif</dt><dd id="udDataActiveRemaining">Belum berjalan</dd></div>
@@ -156,18 +156,18 @@
             <form id="udContentForm">
               <div class="ud-form-grid" id="udAwalGrid">
                 <div class="field" data-edit-step="2"><label for="udBride">Nama mempelai wanita</label>
-                  <input id="udBride" type="text" autocomplete="off" placeholder="Aisyah Putri"></div>
+                  <input id="udBride" type="text" autocomplete="off" placeholder="Nama lengkap mempelai wanita"></div>
                 <div class="field" data-edit-step="2"><label for="udGroom">Nama mempelai pria</label>
-                  <input id="udGroom" type="text" autocomplete="off" placeholder="Rizky Pratama"></div>
+                  <input id="udGroom" type="text" autocomplete="off" placeholder="Nama lengkap mempelai pria"></div>
                 <div class="field" data-edit-step="3"><label for="udDate">Tanggal acara</label>
                   <input id="udDate" type="date">
                   <div class="hint">Hitung mundur pernikahan mengikuti tanggal dan jam acara ini.</div></div>
                 <div class="field" data-edit-step="3"><label for="udTime">Waktu mulai</label>
                   <input id="udTime" type="time"></div>
                 <div class="field" data-edit-step="3"><label for="udVenue">Nama lokasi</label>
-                  <input id="udVenue" type="text" autocomplete="off" placeholder="Gedung Serbaguna Tepian Kapuas"></div>
+                  <input id="udVenue" type="text" autocomplete="off" placeholder="Nama gedung atau tempat acara"></div>
                 <div class="field" data-edit-step="3"><label for="udCity">Kota atau alamat singkat</label>
-                  <input id="udCity" type="text" autocomplete="off" placeholder="Pontianak"></div>
+                  <input id="udCity" type="text" autocomplete="off" placeholder="Kota acara"></div>
                 <div class="field full" data-edit-step="5"><label for="udOpening">Teks pembuka</label>
                   <textarea id="udOpening" placeholder="Tulis sambutan untuk tamu di sini"></textarea></div>
                 <div class="field full" data-edit-step="5"><label for="udClosing">Teks penutup</label>
@@ -186,9 +186,9 @@
                   <div class="field full"><label for="udGuestGreeting">Sapaan untuk tamu</label>
                     <input id="udGuestGreeting" type="text" autocomplete="off" placeholder="Kepada Yth. Bapak/Ibu/Saudara/i"></div>
                   <div class="field"><label for="udBrideShort">Nama panggilan mempelai wanita</label>
-                    <input id="udBrideShort" type="text" autocomplete="off" placeholder="Aisyah"><div class="hint">Nama panggilan tampil besar di sampul. Kosongkan bila sama dengan kata pertama nama lengkap.</div></div>
+                    <input id="udBrideShort" type="text" autocomplete="off" placeholder="Nama panggilan mempelai wanita"><div class="hint">Nama panggilan tampil besar di sampul. Kosongkan bila sama dengan kata pertama nama lengkap.</div></div>
                   <div class="field"><label for="udGroomShort">Nama panggilan mempelai pria</label>
-                    <input id="udGroomShort" type="text" autocomplete="off" placeholder="Rizky"><div class="hint">Nama panggilan tampil besar di sampul. Kosongkan bila sama dengan kata pertama nama lengkap.</div></div>
+                    <input id="udGroomShort" type="text" autocomplete="off" placeholder="Nama panggilan mempelai pria"><div class="hint">Nama panggilan tampil besar di sampul. Kosongkan bila sama dengan kata pertama nama lengkap.</div></div>
                   <div class="field"><label for="udBridePhoto">Foto mempelai wanita (boleh kosong)</label>
                     <input id="udBridePhoto" type="url" autocomplete="off" placeholder="Tempel tautan foto, atau unggah di bawah">
                     <div class="ud-upload"><input type="file" accept="image/*" data-upload-foto="bridePhoto" aria-label="Unggah foto mempelai wanita"></div>
@@ -214,9 +214,9 @@
                 <p class="ud-sub">Ditulis di bawah nama mempelai di undangan.</p>
                 <div class="ud-form-grid">
                   <div class="field"><label for="udBrideParents">Orang tua mempelai wanita</label>
-                    <input id="udBrideParents" type="text" autocomplete="off" placeholder="Putri dari Bapak H. Abdullah &amp; Ibu Hj. Fatimah"></div>
+                    <input id="udBrideParents" type="text" autocomplete="off" placeholder="Putri dari Bapak ... dan Ibu ..."></div>
                   <div class="field"><label for="udGroomParents">Orang tua mempelai pria</label>
-                    <input id="udGroomParents" type="text" autocomplete="off" placeholder="Putra dari Bapak H. Muhammad &amp; Ibu Hj. Aminah"></div>
+                    <input id="udGroomParents" type="text" autocomplete="off" placeholder="Putra dari Bapak ... dan Ibu ..."></div>
                   <div class="field full"><label for="udVerse">Ayat atau doa pembuka</label>
                     <textarea id="udVerse" placeholder="Tulis ayat atau doa yang ingin ditampilkan di undangan"></textarea></div>
                 </div>
@@ -231,9 +231,9 @@
                   <div class="field"><label for="udAkadTime">Waktu akad</label>
                     <input id="udAkadTime" type="time"></div>
                   <div class="field"><label for="udAkadVenue">Nama lokasi akad</label>
-                    <input id="udAkadVenue" type="text" autocomplete="off" placeholder="Masjid Jami Sambas"></div>
+                    <input id="udAkadVenue" type="text" autocomplete="off" placeholder="Nama tempat akad"></div>
                   <div class="field"><label for="udAkadCity">Kota atau alamat akad</label>
-                    <input id="udAkadCity" type="text" autocomplete="off" placeholder="Sambas"></div>
+                    <input id="udAkadCity" type="text" autocomplete="off" placeholder="Kota akad"></div>
                 </div>
               </fieldset>
 
@@ -248,9 +248,9 @@
                   <div class="field"><label for="udResepsiEnd">Waktu selesai resepsi</label>
                     <input id="udResepsiEnd" type="time"></div>
                   <div class="field"><label for="udResepsiVenue">Nama lokasi resepsi</label>
-                    <input id="udResepsiVenue" type="text" autocomplete="off" placeholder="Gedung Serbaguna Tepian Kapuas"></div>
+                    <input id="udResepsiVenue" type="text" autocomplete="off" placeholder="Nama gedung atau tempat acara"></div>
                   <div class="field full"><label for="udResepsiCity">Kota atau alamat resepsi</label>
-                    <input id="udResepsiCity" type="text" autocomplete="off" placeholder="Sambas"></div>
+                    <input id="udResepsiCity" type="text" autocomplete="off" placeholder="Kota resepsi"></div>
                   <div class="field full"><label for="udMapUrl">Tautan peta lokasi</label>
                     <input id="udMapUrl" type="url" autocomplete="off" placeholder="Tempel tautan peta dari Google Maps (boleh kosong)">
                     <div class="hint">Kalau kosong, tombol petunjuk arah memakai nama lokasi dan kota.</div></div>
@@ -299,17 +299,17 @@
                 <p class="ud-sub">Tiga momen singkat perjalanan kalian.</p>
                 <div class="ud-form-grid">
                   <div class="field"><label for="udStory1Title">Momen pertama</label>
-                    <input id="udStory1Title" type="text" autocomplete="off" placeholder="Pertama bertemu"></div>
+                    <input id="udStory1Title" type="text" autocomplete="off" placeholder="Judul momen pertama"></div>
                   <div class="field"><label for="udStory1Text">Ceritanya</label>
-                    <input id="udStory1Text" type="text" autocomplete="off" placeholder="Di tepian sungai, sore yang biasa saja."></div>
+                    <input id="udStory1Text" type="text" autocomplete="off" placeholder="Ceritakan momen pertama kalian"></div>
                   <div class="field"><label for="udStory2Title">Momen kedua</label>
-                    <input id="udStory2Title" type="text" autocomplete="off" placeholder="Lamaran"></div>
+                    <input id="udStory2Title" type="text" autocomplete="off" placeholder="Judul momen kedua"></div>
                   <div class="field"><label for="udStory2Text">Ceritanya</label>
-                    <input id="udStory2Text" type="text" autocomplete="off" placeholder="Dengan restu kedua keluarga."></div>
+                    <input id="udStory2Text" type="text" autocomplete="off" placeholder="Ceritakan momen kedua kalian"></div>
                   <div class="field"><label for="udStory3Title">Momen ketiga</label>
-                    <input id="udStory3Title" type="text" autocomplete="off" placeholder="Menuju hari H"></div>
+                    <input id="udStory3Title" type="text" autocomplete="off" placeholder="Judul momen ketiga"></div>
                   <div class="field"><label for="udStory3Text">Ceritanya</label>
-                    <input id="udStory3Text" type="text" autocomplete="off" placeholder="Kini kami mengundang kalian menjadi saksi."></div>
+                    <input id="udStory3Text" type="text" autocomplete="off" placeholder="Ceritakan momen ketiga kalian"></div>
                 </div>
               </fieldset>
 
@@ -320,9 +320,9 @@
                   <div class="field"><label for="udBankName">Nama bank atau e-wallet</label>
                     <input id="udBankName" type="text" autocomplete="off" placeholder="BCA / DANA"></div>
                   <div class="field"><label for="udBankNumber">Nomor rekening atau e-wallet</label>
-                    <input id="udBankNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="1234567890"></div>
+                    <input id="udBankNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="Nomor rekening"></div>
                   <div class="field"><label for="udBankHolder">Atas nama</label>
-                    <input id="udBankHolder" type="text" autocomplete="off" placeholder="Aisyah Putri"></div>
+                    <input id="udBankHolder" type="text" autocomplete="off" placeholder="Nama lengkap mempelai wanita"></div>
                   <div class="field"><label for="udShowQris">Tampilkan QRIS</label>
                     <select id="udShowQris"><option value="ya">Ya, tampilkan</option><option value="tidak">Tidak usah</option></select></div>
                   <div class="field"><label for="udGiftTitle">Judul amplop digital</label>
@@ -330,7 +330,7 @@
                   <div class="field"><label for="udEwalletName">Nama e-wallet kedua (boleh kosong)</label>
                     <input id="udEwalletName" type="text" autocomplete="off" placeholder="DANA / OVO / GoPay"></div>
                   <div class="field"><label for="udEwalletNumber">Nomor e-wallet kedua</label>
-                    <input id="udEwalletNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="081234567890"></div>
+                    <input id="udEwalletNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="Nomor e-wallet"></div>
                   <div class="field"><label for="udEwalletHolder">Atas nama e-wallet</label>
                     <input id="udEwalletHolder" type="text" autocomplete="off"></div>
                   <div class="field full"><label for="udQrisImage">Gambar QRIS (boleh kosong)</label>
@@ -349,7 +349,7 @@
                 <div class="ud-lock-note" data-lock-note hidden></div>
                 <div class="field"><label for="udWishlistTitle">Judul daftar kado</label><input id="udWishlistTitle" type="text" autocomplete="off"></div>
                 <div class="field"><label for="udWishlist">Daftar kado</label>
-                  <textarea id="udWishlist" placeholder="&#10;Set peralatan dapur&#10;Seprai &amp; bed cover&#10;Voucher menginap semalam"></textarea></div>
+                  <textarea id="udWishlist" placeholder="Tulis satu kado per baris"></textarea></div>
               </fieldset>
 
               <fieldset class="ud-fieldset" data-lock="Perak" id="udVideoFieldset" data-edit-step="7">
@@ -390,7 +390,7 @@
                   <div class="field"><label for="udClosingTitle">Judul penutup (boleh kosong)</label>
                     <input id="udClosingTitle" type="text" autocomplete="off" placeholder="Kami yang berbahagia"></div>
                   <div class="field full"><label for="udRsvpNote">Keterangan Kabar Kehadiran (boleh kosong)</label>
-                    <textarea id="udRsvpNote" placeholder="Mohon konfirmasi sebelum 7 Februari 2027."></textarea></div>
+                    <textarea id="udRsvpNote" placeholder="Tulis keterangan konfirmasi kehadiran bila perlu"></textarea></div>
                 </div>
               </fieldset>
 
@@ -414,24 +414,6 @@
               <div class="field" data-edit-step="7"><label for="udMusicUrl">Tautan berkas musik sendiri (boleh kosong)</label>
                 <input id="udMusicUrl" type="url" autocomplete="off" placeholder="Tempel tautan berkas mp3">
                 <div class="hint">Bila diisi, tombol Putar di undangan memakai musik ini.</div></div>
-
-              <div class="field" data-edit-step="4">
-                <label>Foto atau ornamen sampul</label>
-                <div class="ud-choice-grid">
-                  <label class="ud-choice"><input type="radio" name="udPhoto" value="ornamen">
-                    <span class="ud-photo-swatch" style="background:radial-gradient(circle at 50% 35%,#e7d6ae,#123f33 68%)" aria-hidden="true"></span>
-                    <span><b>Ornamen melur</b><small>Tanpa foto wajah, tetap anggun.</small></span></label>
-                  <label class="ud-choice"><input type="radio" name="udPhoto" value="senja">
-                    <span class="ud-photo-swatch" style="background:linear-gradient(180deg,#e8b06a,#c96f4a 55%,#173d31)" aria-hidden="true"></span>
-                    <span><b>Foto senja tepian</b><small>Suasana hangat di tepi sungai.</small></span></label>
-                  <label class="ud-choice"><input type="radio" name="udPhoto" value="taman">
-                    <span class="ud-photo-swatch" style="background:linear-gradient(155deg,#dde3cf,#8a9a7b 52%,#123f33)" aria-hidden="true"></span>
-                    <span><b>Foto taman sage</b><small>Hijau teduh dan menenangkan.</small></span></label>
-                  <label class="ud-choice"><input type="radio" name="udPhoto" value="tanpa">
-                    <span class="ud-photo-swatch" style="background:repeating-linear-gradient(45deg,#efe5d0 0 8px,#dde3cf 8px 16px)" aria-hidden="true"></span>
-                    <span><b>Tanpa foto</b><small>Fokus pada nama dan ornamen template.</small></span></label>
-                </div>
-              </div>
 
               <div class="ud-wizard-summary" id="udWizardSummary" data-edit-step="8"></div>
               <div class="ud-actions" data-edit-step="8">
@@ -501,10 +483,10 @@
               <div class="ud-cover">
                 <span class="ud-cover-label" id="udPreviewCoverLabel">Undangan pernikahan</span>
                 <span class="ud-cover-orn" id="udPreviewOrn" aria-hidden="true"></span>
-                <div class="ud-cover-names"><span id="udPreviewBride">Aisyah</span><span aria-hidden="true">&amp;</span><span id="udPreviewGroom">Rizky</span></div>
-                <div class="ud-cover-date" id="udPreviewDate">Minggu, 14 Februari 2027</div>
+                <div class="ud-cover-names"><span id="udPreviewBride">Mempelai wanita</span><span aria-hidden="true">&amp;</span><span id="udPreviewGroom">Mempelai pria</span></div>
+                <div class="ud-cover-date" id="udPreviewDate">Tanggal belum diisi</div>
                 <div class="ud-cover-guest"><span id="udPreviewGreeting">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-                  <b id="udPreviewGuest">Bapak Ahmad &amp; Keluarga</b>
+                  <b id="udPreviewGuest">Nama tamu</b>
                   <span class="ud-open" id="udPreviewOpenText">Buka Undangan</span>
                 </div>
               </div>
@@ -539,8 +521,8 @@
           </div>
           <aside class="ud-payment-summary" aria-label="Ringkasan pesanan">
             <dl>
-              <div><dt>Mempelai</dt><dd id="udPayNames">Aisyah &amp; Rizky</dd></div>
-              <div><dt>Template</dt><dd id="udPayTemplate">Anyaman Songket</dd></div>
+              <div><dt>Mempelai</dt><dd id="udPayNames">Undanganmu</dd></div>
+              <div><dt>Template</dt><dd id="udPayTemplate">Belum dipilih</dd></div>
               <div><dt>Paket</dt><dd id="udPayPackage">Perak</dd></div>
               <div><dt>Masa aktif</dt><dd id="udPayActive">6 bulan · belum berjalan</dd></div>
               <div><dt>Tanggal acara</dt><dd id="udPayDate">14 Februari 2027</dd></div>
@@ -560,7 +542,7 @@
           <h4 class="ud-subjudul">Link Khusus nama tamu <span class="paket-mini">Perak</span></h4>
           <form class="ud-link-form" id="udGuestForm">
             <div class="field"><label for="udGuestName">Nama tamu</label>
-              <input id="udGuestName" type="text" autocomplete="off" placeholder="Bapak Ahmad &amp; Keluarga"></div>
+              <input id="udGuestName" type="text" autocomplete="off" placeholder="Nama tamu"></div>
             <button class="btn terra" type="submit">Buat link</button>
           </form>
           <p class="ud-limit-note"><span class="ud-guest-count" id="udGuestCount"></span></p>
@@ -583,7 +565,7 @@
             <p class="ud-sub" style="margin-bottom:12px">Tempel daftar nama tamu, satu nama per baris. Nama yang sudah ada akan dilewati.</p>
             <div class="ud-lock-note" data-lock-note hidden></div>
             <div class="field"><label for="udBulkGuests">Daftar nama tamu</label>
-              <textarea id="udBulkGuests" placeholder="&#10;Bapak Ahmad &amp; Keluarga&#10;Ibu Sari&#10;Kak Rina"></textarea></div>
+              <textarea id="udBulkGuests" placeholder="&#10;Nama tamu&#10;Ibu Sari&#10;Kak Rina"></textarea></div>
             <div class="ud-tools-row">
               <button class="btn" type="button" id="udBulkBtn">Buat link untuk semua</button>
               <button class="mini-btn" type="button" id="udExportGuestsBtn">Unduh daftar tamu</button>
@@ -610,7 +592,7 @@
           <div data-lock="Perak" id="udRsvpRecapLock">
             <div class="ud-lock-note" data-lock-note hidden></div>
             <div class="ud-tools-row">
-              <button class="mini-btn" type="button" id="udExportRsvpBtn">Unduh rekap Kabar Kehadiran &amp; ucapan (CSV)</button>
+              <button class="mini-btn" type="button" id="udExportRsvpBtn">Unduh rekap Kabar Kehadiran dan ucapan</button>
             </div>
           </div>
           <p class="ud-status-text" id="udRsvpStatus" role="status"></p>
@@ -677,9 +659,9 @@
     <h3 id="onboardTitle">Lengkapi data mempelai</h3>
     <p id="onboardIntro">Data ini langsung masuk ke template pilihanmu, tampil di pratinjau dan editor tanpa perlu isi ulang.</p>
     <div class="field"><label for="obGroom">Nama mempelai laki-laki</label>
-      <input id="obGroom" type="text" autocomplete="off" required placeholder="Rizky Pratama"></div>
+      <input id="obGroom" type="text" autocomplete="off" required placeholder="Nama lengkap mempelai pria"></div>
     <div class="field"><label for="obBride">Nama mempelai perempuan</label>
-      <input id="obBride" type="text" autocomplete="off" required placeholder="Aisyah Putri"></div>
+      <input id="obBride" type="text" autocomplete="off" required placeholder="Nama lengkap mempelai wanita"></div>
     <div class="field"><label for="obDate">Tanggal pernikahan</label>
       <input id="obDate" type="date"></div>
     <label class="tk-check"><input id="obNoDate" type="checkbox"> Belum ada tanggal</label>
@@ -714,10 +696,10 @@
       <div class="guest-cover" id="guestCover">
         <span class="ud-cover-label" id="guestCoverLabel">Undangan pernikahan</span>
         <span class="ud-cover-orn" id="guestOrn" aria-hidden="true"></span>
-        <div class="ud-cover-names"><span id="guestBride">Aisyah</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Rizky</span></div>
-        <div class="ud-cover-date" id="guestDate">Minggu, 14 Februari 2027</div>
+        <div class="ud-cover-names"><span id="guestBride">Mempelai wanita</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Mempelai pria</span></div>
+        <div class="ud-cover-date" id="guestDate">Tanggal belum diisi</div>
         <div class="ud-cover-guest"><span id="guestGreeting">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-          <b id="guestName">Bapak Ahmad &amp; Keluarga</b>
+          <b id="guestName">Nama tamu</b>
           <button class="guest-open" type="button" id="guestOpenBtn">Buka Undangan</button>
         </div>
       </div>
@@ -745,9 +727,9 @@
     <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/layanan.js?v=20261220-16"></script>
-<script src="js/data-bersama.js?v=20261220-16"></script>
-<script src="js/tamu.js?v=20261220-16"></script>
-<script src="js/dashboard.js?v=20261220-16"></script>
+<script src="js/layanan.js?v=20261220-19"></script>
+<script src="js/data-bersama.js?v=20261220-19"></script>
+<script src="js/tamu.js?v=20261220-19"></script>
+<script src="js/dashboard.js?v=20261220-19"></script>
 </body>
 </html>

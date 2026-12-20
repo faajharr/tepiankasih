@@ -229,8 +229,6 @@ header{position:sticky;top:0;z-index:40;background:rgba(246,240,226,.94);backdro
 .filter[aria-pressed="true"]{background:var(--zamrud);border-color:var(--zamrud);color:#fbf7ec}
 .filter.filter-tw{border-style:dashed;border-color:var(--emas)}
 .filter.filter-tw[aria-pressed="true"]{background:var(--terra);border-color:var(--terra);color:#fff}
-.swipe-hint{display:none;color:var(--muted);font-size:.88rem;margin:6px 0 0}
-.swipe-hint b{color:var(--terra);font-weight:700}
 
 /* desktop: lookbook editorial, halaman awal undangan jadi isi utama */
 .tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(34px,4vw,52px) clamp(22px,3vw,36px);
@@ -284,41 +282,22 @@ header{position:sticky;top:0;z-index:40;background:rgba(246,240,226,.94);backdro
 .tpl-actions{display:flex;gap:9px;margin-top:14px}
 .tpl-actions .btn{flex:1;padding:10px 12px;font-size:.92rem;min-height:46px}
 
-/* penanda posisi katalog */
-.catalog-foot{margin-top:30px;display:flex;align-items:center;gap:18px}
+.catalog-foot{margin-top:30px}
 .catalog-foot .harga-note{margin:0;text-align:left}
-.tpl-dots{display:none;gap:7px;margin-left:auto}
-.tpl-dots button{width:28px;height:28px;border:0;background:transparent;padding:0;display:grid;place-items:center}
-.tpl-dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
-.tpl-dots button[aria-current="true"]::before{width:24px;background:var(--terra)}
-.tpl-bar{display:none;height:3px;background:var(--krem2);border-radius:99px;margin-top:14px;overflow:hidden}
-.tpl-bar i{display:block;height:100%;width:12%;background:var(--terra);border-radius:99px;transition:width .2s ease}
 
-/* HP/Android: katalog digeser ke samping, snap per template, berikutnya mengintip */
+/* HP/Android: katalog tersusun ke bawah, satu template penuh per baris */
 @media (max-width:820px){
-  .swipe-hint{display:block}
-  .tpl-grid{display:flex;overflow-x:auto;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
-    gap:16px;margin:26px -16px 0;padding:6px 16px 18px;scroll-padding-inline:16px;
-    scrollbar-width:none}
-  .tpl-grid::-webkit-scrollbar{display:none}
-  .tpl{flex:0 0 81%;scroll-snap-align:start;scroll-snap-stop:always}
-  .tpl-phone{opacity:.94;transition:opacity .25s}
-  .tpl.is-active .tpl-phone{opacity:1}
+  .tpl-grid{grid-template-columns:1fr;gap:42px;margin-top:30px}
+  .tpl{width:min(430px,100%);margin-inline:auto}
   .tpl-cover{aspect-ratio:9/15.6;padding:50px 22px 26px}
   .sc-names{font-size:2.3rem}
   .catalog-foot{flex-direction:column;align-items:flex-start;gap:4px}
-  .tpl-dots{display:flex;margin-left:0;flex-wrap:wrap}
-  .tpl-dots button{width:24px;height:24px}
-  .tpl-bar{display:block}
 }
 @media (prefers-reduced-motion:reduce){
-  .tpl-grid{scroll-behavior:auto}
   .tpl-cover,.tpl-bar i{transition:none}
 }
 @media print{
   .tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
-  .tpl-dots,.tpl-bar,.swipe-hint{display:none!important}
 }
 
 /* ---------- harga ---------- */
@@ -2387,6 +2366,26 @@ a.nav-login{text-decoration:none}
 .admin-pass-row{flex-wrap:nowrap}
 .admin-pass-row input{min-width:0}
 
+/* popup keterangan hasil di semua halaman */
+body.tk-hasil-terbuka{overflow:hidden}
+.tk-hasil-popup{position:fixed;inset:0;z-index:300;background:rgba(8,36,29,.68);
+  display:grid;place-items:center;padding:18px;
+  padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tk-hasil-popup[hidden]{display:none}
+.tk-hasil-card{background:var(--paper,#fbf7ec);color:var(--ink,#20261f);
+  border:1px solid rgba(201,169,92,.55);border-radius:24px;width:min(440px,100%);
+  max-height:92dvh;overflow:auto;padding:28px 26px 24px;text-align:center;
+  box-shadow:0 34px 80px -28px rgba(0,0,0,.55)}
+.tk-hasil-ikon{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.65rem;font-weight:800;
+  background:#dcead9;color:#14532d;border:1px solid #9dbb96}
+.tk-hasil-popup[data-jenis="gagal"] .tk-hasil-ikon{background:#f7ddd2;color:#8a3418;border-color:#d99a7d}
+.tk-hasil-popup[data-jenis="info"] .tk-hasil-ikon{background:#f3e7c8;color:#77591c;border-color:#d9bd7a;font-family:var(--serif);font-style:italic}
+.tk-hasil-card h3{font-family:var(--serif);font-weight:400;font-size:1.65rem;line-height:1.15;margin:0 0 10px}
+.tk-hasil-card p{margin:0;color:var(--muted,#5c6659);line-height:1.65;overflow-wrap:anywhere}
+.tk-hasil-actions{margin-top:22px}
+.tk-hasil-actions .btn{width:100%;min-height:52px}
+
 </style>
 </head>
 <body data-page="landing">
@@ -2639,13 +2638,10 @@ a.nav-login{text-decoration:none}
         <button class="filter" type="button" data-filter="Emas" aria-pressed="false">Emas <sup>3</sup></button>
         <button class="filter filter-tw" type="button" data-filter="tanpa-wajah" aria-pressed="false">Tanpa Wajah <sup>3</sup></button>
       </div>
-      <p class="swipe-hint">Geser ke samping untuk melihat template lain <b aria-hidden="true">→</b></p>
       <div class="tpl-grid" id="tplGrid" aria-label="Katalog template undangan"></div>
       <div class="catalog-foot">
         <p class="harga-note" id="tplCount" aria-live="polite"></p>
-        <div class="tpl-dots" id="tplDots" role="group" aria-label="Posisi template"></div>
       </div>
-      <div class="tpl-bar" aria-hidden="true"><i id="tplBarFill"></i></div>
     </div>
   </section>
 
@@ -2792,7 +2788,7 @@ a.nav-login{text-decoration:none}
         <form id="orderForm" novalidate>
           <div class="field">
             <label for="fNama">Nama pemesan</label>
-            <input id="fNama" name="nama" type="text" autocomplete="name" required aria-describedby="eNama" placeholder="Aisyah">
+            <input id="fNama" name="nama" type="text" autocomplete="name" required aria-describedby="eNama" placeholder="Nama kamu">
             <div class="err" id="eNama" role="alert">Nama pemesan perlu diisi.</div>
           </div>
           <div class="field">
@@ -2803,12 +2799,12 @@ a.nav-login{text-decoration:none}
           <div class="two">
             <div class="field">
               <label for="fPria">Nama mempelai pria</label>
-              <input id="fPria" name="pria" type="text" autocomplete="off" required aria-describedby="ePria" placeholder="Rizky Pratama">
+              <input id="fPria" name="pria" type="text" autocomplete="off" required aria-describedby="ePria" placeholder="Nama lengkap mempelai pria">
               <div class="err" id="ePria" role="alert">Nama mempelai pria perlu diisi.</div>
             </div>
             <div class="field">
               <label for="fWanita">Nama mempelai wanita</label>
-              <input id="fWanita" name="wanita" type="text" autocomplete="off" required aria-describedby="eWanita" placeholder="Aisyah Putri">
+              <input id="fWanita" name="wanita" type="text" autocomplete="off" required aria-describedby="eWanita" placeholder="Nama lengkap mempelai wanita">
               <div class="err" id="eWanita" role="alert">Nama mempelai wanita perlu diisi.</div>
             </div>
           </div>
@@ -2820,7 +2816,7 @@ a.nav-login{text-decoration:none}
             </div>
             <div class="field">
               <label for="fKota">Kota acara</label>
-              <input id="fKota" name="kota" type="text" placeholder="Sambas">
+              <input id="fKota" name="kota" type="text" placeholder="Kota acara">
             </div>
           </div>
           <div class="two">
@@ -2916,8 +2912,7 @@ a.nav-login{text-decoration:none}
         <a href="#pesan">Pesan</a>
         <a href="assets/masuk.html">Masuk</a>
         <a href="assets/daftar.html">Daftar</a>
-        <a href="assets/dashboard.html">Dashboard User</a>
-        <a href="assets/mitra.html">Dashboard Mitra</a>
+        <a href="assets/mitra.html">Mitra</a>
       </nav>
     </div>
     <div class="foot-base">
@@ -3147,7 +3142,7 @@ a.nav-login{text-decoration:none}
             </div>
           </div>
           <p class="guest-watermark" id="invWatermark">Dibuat dengan TepianKasih</p>
-          <p class="inv-note">Pratinjau template dengan nama dan tanggal peraga. Undangan kalian akan memakai data, foto, dan lagu pilihan sendiri.</p>
+          <p class="inv-note">Nama, foto, tanggal, dan lagu pilihan kalian akan tampil di template ini.</p>
         </div>
       </div>
     </div>
@@ -4919,13 +4914,16 @@ ${v}`;
       }).then(function (data) {
         if (!res.ok || !data.secure_url) {
           var pesan = data && data.error && data.error.message ? data.error.message : "";
-          var err = new Error(pesan || "Upload foto gagal.");
+          var err = new Error("Foto belum berhasil diunggah. Periksa koneksi, lalu coba lagi.");
           err.status = res.status;
           err.pesanAsli = pesan;
           throw err;
         }
         return data;
       });
+    }).catch(function (err) {
+      if (err && err.pesanAsli != null) throw err;
+      throw new Error("Foto belum berhasil diunggah. Periksa koneksi, lalu coba lagi.");
     });
   }
   function uploadFoto(file, opsi) {
@@ -4986,7 +4984,7 @@ ${v}`;
     } catch (e) {}
   }
   function belumSiap() {
-    return Promise.reject(new Error("Pendaftaran belum bisa diproses dari web ini. " + "Hubungi admin lewat WhatsApp 0815-2846-9182, nanti dibantu sampai akunmu aktif."));
+    return Promise.reject(new Error("Layanan sedang terganggu. " + "Hubungi admin lewat WhatsApp 0815-2846-9182, nanti dibantu sampai akunmu aktif."));
   }
   function sbFetch(jalur, opsi) {
     if (!supabaseSiap()) return belumSiap();
@@ -5012,10 +5010,15 @@ ${v}`;
         } catch (e) {}
         if (!res.ok) {
           var pesan = data && (data.msg || data.message || data.error_description || data.error);
-          throw new Error(terjemahGalat(pesan, res.status));
+          var galat = new Error(terjemahGalat(pesan, res.status));
+          galat.sudahRamah = true;
+          throw galat;
         }
         return data;
       });
+    }).catch(function (err) {
+      if (err && err.sudahRamah) throw err;
+      throw new Error("Koneksi terputus. Periksa internetmu, lalu coba lagi.");
     });
   }
   function daftarFormulir(data) {
@@ -5160,7 +5163,8 @@ ${v}`;
     if (/rate limit|too many/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
     if (/duplicate|unique/i.test(p)) return "Data itu sudah tercatat. Bila ini pendaftaran mitra, masuk saja dengan email yang sama.";
     if (status === 401 || status === 403) return "Sesi masukmu sudah berakhir. Masuk lagi ya.";
-    return p || "Permintaan gagal. Periksa koneksi internetmu, lalu coba lagi.";
+    if (/network|fetch|failed/i.test(p)) return "Koneksi terputus. Periksa internetmu, lalu coba lagi.";
+    return "Permintaan belum berhasil. Periksa koneksi internetmu, lalu coba lagi.";
   }
   function userSaatIni() {
     var sesi = sesiTersimpan();
@@ -5377,6 +5381,112 @@ ${v}`;
       paid_at: draft.payment === "dibayar" ? new Date().toISOString() : null
     };
   }
+  var popupHasilEl = null,
+    popupHasilTutup = null,
+    popupHasilTerakhir = null;
+  function buatPopupHasil() {
+    if (popupHasilEl) return popupHasilEl;
+    var el = document.createElement("div");
+    el.className = "tk-hasil-popup";
+    el.hidden = true;
+    __tunnel.setInnerHTML(el, '<div class="tk-hasil-card" role="dialog" aria-modal="true" aria-labelledby="tkHasilJudul" aria-describedby="tkHasilPesan">' + '<div class="tk-hasil-ikon" aria-hidden="true">✓</div>' + '<h3 id="tkHasilJudul"></h3><p id="tkHasilPesan"></p>' + '<div class="tk-hasil-actions"><button class="btn terra" type="button" id="tkHasilBtn">Mengerti</button></div></div>', "innerHTML");
+    document.body.appendChild(el);
+    popupHasilEl = el;
+    el.addEventListener("click", function (e) {
+      if (e.target === el) tutupPopupHasil();
+    });
+    el.querySelector("#tkHasilBtn").addEventListener("click", tutupPopupHasil);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && popupHasilEl && !popupHasilEl.hidden) tutupPopupHasil();
+    });
+    return el;
+  }
+  function tutupPopupHasil() {
+    if (!popupHasilEl || popupHasilEl.hidden) return;
+    popupHasilEl.hidden = true;
+    document.body.classList.remove("tk-hasil-terbuka");
+    var lanjut = popupHasilTutup;
+    popupHasilTutup = null;
+    var kembali = popupHasilTerakhir;
+    popupHasilTerakhir = null;
+    if (lanjut) lanjut();else if (kembali && kembali.focus) kembali.focus({
+      preventScroll: true
+    });
+  }
+  function tampilPopupHasil(opsi) {
+    opsi = opsi || {};
+    var el = buatPopupHasil();
+    var jenis = opsi.jenis === "gagal" ? "gagal" : opsi.jenis === "info" ? "info" : "berhasil";
+    el.dataset.jenis = jenis;
+    el.querySelector(".tk-hasil-ikon").textContent = jenis === "berhasil" ? "✓" : jenis === "gagal" ? "!" : "i";
+    el.querySelector("#tkHasilJudul").textContent = opsi.judul || (jenis === "berhasil" ? "Berhasil" : jenis === "gagal" ? "Belum berhasil" : "Keterangan");
+    el.querySelector("#tkHasilPesan").textContent = opsi.pesan || "";
+    el.querySelector("#tkHasilBtn").textContent = opsi.tombol || "Mengerti";
+    popupHasilTutup = typeof opsi.onTutup === "function" ? opsi.onTutup : null;
+    popupHasilTerakhir = document.activeElement;
+    el.hidden = false;
+    document.body.classList.add("tk-hasil-terbuka");
+    el.querySelector("#tkHasilBtn").focus({
+      preventScroll: true
+    });
+  }
+  window.TepianKasihPopup = {
+    tampil: tampilPopupHasil,
+    berhasil: function (judul, pesan, opsi) {
+      opsi = opsi || {};
+      opsi.jenis = "berhasil";
+      opsi.judul = judul;
+      opsi.pesan = pesan;
+      tampilPopupHasil(opsi);
+    },
+    gagal: function (judul, pesan, opsi) {
+      opsi = opsi || {};
+      opsi.jenis = "gagal";
+      opsi.judul = judul;
+      opsi.pesan = pesan;
+      tampilPopupHasil(opsi);
+    },
+    info: function (judul, pesan, opsi) {
+      opsi = opsi || {};
+      opsi.jenis = "info";
+      opsi.judul = judul;
+      opsi.pesan = pesan;
+      tampilPopupHasil(opsi);
+    },
+    pantauStatus: function (daftar) {
+      if (!window.MutationObserver) return;
+      var terakhir = "",
+        terakhirPada = 0;
+      function periksa(el) {
+        var teks = String(el && el.textContent || "").trim();
+        if (!teks || teks.length < 4) return;
+        if (/^(Memuat|Mengirim|Mencatat|Menampilkan|Mengunggah|Memeriksa|Membuka|Menyimpan|Mendaftarkan|Mengirim ulang)/.test(teks)) return;
+        if (/tersimpan otomatis|sedang dikirim ke akunmu|Tersimpan dan terkirim ke akunmu|langsung berubah di pratinjau|dipakai di pratinjau|Warna awal mengikuti|Tombol .*membuka WhatsApp|Chat WhatsApp admin bisa dibuka|Ini pratinjau|Pratinjau sekarang|Musik bisa diputar|Bagikan dibatalkan|Undangan bergulir sendiri|Gulir otomatis berhenti/.test(teks)) return;
+        if (!/(✓|berhasil|terkirim|tercatat|tersalin|diunduh|sudah dibuat|sudah dihapus|diganti menjadi|diterbitkan|disembunyikan|diperpanjang|ditandai lunas|menunggu pembayaran|dibatalkan|disetujui|ditolak|dinonaktifkan|ditransfer|siap disalin|sudah ada|tidak boleh kosong|dulu ya|belum bisa|belum terkirim|belum tersimpan|tidak bisa|belum tepat|masih kosong|terkunci|sudah penuh|buat tautannya dulu|tulis balasannya dulu|pratinjau belum|moderasi|balasan|pesananmu tercatat|teks pesanan disalin|whatsapp admin dibuka|salin manual|isian form belum|buat teks pesanannya dulu|kabar kehadiranmu|pilihan kado|konfirmasi kirim hadiahmu|nomor amplop|foto tersimpan|foto belum|template .* dipilih|belum terpasang|warna tersimpan|warna dikembalikan|cara bayar diganti|penghapusan diurungkan|link tamu dibuat|foto .* jadi foto sampul|urutan foto|foto .* sudah dihapus|di ujung urutan|bukan foto|terlalu besar|batas .* foto|periksa lagi|perlu diisi|pilih dulu|isi tanggal)/i.test(teks)) return;
+        var sekarang = Date.now();
+        if (teks === terakhir && sekarang - terakhirPada < 1800) return;
+        terakhir = teks;
+        terakhirPada = sekarang;
+        var gagal = /belum bisa|belum terkirim|belum tersimpan|tidak bisa|belum tepat|masih kosong|terkunci|sudah penuh|dulu ya|buat tautannya dulu|tulis balasannya dulu|pratinjau belum|belum terpasang|tidak boleh kosong|salin manual|isian form belum|foto belum|bukan foto|terlalu besar|periksa lagi|perlu diisi|pilih dulu|isi tanggal/i.test(teks) && !/sudah disalin|tersalin ✓|terkirim ✓|tercatat/i.test(teks);
+        tampilPopupHasil({
+          jenis: gagal ? "gagal" : "berhasil",
+          judul: gagal ? "Belum berhasil" : "Berhasil",
+          pesan: teks.replace(/^🔒\s*/, "")
+        });
+      }
+      (daftar || []).forEach(function (item) {
+        var el = typeof item === "string" ? document.getElementById(item) : item;
+        if (!el) return;
+        new MutationObserver(function () {
+          periksa(el);
+        }).observe(el, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      });
+    }
+  };
   window.TepianKasihLayanan = {
     config: CONFIG,
     whatsappAdmin: CONFIG.whatsappAdmin,
@@ -5760,17 +5870,17 @@ ${v}`;
       music: "melayu",
       musicTitle: "",
       photo: "ornamen",
-      story1Title: "Pertama bertemu",
-      story1Text: "Di tepian sungai, sore yang biasa saja, ternyata tidak biasa.",
-      story2Title: "Lamaran",
-      story2Text: "Dengan restu kedua keluarga, niat baik itu disampaikan.",
-      story3Title: "Menuju hari H",
-      story3Text: "Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.",
+      story1Title: "",
+      story1Text: "",
+      story2Title: "",
+      story2Text: "",
+      story3Title: "",
+      story3Text: "",
       bankName: "",
       bankNumber: "",
       bankHolder: "",
       showQris: "ya",
-      wishlistText: "Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam",
+      wishlistText: "",
       videoUrl: "",
       liveUrl: "",
       noPhoto: "tidak",
@@ -6247,6 +6357,10 @@ ${v}`;
       var isImageField = ["coverPhoto", "bridePhoto", "groomPhoto", "qrisImage"].indexOf(k) >= 0;
       c[k] = isImageField && saved[k].length < 900000 && safeImageSrc(saved[k]) ? saved[k] : tanpaPisahPanjang(saved[k]).slice(0, 1200);
     });
+    if (c.story1Title === "Pertama bertemu" && c.story2Title === "Lamaran" && c.story3Title === "Menuju hari H" && c.story1Text.indexOf("Di tepian sungai") === 0) {
+      c.story1Title = c.story1Text = c.story2Title = c.story2Text = c.story3Title = c.story3Text = "";
+    }
+    if (c.wishlistText === "Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam") c.wishlistText = "";
     if (!MUSIC[c.music]) c.music = "melayu";
     if (!PHOTOS[c.photo]) c.photo = "ornamen";
     if (c.showQris !== "tidak") c.showQris = "ya";
@@ -6523,7 +6637,7 @@ ${v}`;
       saveFailed = false;
     } catch (e) {
       saveFailed = true;
-      setText("udDraftStatus", "Perubahan terakhir belum tersimpan di perangkat ini. Coba lagi sebentar ya.");
+      setText("udDraftStatus", "Perubahan terakhir belum tersimpan. Coba lagi sebentar ya.");
     }
     notifyChanged();
   }
@@ -6888,7 +7002,14 @@ ${v}`;
       resepsiTime: "11:00",
       resepsiEnd: "13:00",
       resepsiVenue: "Gedung Serbaguna Tepian Kapuas",
-      resepsiCity: "Sambas"
+      resepsiCity: "Sambas",
+      story1Title: "Pertama bertemu",
+      story1Text: "Di tepian sungai, sore yang biasa saja, ternyata tidak biasa.",
+      story2Title: "Lamaran",
+      story2Text: "Dengan restu kedua keluarga, niat baik itu disampaikan.",
+      story3Title: "Menuju hari H",
+      story3Text: "Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.",
+      wishlistText: "Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam"
     });
     base.payment = "dibayar";
     base.published = true;
@@ -6949,8 +7070,8 @@ ${v}`;
     var html = "";
     if (c.salam.trim()) html += '<div class="ud-salam">' + esc(c.salam.trim()) + '</div>';
     if (c.verse.trim()) html += '<p class="inv-verse">“' + esc(c.verse.trim()) + '”</p>' + (c.verseSource.trim() ? '<p class="inv-verse-source">' + esc(c.verseSource.trim()) + '</p>' : '');
-    html += '<p>' + esc(c.opening || "Teks pembuka belum ditulis.") + '</p>';
-    html += '<div class="inv-sec"><div class="inv-couple2">' + '<div>' + (!noPhoto && safeImageSrc(c.bridePhoto) ? '<img class="inv-couple-photo" src="' + esc(safeImageSrc(c.bridePhoto)) + '" alt="Foto ' + esc(brideShort) + '">' : '') + '<b>' + esc(c.bride || "Mempelai wanita") + '</b><small>' + esc(c.brideParents || "Mempelai wanita") + '</small></div>' + '<span class="amp" aria-hidden="true">&amp;</span>' + '<div>' + (!noPhoto && safeImageSrc(c.groomPhoto) ? '<img class="inv-couple-photo" src="' + esc(safeImageSrc(c.groomPhoto)) + '" alt="Foto ' + esc(groomShort) + '">' : '') + '<b>' + esc(c.groom || "Mempelai pria") + '</b><small>' + esc(c.groomParents || "Mempelai pria") + '</small></div>' + '</div></div>';
+    if (c.opening.trim()) html += '<p>' + esc(c.opening.trim()) + '</p>';
+    html += '<div class="inv-sec"><div class="inv-couple2">' + '<div>' + (!noPhoto && safeImageSrc(c.bridePhoto) ? '<img class="inv-couple-photo" src="' + esc(safeImageSrc(c.bridePhoto)) + '" alt="Foto ' + esc(brideShort) + '">' : '') + '<b>' + esc(c.bride || "Mempelai wanita") + '</b>' + (c.brideParents.trim() ? '<small>' + esc(c.brideParents.trim()) + '</small>' : '') + '</div>' + '<span class="amp" aria-hidden="true">&amp;</span>' + '<div>' + (!noPhoto && safeImageSrc(c.groomPhoto) ? '<img class="inv-couple-photo" src="' + esc(safeImageSrc(c.groomPhoto)) + '" alt="Foto ' + esc(groomShort) + '">' : '') + '<b>' + esc(c.groom || "Mempelai pria") + '</b>' + (c.groomParents.trim() ? '<small>' + esc(c.groomParents.trim()) + '</small>' : '') + '</div>' + '</div></div>';
     if (c.akadDate && c.showCountdown !== "tidak") {
       var jamAcara = /^\d{2}:\d{2}$/.test(c.akadTime) ? c.akadTime : "08:00";
       html += '<div class="inv-sec"><h4>' + esc(c.countdownTitle || "Menghitung hari") + '</h4>' + '<p class="inv-count-target">Menuju akad nikah, ' + esc(formatDate(c.akadDate, true)) + ' pukul ' + esc(formatTime(jamAcara)) + '</p>' + '<div class="inv-count" data-countdown="' + esc(c.akadDate) + 'T' + esc(jamAcara) + ':00">' + '<div><b data-cd="d">0</b><span>Hari</span></div><div><b data-cd="h">0</b><span>Jam</span></div>' + '<div><b data-cd="m">0</b><span>Menit</span></div><div><b data-cd="s">0</b><span>Detik</span></div></div></div>';
@@ -6961,9 +7082,6 @@ ${v}`;
       html += '<div class="inv-sec"><h4>' + esc(c.galleryTitle || "Galeri kami") + '</h4><div class="inv-gallery">' + fotoTampil.map(function (g, i) {
         return '<img src="' + esc(g) + '" alt="Foto galeri ' + (i + 1) + ' ' + esc(brideShort) + ' dan ' + esc(groomShort) + '">';
       }).join("") + '</div></div>';
-    } else if (c.showGallery !== "tidak" && !noPhoto && c.photo !== "tanpa") {
-      var photo = PHOTOS[c.photo] || PHOTOS.ornamen;
-      html += '<div class="ud-preview-photo ' + esc(c.photo) + '"><span><b>' + esc(photo.title) + '</b><small>' + esc(photo.note) + '</small></span></div>';
     }
     if (c.music !== "tanpa") {
       var music = MUSIC[c.music] || MUSIC.melayu;
@@ -7027,7 +7145,7 @@ ${v}`;
   function closingHTML(draft) {
     var c = draft.content;
     var names = displayShort(draft, "bride") + " & " + displayShort(draft, "groom");
-    return '<div class="ud-closing"><div class="ud-closing-orn" aria-hidden="true">' + ornamentSVG(ornamentOf(draft)) + '</div>' + (c.closingTitle.trim() ? '<p><b>' + esc(c.closingTitle.trim()) + '</b></p>' : '') + '<p>' + esc(c.closing || "Teks penutup belum ditulis.") + '</p>' + '<p><b>' + esc(names) + '</b></p></div>';
+    return '<div class="ud-closing"><div class="ud-closing-orn" aria-hidden="true">' + ornamentSVG(ornamentOf(draft)) + '</div>' + (c.closingTitle.trim() ? '<p><b>' + esc(c.closingTitle.trim()) + '</b></p>' : '') + (c.closing.trim() ? '<p>' + esc(c.closing.trim()) + '</p>' : '') + '<p><b>' + esc(names) + '</b></p></div>';
   }
   function tickCountdowns() {
     document.querySelectorAll("[data-countdown]").forEach(function (el) {
@@ -7702,6 +7820,7 @@ ${v}`;
   function state() {
     return TK.getState();
   }
+  if (window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus(["guestStatus"]);
   function renderDynamic() {
     TK.renderDashboard();
   }
@@ -8582,57 +8701,6 @@ ${v}`;
   });
   tplSelect.value = "Anyaman Songket (Perak, Tanpa Wajah)";
   var countEl = document.getElementById("tplCount");
-  var dotsEl = document.getElementById("tplDots");
-  var barFill = document.getElementById("tplBarFill");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function visibleCards() {
-    return Array.prototype.filter.call(grid.querySelectorAll(".tpl"), function (c) {
-      return !c.hidden;
-    });
-  }
-  function currentIndex() {
-    var cards = visibleCards();
-    if (!cards.length) return 0;
-    var step = cards[0].offsetWidth + 16;
-    var idx = Math.round(grid.scrollLeft / step);
-    return Math.max(0, Math.min(cards.length - 1, idx));
-  }
-  function syncProgress() {
-    var cards = visibleCards(),
-      idx = currentIndex();
-    cards.forEach(function (c, j) {
-      c.classList.toggle("is-active", j === idx);
-    });
-    Array.prototype.forEach.call(dotsEl.children, function (d, j) {
-      __tunnel.setAttr(d, "aria-current", j === idx ? "true" : "false");
-    });
-    __tunnel.setStyle(barFill, "width", (cards.length ? (idx + 1) / cards.length * 100 : 0) + "%");
-  }
-  function buildDots() {
-    __tunnel.setInnerHTML(dotsEl, "", "innerHTML");
-    visibleCards().forEach(function (card, j) {
-      var d = document.createElement("button");
-      d.type = "button";
-      __tunnel.setAttr(d, "aria-label", "Ke template " + (j + 1) + ": " + card.querySelector("h3").textContent);
-      d.addEventListener("click", function () {
-        grid.scrollTo({
-          left: card.offsetLeft - grid.offsetLeft - 16,
-          behavior: reduceMotion ? "auto" : "smooth"
-        });
-      });
-      dotsEl.appendChild(d);
-    });
-  }
-  var scrollRaf = null;
-  grid.addEventListener("scroll", function () {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(function () {
-      scrollRaf = null;
-      syncProgress();
-    });
-  }, {
-    passive: true
-  });
   function setFilter(f) {
     document.querySelectorAll(".filter").forEach(function (b) {
       var aktif = b.dataset.filter === f;
@@ -8646,9 +8714,6 @@ ${v}`;
       card.hidden = !show;
       if (show) n++;
     });
-    grid.scrollLeft = 0;
-    buildDots();
-    syncProgress();
     countEl.textContent = f === "tanpa-wajah" ? "Koleksi Tanpa Wajah: " + n + " template, tanpa foto mempelai." : f === "semua" ? "Menampilkan " + n + " template, termasuk Koleksi Tanpa Wajah. Masa aktif berlaku setelah melakukan pembayaran." : "Menampilkan " + n + " template paket " + f + " dengan " + masaAktifText(f) + ". Masa aktif berlaku setelah melakukan pembayaran.";
   }
   document.querySelectorAll(".filter").forEach(function (btn) {
@@ -8928,14 +8993,14 @@ ${v}`;
       document.querySelectorAll(".rsvp-btn").forEach(function (b) {
         __tunnel.setAttr(b, "aria-pressed", b === btn ? "true" : "false");
       });
-      document.getElementById("rsvpStatus").textContent = btn.dataset.rsvp === "Hadir" ? "Terima kasih, kehadiran Bapak Ahmad & Keluarga tercatat. Sampai jumpa di hari bahagia." : "Terima kasih sudah memberi kabar. Doa Bapak/Ibu tetap sampai kepada kedua mempelai.";
+      document.getElementById("rsvpStatus").textContent = btn.dataset.rsvp === "Hadir" ? "Di undangan kalian, kabar kehadiran tamu langsung tercatat di rekap Kabar Kehadiran." : "Di undangan kalian, kabar tamu yang berhalangan dan doanya langsung masuk ke rekap.";
     });
   });
   var konfirmasiBtn = document.getElementById("konfirmasiBtn");
   konfirmasiBtn.addEventListener("click", function () {
     var on = konfirmasiBtn.getAttribute("aria-pressed") !== "true";
     __tunnel.setAttr(konfirmasiBtn, "aria-pressed", on ? "true" : "false");
-    document.getElementById("konfirmasiStatus").textContent = on ? "Terima kasih, konfirmasi kiriman Bapak/Ibu sudah diteruskan ke mempelai." : "";
+    document.getElementById("konfirmasiStatus").textContent = on ? "Di undangan kalian, konfirmasi kiriman tamu langsung diteruskan ke dashboard mempelai." : "";
   });
   document.querySelectorAll(".wish-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -8945,11 +9010,11 @@ ${v}`;
       __tunnel.setAttr(btn, "aria-pressed", on ? "true" : "false");
       btn.textContent = on ? "Kalian pilih ini" : "Pilih ini";
       li.classList.toggle("sudah", on);
-      document.getElementById("wishStatusPreview").textContent = on ? nama + " ditandai atas nama Bapak Ahmad & Keluarga, tamu lain tidak akan memilih yang sama." : "";
+      document.getElementById("wishStatusPreview").textContent = on ? nama + " akan ditandai atas nama tamu yang memilihnya, jadi tamu lain tidak memilih yang sama." : "";
     });
   });
   document.getElementById("videoBtn").addEventListener("click", function () {
-    document.getElementById("videoStatus").textContent = "Video prewedding kalian diputar langsung di sini.";
+    document.getElementById("videoStatus").textContent = "Video prewedding kalian tampil dan diputar langsung di bagian ini.";
   });
   document.getElementById("siaranBtn").addEventListener("click", function () {
     if (pratinjauLevel < 3) {
@@ -9030,6 +9095,7 @@ ${v}`;
   }).join("");
   __tunnel.setInnerHTML(document.getElementById("marqueeTrack"), seg + seg, "innerHTML");
   var form = document.getElementById("orderForm");
+  if (window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus(["copyStatus"]);
   var result = document.getElementById("result");
   var resultText = document.getElementById("resultText");
   var copyStatus = document.getElementById("copyStatus");

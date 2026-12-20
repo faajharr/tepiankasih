@@ -14,6 +14,7 @@
   var slugify=TK.slugify,decodePayload=TK.decodePayload,accountBySlug=TK.accountBySlug;
   var currentDraft=TK.currentDraft,saveState=TK.saveState,tickCountdowns=TK.tickCountdowns;
   function state(){ return TK.getState(); }
+  if(window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus(["guestStatus"]);
   function renderDynamic(){ TK.renderDashboard(); }
   /* Link lama harus benar-benar berhenti: masa aktif habis, pembayaran
      dikembalikan menunggu, undangan disembunyikan, atau Link Khusus nama

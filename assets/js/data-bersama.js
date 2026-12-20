@@ -115,11 +115,9 @@
       akadDate:"",akadTime:"08:00",akadVenue:"",akadCity:"",
       resepsiDate:"",resepsiTime:"11:00",resepsiEnd:"13:00",resepsiVenue:"",resepsiCity:"",
       mapUrl:"",music:"melayu",musicTitle:"",photo:"ornamen",
-      story1Title:"Pertama bertemu",story1Text:"Di tepian sungai, sore yang biasa saja, ternyata tidak biasa.",
-      story2Title:"Lamaran",story2Text:"Dengan restu kedua keluarga, niat baik itu disampaikan.",
-      story3Title:"Menuju hari H",story3Text:"Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.",
+      story1Title:"",story1Text:"",story2Title:"",story2Text:"",story3Title:"",story3Text:"",
       bankName:"",bankNumber:"",bankHolder:"",showQris:"ya",
-      wishlistText:"Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam",
+      wishlistText:"",
       videoUrl:"",liveUrl:"",noPhoto:"tidak",
       coverLabel:"Undangan pernikahan",guestGreeting:"Kepada Yth. Bapak/Ibu/Saudara/i",
       openButtonText:"Buka Undangan",brideShort:"",groomShort:"",bridePhoto:"",groomPhoto:"",
@@ -528,6 +526,13 @@
       c[k]=isImageField&&saved[k].length<900000&&safeImageSrc(saved[k])
         ?saved[k]:tanpaPisahPanjang(saved[k]).slice(0,1200);
     });
+    /* Isian kisah dan kado bawaan lama bukan data mempelai, jadi tidak
+       ikut tampil di undangan user yang belum menulisnya sendiri. */
+    if(c.story1Title==="Pertama bertemu"&&c.story2Title==="Lamaran"&&c.story3Title==="Menuju hari H"&&
+       c.story1Text.indexOf("Di tepian sungai")===0){
+      c.story1Title=c.story1Text=c.story2Title=c.story2Text=c.story3Title=c.story3Text="";
+    }
+    if(c.wishlistText==="Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam") c.wishlistText="";
     if(!MUSIC[c.music]) c.music="melayu";
     if(!PHOTOS[c.photo]) c.photo="ornamen";
     if(c.showQris!=="tidak") c.showQris="ya";
@@ -738,7 +743,7 @@
       saveFailed=false;
     }catch(e){
       saveFailed=true;
-      setText("udDraftStatus","Perubahan terakhir belum tersimpan di perangkat ini. Coba lagi sebentar ya.");
+      setText("udDraftStatus","Perubahan terakhir belum tersimpan. Coba lagi sebentar ya.");
     }
     notifyChanged();
   }
@@ -1044,7 +1049,11 @@
       groomParents:"Putra dari Bapak H. Muhammad & Ibu Hj. Aminah",
       akadDate:"2027-02-14",akadTime:"08:00",akadVenue:"Masjid Jami Sambas",akadCity:"Sambas",
       resepsiDate:"2027-02-14",resepsiTime:"11:00",resepsiEnd:"13:00",
-      resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas"});
+      resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas",
+      story1Title:"Pertama bertemu",story1Text:"Di tepian sungai, sore yang biasa saja, ternyata tidak biasa.",
+      story2Title:"Lamaran",story2Text:"Dengan restu kedua keluarga, niat baik itu disampaikan.",
+      story3Title:"Menuju hari H",story3Text:"Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.",
+      wishlistText:"Set peralatan dapur\nSeprai & bed cover\nVoucher menginap semalam"});
     base.payment="dibayar"; base.published=true; base.links=[]; base.onboarded=true; base.templateChosen=true;
     base.activeStartedAt=new Date().toISOString();
     base.activeEndsAt=addMonths(new Date(base.activeStartedAt),PACKAGES[tpl.package].activeMonths).toISOString();
@@ -1109,11 +1118,11 @@
     if(c.salam.trim()) html+='<div class="ud-salam">'+esc(c.salam.trim())+'</div>';
     if(c.verse.trim()) html+='<p class="inv-verse">“'+esc(c.verse.trim())+'”</p>'+
       (c.verseSource.trim()?'<p class="inv-verse-source">'+esc(c.verseSource.trim())+'</p>':'');
-    html+='<p>'+esc(c.opening||"Teks pembuka belum ditulis.")+'</p>';
+    if(c.opening.trim()) html+='<p>'+esc(c.opening.trim())+'</p>';
     html+='<div class="inv-sec"><div class="inv-couple2">'+
-      '<div>'+(!noPhoto&&safeImageSrc(c.bridePhoto)?'<img class="inv-couple-photo" src="'+esc(safeImageSrc(c.bridePhoto))+'" alt="Foto '+esc(brideShort)+'">':'')+'<b>'+esc(c.bride||"Mempelai wanita")+'</b><small>'+esc(c.brideParents||"Mempelai wanita")+'</small></div>'+
+      '<div>'+(!noPhoto&&safeImageSrc(c.bridePhoto)?'<img class="inv-couple-photo" src="'+esc(safeImageSrc(c.bridePhoto))+'" alt="Foto '+esc(brideShort)+'">':'')+'<b>'+esc(c.bride||"Mempelai wanita")+'</b>'+(c.brideParents.trim()?'<small>'+esc(c.brideParents.trim())+'</small>':'')+'</div>'+
       '<span class="amp" aria-hidden="true">&amp;</span>'+
-      '<div>'+(!noPhoto&&safeImageSrc(c.groomPhoto)?'<img class="inv-couple-photo" src="'+esc(safeImageSrc(c.groomPhoto))+'" alt="Foto '+esc(groomShort)+'">':'')+'<b>'+esc(c.groom||"Mempelai pria")+'</b><small>'+esc(c.groomParents||"Mempelai pria")+'</small></div>'+
+      '<div>'+(!noPhoto&&safeImageSrc(c.groomPhoto)?'<img class="inv-couple-photo" src="'+esc(safeImageSrc(c.groomPhoto))+'" alt="Foto '+esc(groomShort)+'">':'')+'<b>'+esc(c.groom||"Mempelai pria")+'</b>'+(c.groomParents.trim()?'<small>'+esc(c.groomParents.trim())+'</small>':'')+'</div>'+
       '</div></div>';
     /* hitung mundur mengikuti tanggal dan jam acara yang diatur user,
        tanpa pengaturan terpisah: tanggal atau jam acara diubah, hitung
@@ -1141,9 +1150,6 @@
         fotoTampil.map(function(g,i){
           return '<img src="'+esc(g)+'" alt="Foto galeri '+(i+1)+' '+esc(brideShort)+' dan '+esc(groomShort)+'">';
         }).join("")+'</div></div>';
-    }else if(c.showGallery!=="tidak"&&!noPhoto&&c.photo!=="tanpa"){
-      var photo=PHOTOS[c.photo]||PHOTOS.ornamen;
-      html+='<div class="ud-preview-photo '+esc(c.photo)+'"><span><b>'+esc(photo.title)+'</b><small>'+esc(photo.note)+'</small></span></div>';
     }
     if(c.music!=="tanpa"){
       var music=MUSIC[c.music]||MUSIC.melayu;
@@ -1230,7 +1236,7 @@
     var names=displayShort(draft,"bride")+" & "+displayShort(draft,"groom");
     return '<div class="ud-closing"><div class="ud-closing-orn" aria-hidden="true">'+ornamentSVG(ornamentOf(draft))+'</div>'+
       (c.closingTitle.trim()?'<p><b>'+esc(c.closingTitle.trim())+'</b></p>':'')+
-      '<p>'+esc(c.closing||"Teks penutup belum ditulis.")+'</p>'+
+      (c.closing.trim()?'<p>'+esc(c.closing.trim())+'</p>':'')+
       '<p><b>'+esc(names)+'</b></p></div>';
   }
   function tickCountdowns(){

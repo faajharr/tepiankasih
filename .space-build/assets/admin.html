@@ -8,7 +8,7 @@
 <meta name="description" content="Panel admin TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Admin TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-16">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-19">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
@@ -85,7 +85,6 @@
           <h2 id="adminJudul" tabindex="-1">Admin <em>TepianKasih.</em></h2>
         </div>
         <div class="admin-head-actions">
-          <button class="btn ghost" type="button" id="unduhHtml" style="border-color:var(--emas-soft);color:var(--emas-soft)">Unduh salinan halaman</button>
           <button class="btn terra" type="button" id="adminLogoutBtn">Keluar admin</button>
         </div>
       </div>
@@ -166,8 +165,8 @@
             <select id="rsvpUndangan"></select></div>
           <div id="rsvpList"></div>
           <div class="oi-actions">
-            <button class="mini-btn" type="button" id="adminExportRsvp">Unduh semua Kabar Kehadiran (CSV)</button>
-            <button class="mini-btn" type="button" id="adminExportTamu">Unduh semua tamu &amp; link (CSV)</button>
+            <button class="mini-btn" type="button" id="adminExportRsvp">Unduh rekap Kabar Kehadiran</button>
+            <button class="mini-btn" type="button" id="adminExportTamu">Unduh daftar tamu dan link</button>
           </div>
         </div>
 
@@ -208,10 +207,10 @@
       <div class="guest-cover" id="guestCover">
         <span class="ud-cover-label" id="guestCoverLabel">Undangan pernikahan</span>
         <span class="ud-cover-orn" id="guestOrn" aria-hidden="true"></span>
-        <div class="ud-cover-names"><span id="guestBride">Aisyah</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Rizky</span></div>
-        <div class="ud-cover-date" id="guestDate">Minggu, 14 Februari 2027</div>
+        <div class="ud-cover-names"><span id="guestBride">Mempelai wanita</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Mempelai pria</span></div>
+        <div class="ud-cover-date" id="guestDate">Tanggal acara</div>
         <div class="ud-cover-guest"><span id="guestGreeting">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-          <b id="guestName">Bapak Ahmad &amp; Keluarga</b>
+          <b id="guestName">Nama tamu</b>
           <button class="guest-open" type="button" id="guestOpenBtn">Buka Undangan</button>
         </div>
       </div>
@@ -239,10 +238,10 @@
     <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/layanan.js?v=20261220-16"></script>
-<script src="js/data-bersama.js?v=20261220-16"></script>
-<script src="js/tamu.js?v=20261220-16"></script>
-<script src="js/login-bersama.js?v=20261220-16"></script>
-<script src="js/admin.js?v=20261220-16"></script>
+<script src="js/layanan.js?v=20261220-19"></script>
+<script src="js/data-bersama.js?v=20261220-19"></script>
+<script src="js/tamu.js?v=20261220-19"></script>
+<script src="js/login-bersama.js?v=20261220-19"></script>
+<script src="js/admin.js?v=20261220-19"></script>
 </body>
 </html>

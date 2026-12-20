@@ -25,6 +25,10 @@
   function openGuestInvitation(context,opener){ return TK.openGuestInvitation(context,opener); }
   var dashboard=document.getElementById("dashboardUser");
   if(!dashboard) return;
+  if(window.TepianKasihPopup) window.TepianKasihPopup.pantauStatus([
+    "udTemplateStatus","udColorStatus","udGuestStatus","udBulkStatus",
+    "udRsvpStatus","udHelpStatus","udPaymentStatus","udGalleryStatus",
+    "udDraftStatus","onboardStatus","guestStatus"]);
 
   /* Setiap tab dashboard adalah halaman sendiri: hanya halaman tab terpilih yang tampil. */
   var currentUdPage="undangan";
@@ -34,7 +38,7 @@
   var UD_PAGE_TITLES={undangan:"Undangan",edit:"Edit",preview:"Pratinjau",
     link:"Link",rsvp:"Kabar Kehadiran",bantuan:"Bantuan"};
   function dashboardTitle(page){
-    return "Dashboard User TepianKasih: "+(UD_PAGE_TITLES[page]||UD_PAGE_TITLES.undangan);
+    return "Dashboard Undanganmu TepianKasih: "+(UD_PAGE_TITLES[page]||UD_PAGE_TITLES.undangan);
   }
   function placePreviewCard(){
     var card=document.getElementById("udPreviewCard");
@@ -505,7 +509,7 @@
     }).then(function(){
       setText("udSavedNote","\u2713 Tersimpan dan terkirim ke akunmu.");
     }).catch(function(){
-      setText("udSavedNote","Tersimpan di perangkat ini, belum terkirim. Periksa koneksi internetmu, perubahan akan dicoba lagi.");
+      setText("udSavedNote","Perubahan belum terkirim. Periksa koneksi internetmu, perubahan akan dicoba lagi.");
       sinkronLagi=true;
     }).then(function(){
       sinkronBerjalan=false;
@@ -929,9 +933,6 @@
     document.querySelectorAll('input[name="udMusic"]').forEach(function(input){
       input.checked=input.value===draft.content.music;
     });
-    document.querySelectorAll('input[name="udPhoto"]').forEach(function(input){
-      input.checked=input.value===draft.content.photo;
-    });
     document.querySelectorAll('input[name="udPaymentMethod"]').forEach(function(input){
       input.checked=input.value===draft.paymentMethod;
     });
@@ -972,7 +973,7 @@
     items.push({label:"Link undangan polosan setelah lunas",need:null});
     [["video","Video prewedding"],["wishlist","Daftar kado anti-dobel"],["giftConfirm","Konfirmasi kirim hadiah"],
      ["bubble","Gelembung ucapan melayang"],["autoScroll","Gulir otomatis"],
-     ["bulkGuest","Impor tamu massal & rekap CSV"],["live","Siaran langsung acara"],
+     ["bulkGuest","Impor tamu massal dan unduh rekap"],["live","Siaran langsung acara"],
      ["noPhoto","Mode tanpa foto"],["wide","Tampilan layar lebar terbelah"],
      ["noWatermark","Tanpa watermark"],["priority","Bantuan prioritas & revisi didahulukan"]
     ].forEach(function(f){
@@ -1330,7 +1331,7 @@
             }
             janji.then(function(){ setText("udRsvpStatus",berhasil); })
             .catch(function(){
-              setText("udRsvpStatus","Perubahan belum terkirim ke database. Periksa koneksi, lalu coba lagi ya.");
+              setText("udRsvpStatus","Perubahan belum tersimpan. Periksa koneksi, lalu coba lagi ya.");
               muatUlangKabar();
             });
           }
@@ -1784,14 +1785,6 @@
       setText("udPreviewStatus",this.value==="tanpa"?"Pratinjau sekarang tanpa musik.":"Musik bisa diputar dari pratinjau.");
     });
   });
-  document.querySelectorAll('input[name="udPhoto"]').forEach(function(input){
-    input.addEventListener("change",function(){
-      var draft=currentDraft();
-      if(!draft||!this.checked) return;
-      draft.content.photo=this.value;
-      markDraftSaved("Pilihan foto tersimpan otomatis."); renderDynamic();
-    });
-  });
   document.getElementById("udContentForm").addEventListener("submit",function(e){
     e.preventDefault();
     var draftCek=currentDraft();
@@ -1819,7 +1812,7 @@
     confirmDelete(btn,"isi editan dan mengosongkan undangan",function(){
     stopMusic();
     draft.content=clone(account.defaultDraft.content);
-    markDraftSaved("Isi undangan dikosongkan dan tersimpan otomatis.");
+    markDraftSaved("Isi undangan sudah dikosongkan ✓");
     renderForm(); renderDynamic();
     });
   });
@@ -1923,6 +1916,11 @@
     if(!draft||draft.payment!=="dibayar"||isActiveExpired(draft)) return;
     draft.published=!draft.published;
     saveState(); renderDynamic();
+    if(window.TepianKasihPopup) window.TepianKasihPopup.berhasil(
+      draft.published?"Undangan diterbitkan":"Undangan disembunyikan",
+      draft.published
+        ?"Tamu yang membuka link undangan sekarang bisa melihat isi undanganmu."
+        :"Tamu yang membuka link akan melihat pemberitahuan, bukan isi undangan. Hitung mundur masa aktif tetap berjalan.");
   });
   document.getElementById("udGuestForm").addEventListener("submit",function(e){
     e.preventDefault();
@@ -1999,7 +1997,7 @@
       return;
     }
     downloadFile("daftar-tamu-"+account.slug+".csv",toCSV(guestRows(account,draft)),"text/csv;charset=utf-8");
-    setText("udBulkStatus","Daftar tamu dan linknya diunduh sebagai CSV ✓");
+    setText("udBulkStatus","Daftar tamu dan linknya sudah diunduh ✓");
   });
   document.getElementById("udExportRsvpBtn").addEventListener("click",function(){
     var account=currentAccount(),draft=currentDraft();
@@ -2013,7 +2011,7 @@
     downloadFile("kabar-kehadiran-"+account.slug+".csv",
       toCSV([["Undangan","Nama tamu","Kehadiran","Jumlah orang","Waktu masuk","Ucapan","Status ucapan"]].concat(rsvpRows(names,draft))),
       "text/csv;charset=utf-8");
-    setText("udRsvpStatus","Kabar Kehadiran dan ucapan diunduh sebagai CSV ✓");
+    setText("udRsvpStatus","Rekap Kabar Kehadiran dan ucapan sudah diunduh ✓");
   });
   document.querySelectorAll('input[name="udHelpKind"]').forEach(function(input){
     input.addEventListener("change",renderHelp);
@@ -2255,7 +2253,11 @@
     saveState();
     document.getElementById("onboardPopup").hidden=true;
     renderForm(); renderDynamic();
-    afterOnboardRoute();
+    if(window.TepianKasihPopup) window.TepianKasihPopup.berhasil(
+      "Data mempelai tersimpan",
+      "Data "+bride+" dan "+groom+" sudah masuk ke undanganmu. Lanjutkan edit langkah demi langkah dari dashboard.",
+      {tombol:"Lanjut edit",onTutup:afterOnboardRoute});
+    else afterOnboardRoute();
   });
 
   refreshState();

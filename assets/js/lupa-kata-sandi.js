@@ -32,6 +32,7 @@
 
   function $(id){ return document.getElementById(id); }
   var statusEl=$("lupaStatus");
+  var popup=window.TepianKasihPopup;
   function setStatus(teks,galat){
     if(!statusEl) return;
     statusEl.textContent=teks||"";
@@ -103,14 +104,19 @@
       ". Buka email itu, lalu tekan tautannya untuk membuat kata sandi baru. Bila belum terlihat, cek folder spam atau promosi.";
     setStatus("");
     mulaiJedaKirim();
+    if(popup) popup.berhasil("Tautan pemulihan sudah dikirim",
+      "Tautan untuk membuat kata sandi baru sudah dikirim ke "+email+
+      ". Buka email itu, lalu tekan tautannya. Bila belum terlihat, cek folder spam atau promosi.");
   }
 
   $("lupaForm").addEventListener("submit",function(e){
     e.preventDefault();
     var email=emailEl.value.trim();
     if(!emailBenar.test(email)){
-      setStatus("Isi email "+jenis.akun+" dengan benar dulu ya, contohnya nama@email.com.",true);
-      emailEl.focus();
+      var pesanEmail="Isi email "+jenis.akun+" dengan benar dulu ya, contohnya nama@email.com.";
+      setStatus(pesanEmail,true);
+      if(popup) popup.gagal("Email belum benar",pesanEmail,{onTutup:function(){ emailEl.focus(); }});
+      else emailEl.focus();
       return;
     }
     var btn=$("lupaKirimBtn");
@@ -122,6 +128,7 @@
     }).catch(function(err){
       btn.disabled=false;
       setStatus(err.message,true);
+      if(popup) popup.gagal("Tautan pemulihan belum terkirim",err.message);
     });
   });
 
@@ -133,9 +140,13 @@
     kirimTautan(emailTerakhir).then(function(){
       setStatus("Tautan pemulihan sudah dikirim ulang ke "+emailTerakhir+".");
       mulaiJedaKirim();
+      if(popup) popup.berhasil("Tautan pemulihan sudah dikirim ulang",
+        "Tautan terbaru sudah dikirim ke "+emailTerakhir+
+        ". Buka email itu, lalu tekan tautannya untuk membuat kata sandi baru.");
     }).catch(function(err){
       btn.disabled=false;
       setStatus(err.message,true);
+      if(popup) popup.gagal("Tautan pemulihan belum terkirim",err.message);
     });
   });
   $("lupaGantiEmailBtn").addEventListener("click",function(){
@@ -164,12 +175,16 @@
     var ulang=$("lupaSandiUlang").value;
     if(sandi.length<6){
       setStatus("Kata sandi baru minimal 6 karakter ya.",true);
-      $("lupaSandiBaru").focus();
+      if(popup) popup.gagal("Kata sandi belum bisa disimpan","Kata sandi baru minimal 6 karakter ya.",
+        {onTutup:function(){ $("lupaSandiBaru").focus(); }});
+      else $("lupaSandiBaru").focus();
       return;
     }
     if(sandi!==ulang){
       setStatus("Kata sandi baru dan ulangannya belum sama. Periksa lagi ya.",true);
-      $("lupaSandiUlang").focus();
+      if(popup) popup.gagal("Kata sandi belum sama","Kata sandi baru dan ulangannya belum sama. Periksa lagi ya.",
+        {onTutup:function(){ $("lupaSandiUlang").focus(); }});
+      else $("lupaSandiUlang").focus();
       return;
     }
     var btn=$("lupaSimpanBtn");
@@ -178,7 +193,10 @@
     layanan.gantiKataSandi(sandi).then(function(){
       setStatus("Kata sandi baru tersimpan. "+jenis.tujuanText.charAt(0).toUpperCase()+
         jenis.tujuanText.slice(1)+" sedang dibuka.");
-      window.location.replace(jenis.tujuan);
+      if(popup) popup.berhasil("Kata sandi baru tersimpan",
+        "Kata sandi "+jenis.akun+" sudah diganti. Tekan tombol di bawah untuk membuka "+jenis.tujuanText+".",
+        {tombol:"Buka "+jenis.tujuanText,onTutup:function(){ window.location.replace(jenis.tujuan); }});
+      else window.location.replace(jenis.tujuan);
     }).catch(function(err){
       btn.disabled=false;
       if(/sesi|kedaluwarsa|expired|invalid/i.test(err.message||"")){
@@ -188,9 +206,12 @@
         $("lupaNote").textContent="Tautan pemulihan itu sudah kedaluwarsa. Minta tautan baru di bawah ini, lalu buka tautan terbarunya dari emailmu.";
         tampilkan("lupaMinta");
         setStatus(err.message,true);
-        emailEl.focus();
+        if(popup) popup.gagal("Tautan pemulihan sudah tidak berlaku",err.message,
+          {onTutup:function(){ emailEl.focus(); }});
+        else emailEl.focus();
       }else{
         setStatus(err.message,true);
+        if(popup) popup.gagal("Kata sandi belum tersimpan",err.message);
       }
     });
   });
@@ -210,6 +231,8 @@
     var hash=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
     if(hash.get("error")||hash.get("error_description")){
       setStatus("Tautan pemulihan itu sudah kedaluwarsa atau sudah pernah dipakai. Minta tautan baru di bawah ini ya.",true);
+      if(popup) popup.gagal("Tautan pemulihan sudah tidak berlaku",
+        "Tautan itu sudah kedaluwarsa atau sudah pernah dipakai. Minta tautan baru di halaman ini ya.");
       try{ history.replaceState(null,"",window.location.pathname+window.location.search); }catch(e){}
     }
     emailEl.focus();
