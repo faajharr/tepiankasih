@@ -123,8 +123,10 @@
     return rows;
   }
 
-  /* Status pembayaran akun asli ikut dicatat ke database, supaya
-     komisi mitra terbentuk dan dashboard mitra ikut berubah. */
+  /* Status pembayaran, terbit, dan masa aktif akun asli dicatat ke
+     database, supaya dashboard user, undangan tamu, dan komisi mitra
+     ikut berubah. Baris pembayaran dibuat bila belum ada, karena
+     komisi mitra terbentuk dari baris pembayaran yang lunas. */
   function sinkronPembayaranKeDatabase(kind,id){
     var layanan=window.TepianKasihLayanan;
     if(kind!=="account"||!layanan||!layanan.supabaseSiap()) return;
@@ -136,10 +138,93 @@
       active_started_at:draft.activeStartedAt||null,
       active_ends_at:draft.activeEndsAt||null
     }).catch(function(){});
-    layanan.ubahBaris("pembayaran","user_id=eq."+encodeURIComponent(id)+"&status=neq.lunas",{
-      status:lunas?"lunas":"menunggu",
-      paid_at:lunas?new Date().toISOString():null
+    layanan.ambilBaris("pembayaran",
+      "user_id=eq."+encodeURIComponent(id)+"&select=*&order=created_at.desc")
+    .then(function(rows){
+      rows=rows||[];
+      var target=rows.filter(function(r){ return r.status!=="lunas"; })[0]||rows[0];
+      if(target){
+        return layanan.ubahBaris("pembayaran","id=eq."+encodeURIComponent(target.id),{
+          status:lunas?"lunas":"menunggu",
+          paket:draft.package,
+          jumlah:TK.packages[draft.package].price,
+          mitra_id:draft.mitraId||target.mitra_id||null,
+          paid_at:lunas?new Date().toISOString():null
+        });
+      }
+      if(!lunas) return null;
+      return layanan.undanganSaya(id).then(function(row){
+        return layanan.simpanBaris("pembayaran",layanan.barisPembayaran(
+          draft,row?row.id:null,id,TK.packages[draft.package].price,
+          draft.paymentMethod));
+      });
     }).catch(function(){});
+  }
+  function sinkronUndanganKeDatabase(kind,id){
+    var layanan=window.TepianKasihLayanan;
+    if(kind!=="account"||!layanan||!layanan.supabaseSiap()) return;
+    var draft=state().accounts[id],account=TK.accounts[id];
+    if(!draft||!account) return;
+    layanan.ubahBaris("undangan","slug=eq."+encodeURIComponent(account.slug),{
+      payment:draft.payment,published:!!draft.published,
+      active_started_at:draft.activeStartedAt||null,
+      active_ends_at:draft.activeEndsAt||null
+    }).catch(function(){});
+  }
+  /* Semua data panel dibaca dari database: user terdaftar, undangan,
+     pembayaran, pesanan form, kabar, tamu, bantuan, dan tindakan
+     tamu, dari perangkat mana pun user mendaftar. */
+  function muatDataServer(){
+    var layanan=window.TepianKasihLayanan;
+    if(!layanan||!layanan.supabaseSiap()) return Promise.resolve(false);
+    pantauStatus.textContent="Memuat data user dan undangan dari database…";
+    function ambil(tabel,query){
+      return layanan.ambilBaris(tabel,query).catch(function(){ return []; });
+    }
+    return Promise.all([
+      ambil("profiles","select=*&order=created_at.desc"),
+      ambil("undangan","select=*&order=created_at.desc"),
+      ambil("pembayaran","select=*&order=created_at.asc"),
+      ambil("pesanan","select=*&order=created_at.desc"),
+      ambil("pesan_bantuan","select=*&order=created_at.desc"),
+      ambil("kabar_kehadiran","select=*&order=created_at.desc"),
+      ambil("tamu","select=*&order=created_at.asc"),
+      ambil("tindakan_tamu","select=*&order=created_at.asc")
+    ]).then(function(hasil){
+      var profiles=hasil[0]||[],undangan=hasil[1]||[],pembayaran=hasil[2]||[],
+        pesanan=hasil[3]||[],bantuan=hasil[4]||[],kabar=hasil[5]||[],
+        tamu=hasil[6]||[],tindakan=hasil[7]||[];
+      function saring(list,kunci,nilai){
+        return list.filter(function(x){ return x[kunci]===nilai; });
+      }
+      undangan.forEach(function(row){
+        if(!row.user_id) return;
+        var profil=profiles.filter(function(x){ return x.id===row.user_id; })[0]||{};
+        var draft=TK.draftDariBaris(row,{
+          tamu:saring(tamu,"undangan_id",row.id),
+          kabar:saring(kabar,"undangan_id",row.id),
+          bantuan:saring(bantuan,"user_id",row.user_id),
+          pembayaran:saring(pembayaran,"user_id",row.user_id),
+          tindakan:saring(tindakan,"undangan_id",row.id)
+        });
+        TK.pasangAkunServer({id:row.user_id,
+          name:profil.full_name||"",email:profil.email||"",slug:row.slug,
+          createdAt:profil.created_at||""},draft);
+      });
+      /* user terdaftar yang belum punya undangan tetap tampil */
+      profiles.forEach(function(profil){
+        if(profil.role==="admin"||TK.accounts[profil.id]) return;
+        TK.pasangAkunServer({id:profil.id,name:profil.full_name||"",
+          email:profil.email||"",createdAt:profil.created_at||""},null);
+      });
+      TK.pasangPesananServer(pesanan);
+      renderAll(true);
+      pantauStatus.textContent="Data terbaru dari database sudah dimuat \u2713";
+      return true;
+    }).catch(function(err){
+      pantauStatus.textContent="Data database belum bisa dimuat: "+err.message;
+      return false;
+    });
   }
   function countStatus(rows,key){
     return rows.filter(function(r){ return r.status===key; }).length;
@@ -219,7 +304,7 @@
     },0);
     var stats=[
       [rows.length,"User terdaftar"],
-      [rows.filter(function(r){ return r.loggedIn; }).length,"Sedang login "],
+      [rows.filter(function(r){ return r.draft.gallery.length; }).length,"Undangan sudah ada foto galeri"],
       [countStatus(rows,"draft"),"Masih draft"],
       [countStatus(rows,"menunggu"),"Menunggu pembayaran"],
       [countStatus(rows,"aktif")+countStatus(rows,"selesai")+countStatus(rows,"sembunyi")+countStatus(rows,"habis"),"Sudah dibayar"],
@@ -294,10 +379,20 @@
         if(aksi==="sembunyi") r.hidden=!r.hidden;
         if(aksi==="hapus-ucapan"){ r.message=""; r.hidden=false; }
         if(aksi==="hapus") inv.rsvp=inv.rsvp.filter(function(x){ return x.id!==r.id; });
+        var layananMod=window.TepianKasihLayanan;
+        if(layananMod&&layananMod.supabaseSiap()&&/^[0-9a-f-]{36}$/i.test(r.id)){
+          var janjiMod=aksi==="hapus"
+            ?layananMod.hapusBaris("kabar_kehadiran","id=eq."+encodeURIComponent(r.id))
+            :layananMod.ubahBaris("kabar_kehadiran","id=eq."+encodeURIComponent(r.id),
+              aksi==="hapus-ucapan"?{pesan:"",hidden:false}:{hidden:r.hidden});
+          janjiMod.catch(function(){
+            pantauStatus.textContent="Moderasi belum terkirim ke database. Periksa koneksi, lalu muat ulang pantauan.";
+          });
+        }
         TK.save(); renderAll(true);
         pantauStatus.textContent=(aksi==="hapus"?"Kabar Kehadiran "+r.name+" sudah dihapus ✓":
           aksi==="hapus-ucapan"?"Ucapan "+r.name+" sudah dihapus ✓":
-          "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user membaca data yang sama.";
+          "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user membaca data yang sama dari database.";
       });
     });
   }
@@ -326,8 +421,8 @@
       '<div><div class="pantau-user"><span class="pantau-avatar" aria-hidden="true">'+esc(row.account.initial)+'</span>'+
       '<span><h4>'+esc(row.account.name)+'</h4><small>'+esc(row.account.email)+'</small></span></div>'+
       '<div class="pantau-badges">'+
-      '<span class="pantau-chip pantau-login'+(row.loggedIn?"":" off")+'">'+
-        (row.loggedIn?"Sedang login ":"Belum login ")+'</span>'+
+      '<span class="pantau-chip pantau-login">'+
+        (row.account.createdAt?"Terdaftar "+esc(TK.formatDate(String(row.account.createdAt).slice(0,10),false)):"User terdaftar")+'</span>'+
       '<span class="pantau-chip pantau-st-'+esc(row.status==="sembunyi"?"sembunyi":row.status)+'">'+esc(STATUS_LABEL[row.status])+'</span>'+
       '</div></div>'+
       '<div class="pantau-detail"><h4>'+esc(row.names)+'</h4>'+
@@ -367,7 +462,6 @@
   function renderPantau(keepStatus){
     var rows=accountRows();
     rows.sort(function(a,b){
-      if(a.loggedIn!==b.loggedIn) return a.loggedIn?-1:1;
       var order={menunggu:0,habis:1,draft:2,sembunyi:3,aktif:4,selesai:5};
       return order[a.status]-order[b.status];
     });
@@ -408,6 +502,7 @@
         btn.addEventListener("click",function(){
           var terbit=btn.getAttribute("data-pantau-terbit")==="terbit";
           TK.setPublished("account",btn.getAttribute("data-pantau-id"),terbit);
+          sinkronUndanganKeDatabase("account",btn.getAttribute("data-pantau-id"));
           renderAll(true);
           pantauStatus.textContent=terbit?"Undangan diterbitkan lagi ✓":"Undangan disembunyikan dari tamu. Hitung mundur masa aktif tetap berjalan.";
           pantauStatus.focus({preventScroll:true});
@@ -417,6 +512,7 @@
         btn.addEventListener("click",function(){
           var id=btn.getAttribute("data-pantau-perpanjang");
           if(!TK.extendActive("account",id)) return;
+          sinkronUndanganKeDatabase("account",id);
           renderAll(true);
           var active=TK.activeInfo(state().accounts[id]);
           pantauStatus.textContent="Masa aktif diperpanjang "+active.months+
@@ -463,6 +559,7 @@
         'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(lokasi?" · "+esc(lokasi):"")+
         (row.kind==="order"&&row.order.kontak?'<br>Kontak pemesan: '+esc(row.order.kontak):"")+
         (row.kind==="order"&&row.order.catatan?'<br>Catatan pemesan: '+esc(row.order.catatan):"")+
+        (row.kind==="order"&&row.order.serverStatus?'<br>Status pesanan: '+esc(row.order.serverStatus):"")+
         '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
         '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
         '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
@@ -528,6 +625,7 @@
       var perpanjangBtn=el.querySelector('[data-aksi="perpanjang"]');
       if(perpanjangBtn) perpanjangBtn.addEventListener("click",function(){
         if(!TK.extendActive(row.kind,row.id)) return;
+        sinkronUndanganKeDatabase(row.kind,row.id);
         renderAll(true);
         var activeNow=TK.activeInfo(findInv(row.kind,row.id));
         adminStatus.textContent="Masa aktif diperpanjang "+activeNow.months+
@@ -537,6 +635,7 @@
       if(terbitBtn) terbitBtn.addEventListener("click",function(){
         var target=findInv(row.kind,row.id);
         TK.setPublished(row.kind,row.id,!target.published);
+        sinkronUndanganKeDatabase(row.kind,row.id);
         renderAll(true);
         adminStatus.textContent=target.published
           ?"Undangan diterbitkan lagi ✓ Hitung mundur masa aktif tetap berjalan."
@@ -594,6 +693,15 @@
           lastTautan={key:row.kind+":"+row.id,url:lastUrl,name:lastLink.name};
           el.querySelector("output").textContent=lastUrl;
           TK.save(); renderAll(true);
+          var layananTamu=window.TepianKasihLayanan;
+          if(row.kind==="account"&&layananTamu&&layananTamu.supabaseSiap()){
+            layananTamu.undanganSaya(row.id).then(function(rowDb){
+              if(!rowDb) return null;
+              return layananTamu.simpanBaris("tamu",
+                {undangan_id:rowDb.id,nama:lastLink.name,slug:lastLink.slug},
+                {onConflict:"undangan_id,slug"});
+            }).catch(function(){});
+          }
           adminStatus.textContent="Tautan khusus untuk "+nama+" siap disalin ✓";
         }
       });
@@ -631,9 +739,16 @@
             },5000);
             return;
           }
+          var layananHapus=window.TepianKasihLayanan;
+          if(row.order.server&&layananHapus&&layananHapus.supabaseSiap()){
+            layananHapus.ubahBaris("pesanan","id=eq."+encodeURIComponent(row.id),
+              {status:"batal"}).catch(function(){
+              adminStatus.textContent="Pesanan belum bisa dibatalkan di database. Periksa koneksi, lalu coba lagi.";
+            });
+          }
           state().orders=state().orders.filter(function(o){ return o.id!==row.id; });
           TK.save(); renderAll(true);
-          adminStatus.textContent="Pesanan dihapus.";
+          adminStatus.textContent="Pesanan dibatalkan dan dihapus dari daftar.";
         });
       }
       adminList.appendChild(el);
@@ -757,14 +872,20 @@
     var daftar=[
       ["index.html","../"],
       ["assets/dashboard.html","dashboard.html"],
+      ["assets/masuk.html","masuk.html"],
+      ["assets/daftar.html","daftar.html"],
+      ["assets/mitra.html","mitra.html"],
       ["assets/demo.html","demo.html"],
       ["assets/admin.html","admin.html"],
       ["assets/favicon.svg","favicon.svg"],
       ["assets/css/tepiankasih.css","css/tepiankasih.css"],
+      ["assets/js/layanan.js","js/layanan.js"],
       ["assets/js/data-bersama.js","js/data-bersama.js"],
       ["assets/js/tamu.js","js/tamu.js"],
       ["assets/js/landing.js","js/landing.js"],
       ["assets/js/dashboard.js","js/dashboard.js"],
+      ["assets/js/akun.js","js/akun.js"],
+      ["assets/js/mitra.js","js/mitra.js"],
       ["assets/js/demo.js","js/demo.js"],
       ["assets/js/admin.js","js/admin.js"]
     ];
@@ -793,43 +914,6 @@
   document.getElementById("unduhHtml").addEventListener("click",unduhHtml);
 
   /* ---------- mulai & ikuti perubahan dashboard/form ---------- */
-  function renderWaSetting(){
-  var input=document.getElementById("waAdminNumber");
-  var number=TK.getAdminWhatsapp()||"";
-  if(input&&document.activeElement!==input) input.value=number;
-  var stateEl=document.getElementById("waAdminState");
-  if(stateEl){
-    stateEl.className="wa-state"+(number?"":" belum");
-    stateEl.textContent=number
-      ?"Nomor aktif: +"+number+", tombol Bantuan Admin di dashboard user langsung membuka WhatsApp ke nomor ini."
-      :"Nomor bisnis 0815-2846-9182 terpasang, tombol Bantuan Admin membuka WhatsApp ke nomor itu.";
-  }
-  var clear=document.getElementById("waAdminClear");
-  if(clear) clear.disabled=!number;
-}
-document.getElementById("waAdminForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var input=document.getElementById("waAdminNumber");
-  var status=document.getElementById("waAdminStatus");
-  var raw=input.value.trim();
-  var saved=TK.setAdminWhatsapp(raw);
-  if(saved===null){
-    status.textContent="Nomor belum tepat. Tulis nomor WhatsApp Indonesia yang aktif, misalnya 0815-2846-9182.";
-    input.focus();
-    return;
-  }
-  input.value=saved;
-  status.textContent=saved
-    ?"Nomor WhatsApp admin tersimpan ✓ Tombol Bantuan Admin di dashboard user sekarang membuka chat ke nomor itu."
-    :"Nomor WhatsApp admin dikembalikan ke nomor bisnis 0815-2846-9182.";
-  renderAll(true);
-});
-document.getElementById("waAdminClear").addEventListener("click",function(){
-  TK.setAdminWhatsapp("");
-  document.getElementById("waAdminNumber").value="";
-  document.getElementById("waAdminStatus").textContent="Nomor WhatsApp admin dikembalikan ke nomor bisnis 0815-2846-9182.";
-  renderAll(true);
-});
   function renderHelpAdmin(){
     var list=document.getElementById("helpAdminList");
     if(!list) return;
@@ -863,15 +947,26 @@ document.getElementById("waAdminClear").addEventListener("click",function(){
         var reply=ta.value.trim();
         var status=document.getElementById("helpAdminStatus");
         if(!reply){ status.textContent="Tulis balasannya dulu ya."; ta.focus(); return; }
-        h.reply=reply; h.repliedAt=new Date().toISOString();
-        TK.save(); renderAll(true);
-        status.textContent="Balasan untuk "+account.name+" tersimpan dan tampil di dashboard usernya ✓";
+        var layananBalas=window.TepianKasihLayanan;
+        function tampilkanBalasan(){
+          h.reply=reply; h.repliedAt=new Date().toISOString();
+          TK.save(); renderAll(true);
+          status.textContent="Balasan untuk "+account.name+" terkirim dan tampil di dashboard usernya \u2713";
+        }
+        if(layananBalas&&layananBalas.supabaseSiap()&&/^[0-9a-f-]{36}$/i.test(h.id)){
+          layananBalas.ubahBaris("pesan_bantuan","id=eq."+encodeURIComponent(h.id),
+            {reply:reply,replied_at:new Date().toISOString()})
+          .then(tampilkanBalasan)
+          .catch(function(){
+            status.textContent="Balasan belum terkirim ke database. Periksa koneksi, lalu coba lagi.";
+          });
+        }else tampilkanBalasan();
       });
       list.appendChild(el);
     });
   }
   function renderAll(keepStatus){
-    renderRevenue(); renderPantau(keepStatus); renderOrders(); renderRsvpAdmin(); renderWaSetting(); renderHelpAdmin();
+    renderRevenue(); renderPantau(keepStatus); renderOrders(); renderRsvpAdmin(); renderHelpAdmin();
   }
   document.querySelectorAll("[data-pantau-filter]").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -880,9 +975,9 @@ document.getElementById("waAdminClear").addEventListener("click",function(){
   });
   searchEl.addEventListener("input",function(){ renderPantau(false); });
   document.getElementById("pantauRefresh").addEventListener("click",function(){
-    renderAll(true);
-    pantauStatus.textContent="Pantauan diperbarui ✓";
+    muatDataServer();
   });
+  document.addEventListener("tepiankasih:admin-masuk",function(){ muatDataServer(); });
   var refreshTimer=null;
   document.addEventListener("tepiankasih:data-berubah",function(){
     if(refreshTimer) window.clearTimeout(refreshTimer);

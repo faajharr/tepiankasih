@@ -268,6 +268,9 @@
       expires_at: Math.floor(Date.now() / 1000) + (parseInt(q.get("expires_in"), 10) || 3600) };
     if(sesi.access_token){
       simpanSesi(sesi);
+      if(q.get("type")==="recovery"){
+        try{ localStorage.setItem("tepiankasih-ganti-sandi-v1","1"); }catch(e){}
+      }
       try{ history.replaceState(null, "", window.location.pathname + window.location.search); }
       catch(e){}
       return sesi;
@@ -302,6 +305,24 @@
     return janji.then(function(){ simpanSesi(null); });
   }
 
+  /* Lupa kata sandi: tautan pemulihan dikirim ke email, kembali ke
+     halaman masuk, lalu kata sandi baru dipasang dari sana. */
+  function lupaKataSandi(email, alamatKembali){
+    var kembali = alamatKembali || window.location.href;
+    return sbFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(kembali),
+      { method: "POST", body: { email: email } });
+  }
+  function sedangGantiSandi(){
+    try{ return localStorage.getItem("tepiankasih-ganti-sandi-v1") === "1"; }
+    catch(e){ return false; }
+  }
+  function gantiKataSandi(password){
+    return sbFetch("/auth/v1/user", { method: "PUT", body: { password: password } })
+      .then(function(hasil){
+        try{ localStorage.removeItem("tepiankasih-ganti-sandi-v1"); }catch(e){}
+        return hasil;
+      });
+  }
   function terjemahGalat(pesan, status){
     var p = String(pesan || "");
     if(/invalid login credentials/i.test(p)) return "Email atau kata sandi tidak cocok. Periksa lagi, atau daftar dulu bila belum punya akun.";
@@ -402,9 +423,11 @@
     return ambilBaris("permintaan_pencairan",
       "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
   }
-  function kirimPesanAdmin(userId, pesan){
+  function kirimPesanAdmin(userId, pesan, kind){
     return simpanBaris("pesan_bantuan",
-      { user_id: userId || null, kind: "tanya", message: String(pesan || "").slice(0, 900) });
+      { user_id: userId || null,
+        kind: kind === "terima-jadi" ? "terima-jadi" : "tanya",
+        message: String(pesan || "").slice(0, 900) });
   }
   function pesanAdminSaya(userId){
     return ambilBaris("pesan_bantuan",
@@ -431,6 +454,23 @@
   }
   function ambilBaris(tabel, query){
     return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""));
+  }
+  function hapusBaris(tabel, query){
+    return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""),
+      { method: "DELETE", headers: { "Prefer": "return=representation" } });
+  }
+  function rpc(nama, args){
+    return sbFetch("/rest/v1/rpc/" + nama, { method: "POST", body: args || {} });
+  }
+  function undanganSaya(userId){
+    return ambilBaris("undangan",
+      "user_id=eq." + encodeURIComponent(userId) + "&select=*&limit=1")
+      .then(function(rows){ return rows && rows[0] ? rows[0] : null; });
+  }
+  function undanganDariSlug(slug){
+    return ambilBaris("undangan",
+      "slug=eq." + encodeURIComponent(slug) + "&select=*&limit=1")
+      .then(function(rows){ return rows && rows[0] ? rows[0] : null; });
   }
   /* Bentuk baris undangan untuk database. Galeri isinya daftar URL
      foto Cloudinary, bukan data gambar, jadi ringan disimpan. */
@@ -474,6 +514,9 @@
     masukFormulir: masukFormulir,
     masukGoogle: masukGoogle,
     tangkapSesiDariUrl: tangkapSesiDariUrl,
+    lupaKataSandi: lupaKataSandi,
+    sedangGantiSandi: sedangGantiSandi,
+    gantiKataSandi: gantiKataSandi,
     keluar: keluar,
     sesiTersimpan: sesiTersimpan,
     penggunaDariSesi: penggunaDariSesi,
@@ -492,6 +535,10 @@
     simpanBaris: simpanBaris,
     ubahBaris: ubahBaris,
     ambilBaris: ambilBaris,
+    hapusBaris: hapusBaris,
+    rpc: rpc,
+    undanganSaya: undanganSaya,
+    undanganDariSlug: undanganDariSlug,
     barisUndangan: barisUndangan,
     barisPembayaran: barisPembayaran
   };

@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard TepianKasih untuk mengatur undangan, memilih template, melihat pratinjau, dan membagikan Link Khusus tamu.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Dashboard User TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-13">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-14">
 </head>
 <body data-page="dashboard">
 <a class="skip-link" href="#atasDashboard">Lewati ke isi halaman</a>
@@ -23,7 +23,7 @@
       <div class="ud-head">
         <div class="ud-head-copy">
           <h2 id="udGreeting" tabindex="-1">Dashboard undanganmu</h2>
-          <p>Pilih template, atur isi dan warnanya, lihat hasilnya, lalu selesaikan pesananmu. Perubahanmu tersimpan otomatis di perangkat ini.</p>
+          <p>Pilih template, atur isi dan warnanya, lihat hasilnya, lalu selesaikan pesananmu. Perubahanmu tersimpan otomatis ke akunmu, jadi bisa dilanjutkan dari HP atau laptop lain.</p>
         </div>
         <div class="ud-account">
           <span class="ud-avatar" id="udAccountAvatar" aria-hidden="true">A</span>
@@ -85,7 +85,7 @@
                 <div><dt>Mulai aktif</dt><dd id="udDataActiveStart">Belum mulai</dd></div>
                 <div><dt>Berakhir</dt><dd id="udDataActiveEnd">Ditentukan setelah pembayaran lunas</dd></div>
                 <div><dt>Sisa masa aktif</dt><dd id="udDataActiveRemaining">Belum berjalan</dd></div>
-                <div><dt>Undangan dibuka</dt><dd id="udDataOpens">0 kali di perangkat ini</dd></div>
+                <div><dt>Undangan dibuka</dt><dd id="udDataOpens">0 kali</dd></div>
                 <div><dt>Batas tamu &amp; foto</dt><dd id="udDataLimits">Belum ada</dd></div>
               </dl>
               <div class="ud-active-note" aria-live="polite">
@@ -107,7 +107,7 @@
           <div class="ud-stat"><b id="udStatRagu">0</b><span>Masih ragu</span></div>
           <div class="ud-stat"><b id="udStatTidak">0</b><span>Tidak hadir</span></div>
           <div class="ud-stat"><b id="udStatLinks">0</b><span>Link khusus tamu</span></div>
-          <div class="ud-stat"><b id="udStatOpens">0</b><span>Link dibuka di perangkat ini</span></div>
+          <div class="ud-stat"><b id="udStatOpens">0</b><span>Link dibuka tamu</span></div>
           <div class="ud-stat"><b id="udStatUcapan">0</b><span>Ucapan tampil</span></div>
         </div>
       </div>
@@ -150,7 +150,7 @@
           <div class="ud-edit-stack">
           <article class="ud-card" id="udEditCard">
             <h3>Edit isi undangan</h3>
-            <p class="ud-sub">Setiap perubahan langsung muncul di pratinjau dan tersimpan otomatis di perangkat ini.</p>
+            <p class="ud-sub">Setiap perubahan langsung muncul di pratinjau dan tersimpan otomatis ke akunmu.</p>
             <p class="ud-saved-note" id="udSavedNote" role="status">Tersimpan otomatis.</p>
             <p class="ud-missing-note" id="udMissingNote" role="status"></p>
             <form id="udContentForm">
@@ -745,9 +745,9 @@
     <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/layanan.js?v=20261220-13"></script>
-<script src="js/data-bersama.js?v=20261220-13"></script>
-<script src="js/tamu.js?v=20261220-12"></script>
-<script src="js/dashboard.js?v=20261220-12"></script>
+<script src="js/layanan.js?v=20261220-14"></script>
+<script src="js/data-bersama.js?v=20261220-14"></script>
+<script src="js/tamu.js?v=20261220-14"></script>
+<script src="js/dashboard.js?v=20261220-14"></script>
 </body>
 </html>

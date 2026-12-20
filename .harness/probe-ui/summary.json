@@ -1,11 +1,11 @@
 {
   "schema_version": "hatch.probe_ui_summary.v1",
   "slug": "tepiankasih-website-admin-html",
-  "session_id": "f0fcb551-584f-4fa3-aa7a-2caa68a1ed10",
-  "observes": 2,
-  "acts": 2,
-  "acts_ok": 2,
-  "interactive_nodes": 10,
+  "session_id": "bbec0164-1a50-4760-b055-ffb3215f26ca",
+  "observes": 0,
+  "acts": 0,
+  "acts_ok": 0,
+  "interactive_nodes": 0,
   "viewports_seen": [
     "mobile"
   ],

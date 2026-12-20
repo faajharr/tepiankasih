@@ -390,8 +390,26 @@
     window.location.href="../#beranda";
   }
   /* Akun asli hasil daftar/masuk formulir atau Google dibuka di sini.
-     Profil dibaca dari database, ID mitra dari link promosi disimpan
-     ke profil bila belum ada, lalu undangan dicatat ke database. */
+     Profil dan undangan dibaca dari database, jadi masuk dari HP atau
+     laptop mana pun menampilkan undangan yang sama. Salinan lokal
+     hanya cadangan tampilan, bukan sumber kebenaran. */
+  var sinkronSiap=false,sinkronTimer=null,sinkronBerjalan=false,sinkronLagi=false;
+  function muatDraftDariDatabase(userId){
+    var layanan=window.TepianKasihLayanan;
+    return layanan.undanganSaya(userId).then(function(row){
+      if(!row) return null;
+      return Promise.all([
+        layanan.ambilBaris("tamu","undangan_id=eq."+row.id+"&select=*&order=created_at.asc").catch(function(){ return []; }),
+        layanan.ambilBaris("kabar_kehadiran","undangan_id=eq."+row.id+"&select=*&order=created_at.desc").catch(function(){ return []; }),
+        layanan.pesanAdminSaya(userId).catch(function(){ return []; }),
+        layanan.ambilBaris("pembayaran","user_id=eq."+encodeURIComponent(userId)+"&select=*&order=created_at.asc").catch(function(){ return []; }),
+        layanan.ambilBaris("tindakan_tamu","undangan_id=eq."+row.id+"&select=*&order=created_at.asc").catch(function(){ return []; })
+      ]).then(function(hasil){
+        return {row:row,draft:TK.draftDariBaris(row,{tamu:hasil[0],kabar:hasil[1],
+          bantuan:hasil[2],pembayaran:hasil[3],tindakan:hasil[4]})};
+      });
+    });
+  }
   function bukaAkunAsli(namaForm,mitraForm){
     var layanan=window.TepianKasihLayanan;
     return layanan.userSaatIni().then(function(user){
@@ -413,11 +431,31 @@
           email:user.email||(profil&&profil.email)||"",
           mitraId:(profil&&profil.mitra_id)||mitraForm||layanan.mitraIdDariUrl()});
         refreshState();
-        applyPendingChoice();
-        showDashboard(true);
-        if(!maybeOnboard()) afterOnboardRouteIfChoice();
-        catatUndanganKeDatabase(user.id,account);
-        return account;
+        return muatDraftDariDatabase(user.id).catch(function(){ return null; })
+        .then(function(dariDb){
+          if(dariDb){
+            TK.pasangAkunServer({id:user.id,name:account.name,email:account.email,
+              slug:dariDb.row.slug},dariDb.draft);
+            account=currentAccount();
+            refreshState();
+          }
+          sinkronSiap=true;
+          applyPendingChoice();
+          if(dashboard.hidden){
+            showDashboard(true);
+            if(!maybeOnboard()) afterOnboardRouteIfChoice();
+          }else{
+            /* dashboard sudah tampil dari salinan terakhir: segarkan
+               isinya saja, jangan lempar user balik ke halaman awal */
+            renderForm(); syncColorInputs(); renderDynamic();
+            maybeOnboard();
+          }
+          /* akun baru belum punya baris undangan: catat sekarang.
+             Akun lama yang barusan dibaca dari database tidak ditimpa. */
+          if(!dariDb) catatUndanganKeDatabase(user.id,account);
+          else jadwalkanSinkron();
+          return account;
+        });
       });
     });
   }
@@ -425,8 +463,75 @@
     var layanan=window.TepianKasihLayanan,draft=currentDraft();
     if(!layanan||!layanan.supabaseSiap()||!draft||!account) return;
     layanan.simpanBaris("undangan",layanan.barisUndangan(draft,userId,account.slug),
-      {onConflict:"slug"}).catch(function(){});
+      {onConflict:"slug"}).then(function(rows){
+        if(rows&&rows[0]){ draft.serverId=rows[0].id; draft.serverSlug=rows[0].slug; }
+      }).catch(function(){});
   }
+  /* Setiap perubahan di dashboard dikirim ke database, jadi undangan
+     yang dibuka tamu dan pantauan admin selalu yang terbaru. Status
+     lunas hanya bisa diubah admin: kiriman dari dashboard tidak
+     pernah menaikkan pembayaran jadi lunas dan tidak menurunkan
+     yang sudah lunas. */
+  function jadwalkanSinkron(){
+    if(!sinkronSiap||!currentAccount()) return;
+    if(sinkronTimer) window.clearTimeout(sinkronTimer);
+    sinkronTimer=window.setTimeout(sinkronKeDatabase,700);
+  }
+  function sinkronKeDatabase(){
+    var layanan=window.TepianKasihLayanan,account=currentAccount(),draft=currentDraft();
+    if(!layanan||!layanan.supabaseSiap()||!account||!draft) return;
+    if(sinkronBerjalan){ sinkronLagi=true; return; }
+    sinkronBerjalan=true;
+    var userId=account.id;
+    layanan.undanganSaya(userId).then(function(row){
+      var baris=layanan.barisUndangan(draft,userId,row?row.slug:account.slug);
+      if(row&&row.payment==="dibayar"){
+        baris.payment="dibayar";
+        baris.active_started_at=row.active_started_at;
+        baris.active_ends_at=row.active_ends_at;
+      }else{
+        if(baris.payment==="dibayar") baris.payment="menunggu";
+        baris.published=false;
+        if(!draft.activePendingUpgrade){
+          baris.active_started_at=null; baris.active_ends_at=null;
+        }
+      }
+      return layanan.simpanBaris("undangan",baris,{onConflict:"slug"});
+    }).then(function(rows){
+      var undanganId=rows&&rows[0]?rows[0].id:draft.serverId;
+      if(rows&&rows[0]){ draft.serverId=rows[0].id; draft.serverSlug=rows[0].slug; }
+      if(!undanganId) return null;
+      return sinkronTamuKeDatabase(layanan,undanganId,draft);
+    }).then(function(){
+      setText("udSavedNote","\u2713 Tersimpan dan terkirim ke akunmu.");
+    }).catch(function(){
+      setText("udSavedNote","Tersimpan di perangkat ini, belum terkirim. Periksa koneksi internetmu, perubahan akan dicoba lagi.");
+      sinkronLagi=true;
+    }).then(function(){
+      sinkronBerjalan=false;
+      if(sinkronLagi){ sinkronLagi=false; jadwalkanSinkron(); }
+    });
+  }
+  function sinkronTamuKeDatabase(layanan,undanganId,draft){
+    var janji=(draft.links||[]).map(function(link){
+      return layanan.simpanBaris("tamu",
+        {undangan_id:undanganId,nama:link.name,slug:link.slug},
+        {onConflict:"undangan_id,slug"}).then(function(rows){
+          if(rows&&rows[0]) link.id=String(rows[0].id);
+        }).catch(function(){});
+    });
+    return Promise.all(janji).then(function(){
+      return layanan.ambilBaris("tamu","undangan_id=eq."+undanganId+"&select=id,slug");
+    }).then(function(rows){
+      var lokal={};
+      (draft.links||[]).forEach(function(l){ lokal[l.slug]=true; });
+      return Promise.all((rows||[]).filter(function(r){ return !lokal[r.slug]; })
+        .map(function(r){
+          return layanan.hapusBaris("tamu","id=eq."+encodeURIComponent(r.id)).catch(function(){});
+        }));
+    }).catch(function(){});
+  }
+  document.addEventListener("tepiankasih:data-berubah",jadwalkanSinkron);
 
   var lockPopupState=null,lastLockFocus=null;
   function showLockPopup(opts){
@@ -1089,8 +1194,8 @@
           :terkunci?'<span>🔒 Terkunci · di atas batas '+limitText(limits.guestLimit)+
           ' tamu paket Perak</span>':"")+
         '<span>Kabar Kehadiran: '+esc(kabar?labelsKabar[kabar.status]:"Belum memberi kabar")+'</span>'+
-        '<span>Dibuka '+link.opens+' kali di perangkat ini</span>'+
-        (link.lastOpenedAt?'<span>Terakhir dibuka '+esc(TK.formatDateTime(link.lastOpenedAt))+'</span>':'<span>Belum pernah dibuka di perangkat ini</span>')+'</div>'+
+        '<span>Dibuka '+link.opens+' kali</span>'+
+        (link.lastOpenedAt?'<span>Terakhir dibuka '+esc(TK.formatDateTime(link.lastOpenedAt))+'</span>':'<span>Belum pernah dibuka</span>')+'</div>'+
         '<code class="ud-link-url">'+esc(habis
           ?"Link tertutup karena masa aktif sudah habis. Link tidak dihapus."
           :terkunci
@@ -1218,17 +1323,36 @@
       el.querySelectorAll("[data-rsvp-aksi]").forEach(function(btn){
         btn.addEventListener("click",function(){
           var aksi=btn.getAttribute("data-rsvp-aksi");
+          var layananKabar=window.TepianKasihLayanan;
+          function kabarKeDatabase(janji,berhasil){
+            if(!layananKabar||!layananKabar.supabaseSiap()||!/^[0-9a-f-]{36}$/i.test(r.id)){
+              setText("udRsvpStatus",berhasil); return;
+            }
+            janji.then(function(){ setText("udRsvpStatus",berhasil); })
+            .catch(function(){
+              setText("udRsvpStatus","Perubahan belum terkirim ke database. Periksa koneksi, lalu coba lagi ya.");
+              muatUlangKabar();
+            });
+          }
           if(aksi==="sembunyi"){ r.hidden=!r.hidden; saveState(); renderDynamic();
-            setText("udRsvpStatus","Ucapan "+r.name+(r.hidden?" disembunyikan dari undangan.":" ditampilkan lagi.")); }
+            kabarKeDatabase(layananKabar.ubahBaris("kabar_kehadiran",
+              "id=eq."+encodeURIComponent(r.id),{hidden:r.hidden}),
+              "Ucapan "+r.name+(r.hidden?" disembunyikan dari undangan.":" ditampilkan lagi.")); }
           if(aksi==="hapus-ucapan"){ confirmDelete(btn,"ucapan "+r.name,function(){
             lastDeletedKabar={kind:"ucapan",id:r.id,message:r.message,hidden:r.hidden};
             r.message=""; r.hidden=false; saveState(); renderDynamic();
+            kabarKeDatabase(layananKabar.ubahBaris("kabar_kehadiran",
+              "id=eq."+encodeURIComponent(r.id),{pesan:"",hidden:false}),
+              "Ucapan "+r.name+" sudah dihapus.");
             showKabarUndo("Ucapan "+r.name+" sudah dihapus.");
           }); return; }
           if(aksi==="hapus"){ confirmDelete(btn,"Kabar Kehadiran "+r.name,function(){
             lastDeletedKabar={kind:"kabar",item:clone(r)};
             draft.rsvp=draft.rsvp.filter(function(x){ return x.id!==r.id; });
             saveState(); renderDynamic();
+            kabarKeDatabase(layananKabar.hapusBaris("kabar_kehadiran",
+              "id=eq."+encodeURIComponent(r.id)),
+              "Kabar Kehadiran "+r.name+" sudah dihapus.");
             showKabarUndo("Kabar Kehadiran "+r.name+" sudah dihapus.");
           }); return; }
         });
@@ -1265,6 +1389,16 @@
     });
   }
 
+  function muatUlangKabar(){
+    var account=currentAccount();
+    if(!account) return;
+    muatDraftDariDatabase(account.id).then(function(dariDb){
+      if(!dariDb) return;
+      TK.pasangAkunServer({id:account.id,name:account.name,email:account.email,
+        slug:dariDb.row.slug},dariDb.draft);
+      refreshState(); renderDynamic();
+    }).catch(function(){});
+  }
   function renderHelpList(draft){
     var list=document.getElementById("udHelpList");
     if(!list) return;
@@ -1290,7 +1424,7 @@
     var account=currentAccount(),draft=currentDraft(),btn=document.getElementById("udHelpWaBtn");
     if(!account||!draft||!btn) return;
     renderHelpList(draft);
-    var number=(state.settings&&state.settings.adminWhatsapp)||"6281528469182";
+    var number=TK.getAdminWhatsapp();
     var kindEl=document.querySelector('input[name="udHelpKind"]:checked');
     var kind=kindEl?kindEl.value:"tanya";
     var extra=document.getElementById("udHelpMessage").value.trim();
@@ -1458,7 +1592,7 @@
     setText("udDataActiveRemaining",active.remainingText);
     setText("udActiveHeadline",active.headline);
     setText("udActiveDetail",active.detail);
-    setText("udDataOpens",draft.opens+" kali di perangkat ini");
+    setText("udDataOpens",draft.opens+" kali");
     setText("udDataLimits","Tamu "+draft.links.length+"/"+limitText(limits.guestLimit)+
       " · Foto "+draft.gallery.length+"/"+limits.photoLimit);
     renderNextStep(draft,key);
@@ -1559,7 +1693,7 @@
     var jamText=("0"+jam.getHours()).slice(-2)+"."+("0"+jam.getMinutes()).slice(-2)+"."+("0"+jam.getSeconds()).slice(-2);
     if(!TK.saveFailed){
       setText("udDraftStatus",message||"Perubahan tersimpan otomatis.");
-      setText("udSavedNote","✓ Tersimpan otomatis pukul "+jamText+" di perangkat ini.");
+      setText("udSavedNote","✓ Tersimpan otomatis pukul "+jamText+", sedang dikirim ke akunmu.");
     }
   }
 
@@ -1772,9 +1906,14 @@
           layananBayar.barisUndangan(draft,user.id,akunBayar.slug),{onConflict:"slug"})
         .then(function(rows){
           var undanganId=rows&&rows[0]?rows[0].id:null;
-          return layananBayar.simpanBaris("pembayaran",
-            layananBayar.barisPembayaran(draft,undanganId,user.id,
-              PACKAGES[draft.package].price,draft.paymentMethod));
+          return layananBayar.ambilBaris("pembayaran",
+            "user_id=eq."+encodeURIComponent(user.id)+
+            "&status=eq.menunggu&select=id&limit=1").then(function(ada){
+            if(ada&&ada[0]) return ada;
+            return layananBayar.simpanBaris("pembayaran",
+              layananBayar.barisPembayaran(draft,undanganId,user.id,
+                PACKAGES[draft.package].price,draft.paymentMethod));
+          });
         });
       }).catch(function(){});
     }
@@ -1881,8 +2020,8 @@
   });
   document.getElementById("udHelpMessage").addEventListener("input",renderHelp);
   document.getElementById("udHelpSendBtn").addEventListener("click",function(){
-    var draft=currentDraft();
-    if(!draft) return;
+    var draft=currentDraft(),account=currentAccount();
+    if(!draft||!account) return;
     var kindEl=document.querySelector('input[name="udHelpKind"]:checked');
     var kind=kindEl?kindEl.value:"tanya";
     var message=document.getElementById("udHelpMessage").value.trim();
@@ -1891,13 +2030,24 @@
         ?"Saya minta dibantu sampai jadi (terima jadi) untuk undangan saya."
         :"Saya bingung cara pakai dashboard undangan saya, mohon dibantu ya.";
     }
-    draft.helpMessages=draft.helpMessages||[];
-    draft.helpMessages.unshift({id:uid("help"),kind:kind,message:message.slice(0,900),
-      createdAt:new Date().toISOString(),reply:"",repliedAt:""});
-    saveState();
-    document.getElementById("udHelpMessage").value="";
-    renderDynamic();
-    setText("udHelpStatus","Pesan bantuanmu tercatat ✓ Untuk jawaban cepat, kirim juga lewat tombol Chat WhatsApp Admin. Balasan admin tampil di daftar Pesan bantuanmu di bawah.");
+    var layananBantuan=window.TepianKasihLayanan;
+    var btnBantuan=document.getElementById("udHelpSendBtn");
+    btnBantuan.disabled=true;
+    setText("udHelpStatus","Mengirim pesan bantuan ke admin…");
+    layananBantuan.kirimPesanAdmin(account.id,message,kind).then(function(rows){
+      var row=rows&&rows[0]?rows[0]:null;
+      draft.helpMessages=draft.helpMessages||[];
+      draft.helpMessages.unshift({id:row?String(row.id):uid("help"),kind:kind,
+        message:message.slice(0,900),
+        createdAt:row?String(row.created_at):new Date().toISOString(),
+        reply:"",repliedAt:""});
+      saveState();
+      document.getElementById("udHelpMessage").value="";
+      renderDynamic();
+      setText("udHelpStatus","Pesan bantuanmu terkirim ke admin \u2713 Untuk jawaban cepat, kirim juga lewat tombol Chat WhatsApp Admin. Balasan admin tampil di daftar Pesan bantuanmu di bawah.");
+    }).catch(function(){
+      setText("udHelpStatus","Pesan belum terkirim. Periksa koneksi internetmu, atau kirim lewat tombol Chat WhatsApp Admin.");
+    }).then(function(){ btnBantuan.disabled=false; });
   });
   document.getElementById("udHelpWaBtn").addEventListener("click",function(e){
     if(!TK.getAdminWhatsapp()){
@@ -2109,10 +2259,14 @@
   });
 
   refreshState();
-  if(currentAccount()){
+  var layananSesi=window.TepianKasihLayanan;
+  var sesiMasihBerlaku=layananSesi&&layananSesi.penggunaDariSesi&&layananSesi.penggunaDariSesi();
+  if(currentAccount()&&sesiMasihBerlaku&&sesiMasihBerlaku.id===currentAccount().id){
+    /* tampilkan dulu salinan terakhir, lalu segarkan dari database */
     applyPendingChoice();
     showDashboard(false);
     if(!maybeOnboard()) afterOnboardRouteIfChoice();
+    bukaAkunAsli("","").catch(function(){});
   }
   else{
     /* Baru selesai masuk atau daftar, atau kembali dari Google dan

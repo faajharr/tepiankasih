@@ -383,3 +383,74 @@ drop policy if exists pencairan_admin on public.permintaan_pencairan;
 create policy pencairan_admin on public.permintaan_pencairan for update
   using (public.is_admin()) with check (public.is_admin());
 create index if not exists pencairan_mitra_idx on public.permintaan_pencairan (mitra_id);
+
+-- ---------- tambahan: tindakan tamu, moderasi, hitung buka ----------
+-- Jalankan bagian ini sekali di SQL Editor bila database sudah ada.
+-- Pilihan kado anti-dobel dan konfirmasi amplop digital dari tamu.
+create table if not exists public.tindakan_tamu (
+  id uuid primary key default gen_random_uuid(),
+  undangan_id uuid not null references public.undangan(id) on delete cascade,
+  kind text not null check (kind in ('kado', 'hadiah')),
+  item text not null default '',
+  nama text not null default 'Tamu undangan',
+  created_at timestamptz not null default now()
+);
+alter table public.tindakan_tamu enable row level security;
+drop policy if exists tindakan_kirim on public.tindakan_tamu;
+create policy tindakan_kirim on public.tindakan_tamu for insert
+  with check (exists (select 1 from public.undangan u
+                      where u.id = tindakan_tamu.undangan_id
+                        and u.published and u.payment = 'dibayar'));
+drop policy if exists tindakan_baca on public.tindakan_tamu;
+create policy tindakan_baca on public.tindakan_tamu for select
+  using (exists (select 1 from public.undangan u
+                 where u.id = tindakan_tamu.undangan_id
+                   and (u.user_id = auth.uid() or public.is_admin()
+                        or (u.published and u.payment = 'dibayar'))));
+create index if not exists tindakan_undangan_idx
+  on public.tindakan_tamu (undangan_id);
+
+-- Ucapan tampil boleh dibaca tamu undangan terbit; pemilik dan admin
+-- boleh menyembunyikan, mengubah, dan menghapus Kabar Kehadiran.
+drop policy if exists kabar_baca_tamu on public.kabar_kehadiran;
+create policy kabar_baca_tamu on public.kabar_kehadiran for select
+  using (hidden = false and exists (
+    select 1 from public.undangan u
+    where u.id = kabar_kehadiran.undangan_id
+      and u.published and u.payment = 'dibayar'
+      and (u.active_ends_at is null or u.active_ends_at > now())));
+drop policy if exists kabar_moderasi on public.kabar_kehadiran;
+create policy kabar_moderasi on public.kabar_kehadiran for update
+  using (exists (select 1 from public.undangan u
+                 where u.id = kabar_kehadiran.undangan_id
+                   and (u.user_id = auth.uid() or public.is_admin())))
+  with check (exists (select 1 from public.undangan u
+                 where u.id = kabar_kehadiran.undangan_id
+                   and (u.user_id = auth.uid() or public.is_admin())));
+drop policy if exists kabar_hapus on public.kabar_kehadiran;
+create policy kabar_hapus on public.kabar_kehadiran for delete
+  using (exists (select 1 from public.undangan u
+                 where u.id = kabar_kehadiran.undangan_id
+                   and (u.user_id = auth.uid() or public.is_admin())));
+
+-- Admin mengubah status pesanan form (baru, diproses, selesai, batal).
+drop policy if exists pesanan_admin on public.pesanan;
+create policy pesanan_admin on public.pesanan for update
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Hitung link dibuka tamu tanpa memberi tamu hak mengubah undangan.
+create or replace function public.catat_buka_undangan(p_slug text, p_tamu_slug text default '')
+returns void language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  update public.undangan set opens = opens + 1
+   where slug = p_slug and published and payment = 'dibayar'
+     and (active_ends_at is null or active_ends_at > now())
+   returning id into v_id;
+  if v_id is not null and coalesce(p_tamu_slug, '') <> '' then
+    update public.tamu
+       set opens = opens + 1, last_opened_at = now()
+     where undangan_id = v_id and slug = p_tamu_slug;
+  end if;
+end $$;
+grant execute on function public.catat_buka_undangan(text, text) to anon, authenticated;

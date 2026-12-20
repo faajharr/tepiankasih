@@ -132,26 +132,44 @@
       });
     }else if(action==="pilih-kado"){
       var kado=btn.getAttribute("data-kado");
-      if(localRef&&localRef.draft){
-        localRef.draft.wishlistChosen[kado]=localRef.guestName||"Tamu";
-        saveState();
+      var namaKado=(guestContext&&guestContext.guestName)||"Tamu undangan";
+      draft.wishlistChosen=draft.wishlistChosen||{};
+      draft.wishlistChosen[kado]=namaKado;
+      if(localRef&&localRef.draft&&localRef.draft!==draft){
+        localRef.draft.wishlistChosen[kado]=namaKado; saveState();
         if(currentDraft()===localRef.draft) renderDynamic();
-        refreshGuestSections();
-        setText(statusId,"Kado “"+kado+"” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama.");
-      }else{
-        setText(statusId,"Pilihan kado belum tercatat. Sampaikan pilihanmu langsung ke mempelai ya.");
       }
+      refreshGuestSections();
+      setText(statusId,"Mencatat pilihan kado “"+kado+"”…");
+      if(guestContext&&guestContext.kind==="demo"){
+        setText(statusId,"Ini pratinjau: di undangan asli, kado yang kamu pilih ditandai supaya tamu lain tidak memilih yang sama.");
+        return;
+      }
+      kirimTindakanKeDatabase("kado",kado,namaKado).then(function(tercatat){
+        setText(statusId,tercatat
+          ?"Kado “"+kado+"” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama."
+          :"Pilihan kado belum tercatat. Sampaikan pilihanmu langsung ke mempelai ya.");
+      });
     }else if(action==="konfirmasi-hadiah"){
-      if(localRef&&localRef.draft){
-        var nama=localRef.guestName||"Tamu";
+      var nama=(guestContext&&guestContext.guestName)||"Tamu undangan";
+      draft.giftConfirmations=draft.giftConfirmations||[];
+      if(!draft.giftConfirmations.some(function(g){ return g.name===nama; }))
+        draft.giftConfirmations.push({name:nama,at:new Date().toISOString()});
+      if(localRef&&localRef.draft&&localRef.draft!==draft){
         if(!localRef.draft.giftConfirmations.some(function(g){ return g.name===nama; }))
           localRef.draft.giftConfirmations.push({name:nama,at:new Date().toISOString()});
         saveState();
-        btn.setAttribute("aria-pressed","true");
-        setText(statusId,"Terima kasih, konfirmasi kirim hadiahmu tercatat ✓");
-      }else{
-        setText(statusId,"Terima kasih. Sampaikan juga konfirmasinya langsung ke mempelai ya.");
       }
+      btn.setAttribute("aria-pressed","true");
+      if(guestContext&&guestContext.kind==="demo"){
+        setText(statusId,"Ini pratinjau: di undangan asli, konfirmasi kirim hadiahmu tercatat untuk mempelai.");
+        return;
+      }
+      kirimTindakanKeDatabase("hadiah","",nama).then(function(tercatat){
+        setText(statusId,tercatat
+          ?"Terima kasih, konfirmasi kirim hadiahmu tercatat \u2713"
+          :"Terima kasih. Sampaikan juga konfirmasinya langsung ke mempelai ya.");
+      });
     }else if(action==="gulir"){
       if(gulirTimer){ stopGulir(); setText(statusId,"Gulir otomatis berhenti."); return; }
       gulirBtn=btn;
@@ -262,6 +280,14 @@
     document.title=context.guestName?"Undangan "+fullNames(draft)+" untuk "+context.guestName:"Undangan "+fullNames(draft);
     guestOverlay.hidden=false; guestOverlay.scrollTop=0;
     document.body.style.overflow="hidden";
+    if(context.countOpen&&!reasonAwal&&!context.preview&&context.kind!=="demo"){
+      var layananBuka=window.TepianKasihLayanan;
+      var slugBuka=context.serverSlug||
+        new URLSearchParams(window.location.search).get("undangan")||"";
+      if(layananBuka&&layananBuka.supabaseSiap()&&slugBuka)
+        layananBuka.rpc("catat_buka_undangan",
+          {p_slug:slugBuka,p_tamu_slug:context.linkSlug||""}).catch(function(){});
+    }
     if(context.countOpen&&context.localDraft&&!reasonAwal){
       context.localDraft.opens=(context.localDraft.opens||0)+1;
       var link=context.localDraft.links.filter(function(l){ return l.slug===context.linkSlug; })[0];
@@ -318,27 +344,53 @@
     });
   });
 
+  function slugUndanganKonteks(){
+    var slug=new URLSearchParams(window.location.search).get("undangan")||"";
+    if(!slug&&guestContext&&guestContext.serverSlug) slug=guestContext.serverSlug;
+    if(!slug&&guestContext&&guestContext.accountId){
+      var akun=ACCOUNTS[guestContext.accountId];
+      if(akun) slug=akun.slug;
+    }
+    return slug;
+  }
+  function idUndanganKonteks(){
+    if(guestContext&&guestContext.serverId) return Promise.resolve(guestContext.serverId);
+    var layanan=window.TepianKasihLayanan,slug=slugUndanganKonteks();
+    if(!layanan||!layanan.supabaseSiap()||!slug) return Promise.resolve(null);
+    return layanan.undanganDariSlug(slug).then(function(row){
+      return row?row.id:null;
+    }).catch(function(){ return null; });
+  }
+  /* Pilihan kado dan konfirmasi hadiah tamu tercatat di database
+     mempelai, bukan hanya di perangkat tamu. */
+  function kirimTindakanKeDatabase(kind,item,nama){
+    var layanan=window.TepianKasihLayanan;
+    if(!layanan||!layanan.supabaseSiap()) return Promise.resolve(false);
+    return idUndanganKonteks().then(function(undanganId){
+      if(!undanganId) return false;
+      return layanan.simpanBaris("tindakan_tamu",
+        {undangan_id:undanganId,kind:kind,item:String(item||"").slice(0,120),
+         nama:String(nama||"Tamu undangan").slice(0,120)})
+        .then(function(){ return true; });
+    }).catch(function(){ return false; });
+  }
   /* Kabar Kehadiran tamu dikirim ke database mempelai lewat slug
      undangan di alamat link. */
   function kirimKabarKeDatabase(nama,status,pesan,partySize){
     var layanan=window.TepianKasihLayanan;
     if(!layanan||!layanan.supabaseSiap()) return Promise.resolve(false);
-    var slug=new URLSearchParams(window.location.search).get("undangan")||"";
-    if(!slug&&guestContext&&guestContext.accountId){
-      var akun=ACCOUNTS[guestContext.accountId];
-      if(akun) slug=akun.slug;
-    }
-    if(!slug) return Promise.resolve(false);
-    return layanan.ambilBaris("undangan",
-      "slug=eq."+encodeURIComponent(slug)+"&select=id&limit=1")
-    .then(function(rows){
-      if(!rows||!rows[0]) return false;
+    return idUndanganKonteks().then(function(undanganId){
+      if(!undanganId) return false;
       return layanan.simpanBaris("kabar_kehadiran",{
-        undangan_id:rows[0].id,nama:nama,status:status,pesan:pesan,party_size:partySize
+        undangan_id:undanganId,nama:nama,status:status,pesan:pesan,party_size:partySize
       }).then(function(){ return true; });
     }).catch(function(){ return false; });
   }
   document.getElementById("guestSendBtn").addEventListener("click",function(){
+    if(guestContext&&guestContext.kind==="demo"){
+      setText("guestStatus","Ini pratinjau template, Kabar Kehadiran tidak dikirim. Di undangan asli, kabar dan ucapanmu langsung tercatat untuk mempelai.");
+      return;
+    }
     if(guestContext&&closedReason(guestContext.draft,guestContext)){
       setText("guestStatus","Undangan ini sedang tertutup untuk tamu, Kabar Kehadiran dan ucapan belum bisa dikirim.");
       return;
@@ -364,13 +416,14 @@
           status:statusMap[guestRsvpChoice]||"ragu",message:wish,hidden:false,
           partySize:partySize,createdAt:new Date().toISOString()});
       }
+      var pilihanLokal=guestRsvpChoice;
       saveState();
       if(currentDraft()===draft) renderDynamic();
       refreshGuestSections();
       document.getElementById("guestWish").value="";
       guestRsvpChoice="";
       document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
-      kirimKabarKeDatabase(namaKabar,statusMap[guestRsvpChoice]||"ragu",wish,partySize);
+      kirimKabarKeDatabase(namaKabar,statusMap[pilihanLokal]||"ragu",wish,partySize);
       setText("guestStatus","Terima kasih. Kabar Kehadiran dan ucapanmu terkirim ke mempelai ✓");
     }else{
       var statusMap2={"Hadir":"ya","Masih ragu":"ragu","Tidak hadir":"tidak"};
@@ -436,6 +489,49 @@
     if(!guestOverlay.hidden) return;
     var params=new URLSearchParams(window.location.search);
     if(!(params.get("u")||params.get("d")||params.get("undangan")||params.get("tamu")||params.get("nama")||window.location.hash==="#undangan-tamu")) return;
+    var slug=params.get("undangan")||"";
+    var layanan=window.TepianKasihLayanan;
+    if(slug&&layanan&&layanan.supabaseSiap()){
+      /* Link resmi: isi undangan dibaca dari database, jadi selalu
+         terbaru. Undangan yang disembunyikan, belum lunas, atau masa
+         aktifnya habis tidak terbaca tamu dan tampil tertutup. */
+      layanan.undanganDariSlug(slug).then(function(row){
+        if(!guestOverlay.hidden) return;
+        if(row){
+          return Promise.all([
+            layanan.ambilBaris("kabar_kehadiran",
+              "undangan_id=eq."+row.id+"&hidden=eq.false&select=*&order=created_at.desc&limit=50")
+              .catch(function(){ return []; }),
+            layanan.ambilBaris("tindakan_tamu",
+              "undangan_id=eq."+row.id+"&select=*&order=created_at.asc")
+              .catch(function(){ return []; })
+          ]).then(function(hasil){
+            if(!guestOverlay.hidden) return;
+            var draftDb=TK.draftDariBaris(row,{kabar:hasil[0],tindakan:hasil[1]});
+            var namaTamu=params.get("nama")||"";
+            openGuestInvitation({kind:"shared",draft:draftDb,guestName:namaTamu,
+              linkSlug:params.get("tamu")?slugify(params.get("tamu")):"",
+              serverId:row.id,serverSlug:row.slug,countOpen:true},null);
+          });
+        }
+        /* tidak terbaca dari database: tertutup untuk tamu */
+        var sharedTutup=decodePayload(params.get("u")||params.get("d")||"");
+        var draftTutup=sharedTutup||TK.blankDraft();
+        draftTutup.payment="menunggu"; draftTutup.published=false;
+        openGuestInvitation({kind:"shared",draft:draftTutup,
+          guestName:params.get("nama")||(sharedTutup&&sharedTutup.guestName)||"",
+          linkSlug:params.get("tamu")?slugify(params.get("tamu")):"",
+          serverSlug:slug,countOpen:false},null);
+        return null;
+      }).catch(function(){
+        /* jaringan gagal: pakai isi terbawa di link lama bila ada */
+        if(guestOverlay.hidden) openGuestFromPayload(params);
+      });
+      return;
+    }
+    openGuestFromPayload(params);
+  }
+  function openGuestFromPayload(params){
     var shared=decodePayload(params.get("u")||params.get("d")||"");
     var account=accountBySlug(params.get("undangan")||"")||
       (shared&&shared.accountId?ACCOUNTS[shared.accountId]:null);
@@ -446,22 +542,17 @@
     if(account&&state().accounts[account.id]&&
        ((linkSlug&&state().accounts[account.id].links.some(function(l){ return l.slug===linkSlug; }))||
         (shared&&(parseInt(state().accounts[account.id].rev,10)||0)>(shared.rev||0)))){
-      /* dibuka di browser yang sama, atau statusnya berubah setelah link
-         dibuat (naik paket, disembunyikan, menunggu pembayaran): pakai
-         data terbaru supaya link lama benar-benar berhenti */
       var localDraft=state().accounts[account.id];
-      openGuestInvitation({kind:"account",id:account.id,draft:localDraft,localDraft:localDraft,
+      openGuestInvitation({kind:"account",id:account.id,accountId:account.id,draft:localDraft,localDraft:localDraft,
         guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
     }else if(localOrder&&shared&&(parseInt(localOrder.rev,10)||0)>(shared.rev||0)){
       openGuestInvitation({kind:"order",id:localOrder.id,draft:TK.orderDraftLike(localOrder),
         localDraft:localOrder,guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
     }else if(shared){
-      openGuestInvitation({kind:"shared",draft:shared,guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
+      openGuestInvitation({kind:"shared",draft:shared,guestName:guestName,linkSlug:linkSlug,countOpen:true},null);
     }else if(account&&state().accounts[account.id]){
-      /* isi terbawa gagal dibaca: tetap buka undangannya dengan nama tamu
-         dari alamat, jangan jatuhkan tamu ke landing tanpa nama */
       var fallback=state().accounts[account.id];
-      openGuestInvitation({kind:"account",id:account.id,draft:fallback,localDraft:fallback,
+      openGuestInvitation({kind:"account",id:account.id,accountId:account.id,draft:fallback,localDraft:fallback,
         guestName:guestName,linkSlug:linkSlug,countOpen:false},null);
     }
   }

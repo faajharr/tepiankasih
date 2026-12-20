@@ -7,7 +7,7 @@
 <meta name="description" content="Panel admin TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Admin TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-13">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-14">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
@@ -16,7 +16,6 @@
   <section id="admin" class="app-page" aria-labelledby="adminJudul">
     <nav class="app-bar wrap" aria-label="Navigasi Admin">
       <a class="app-back" href="../#beranda">← Beranda</a>
-      <a class="app-cross" href="dashboard.html">Dashboard User</a>
     </nav>
     <div class="wrap">
       <div class="admin-gate" id="adminLoginGate">
@@ -44,6 +43,7 @@
             <button class="btn terra" type="submit" id="adminLoginBtn">Masuk panel admin</button>
             <button class="btn ghost" type="button" id="adminGoogleBtn">Masuk dengan Google</button>
           </form>
+          <p class="admin-gate-note"><a href="masuk.html?lupa=1">Lupa kata sandi admin?</a></p>
           <a class="admin-gate-back" href="../#beranda">← Kembali ke Beranda</a>
         </div>
       </div>
@@ -82,28 +82,6 @@
       </div>
       <p class="lead">Panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan Kabar Kehadiran yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
 
-      <div class="pantau-card" id="pengaturanWaAdmin" style="margin-bottom:0">
-        <div class="pantau-head">
-          <div>
-            <h3>Pengaturan WhatsApp admin</h3>
-            <p>Nomor ini yang dibuka tombol Bantuan Admin di dashboard user dan tombol Kirim ke Admin di halaman utama. Nomor bisnis yang terpasang 0815-2846-9182.</p>
-          </div>
-        </div>
-        <form id="waAdminForm" style="margin-top:18px">
-          <div class="ud-link-form">
-            <div class="field"><label for="waAdminNumber">Nomor WhatsApp admin</label>
-              <input id="waAdminNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="0815-2846-9182"></div>
-            <button class="btn" type="submit">Simpan nomor</button>
-          </div>
-          <p class="wa-state belum" id="waAdminState" role="status"></p>
-          <div class="ud-tools-row">
-            <button class="mini-btn" type="button" id="waAdminClear">Kembalikan ke nomor bisnis</button>
-          </div>
-          <p class="ud-limit-note">Setelah disimpan, tombol Bantuan Admin di dashboard user langsung membuka WhatsApp ke nomor ini.</p>
-          <p class="pantau-status" id="waAdminStatus" role="status"></p>
-        </form>
-      </div>
-
       <div class="pantau-card" id="mitraAdmin" style="margin-bottom:0">
         <div class="pantau-head">
           <div>
@@ -130,7 +108,7 @@
         <div class="pantau-head">
           <div>
             <h3>Pantauan user &amp; undangan</h3>
-            <p>Lihat user yang sedang login, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, Kabar Kehadiran dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran di dashboard, pantauan ini ikut berubah.</p>
+            <p>Lihat user terdaftar, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, Kabar Kehadiran dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran di dashboard, pantauan ini ikut berubah.</p>
           </div>
           <button class="mini-btn" type="button" id="pantauRefresh">Perbarui pantauan</button>
         </div>
@@ -161,7 +139,7 @@
         <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
         <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
         <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk</span></div>
-        <div class="stat"><b id="statOpens">0</b><span>Link dibuka di perangkat ini</span></div>
+        <div class="stat"><b id="statOpens">0</b><span>Link dibuka tamu</span></div>
       </div>
 
       <div class="admin-card">
@@ -252,9 +230,9 @@
     <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/layanan.js?v=20261220-13"></script>
-<script src="js/data-bersama.js?v=20261220-13"></script>
-<script src="js/tamu.js?v=20261220-12"></script>
-<script src="js/admin.js?v=20261220-11"></script>
+<script src="js/layanan.js?v=20261220-14"></script>
+<script src="js/data-bersama.js?v=20261220-14"></script>
+<script src="js/tamu.js?v=20261220-14"></script>
+<script src="js/admin.js?v=20261220-14"></script>
 </body>
 </html>

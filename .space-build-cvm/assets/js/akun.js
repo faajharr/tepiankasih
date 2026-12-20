@@ -23,7 +23,8 @@
      langsung ke dashboard. */
   var sudahPunyaAkun=TK&&TK.currentAccount&&TK.currentAccount();
   var sesiBerlaku=layanan&&layanan.penggunaDariSesi&&layanan.penggunaDariSesi();
-  if(sudahPunyaAkun||sesiBerlaku){ keDashboard(); return; }
+  var sedangGantiSandi=layanan&&layanan.sedangGantiSandi&&layanan.sedangGantiSandi();
+  if((sudahPunyaAkun||sesiBerlaku)&&!sedangGantiSandi){ keDashboard(); return; }
 
   /* Template pilihan dari katalog tetap terbawa ke halaman ini,
      baik user daftar akun baru maupun masuk akun lama. */
@@ -71,6 +72,58 @@
     layanan.masukGoogle(alamatDashboard()).catch(function(err){
       sibuk(false);
       setStatus(err.message+" Sementara itu kamu bisa dibantu lewat WhatsApp admin 0815-2846-9182.");
+    });
+  });
+
+  /* Lupa kata sandi: tautan pemulihan dikirim ke email dan kembali
+     ke halaman ini untuk memasang kata sandi baru. */
+  var lupaBtn=document.getElementById("lupaSandiBtn");
+  if(lupaBtn) lupaBtn.addEventListener("click",function(){
+    var email=document.getElementById("masukEmailUser").value.trim();
+    if(!emailBenar.test(email)){
+      setStatus("Isi email akunmu dulu, lalu tekan Lupa kata sandi. Tautan pemulihannya dikirim ke email itu.");
+      document.getElementById("masukEmailUser").focus();
+      return;
+    }
+    sibuk(true);
+    setStatus("Mengirim tautan pemulihan ke "+email+"…");
+    layanan.lupaKataSandi(email,window.location.href.split("#")[0]).then(function(){
+      sibuk(false);
+      setStatus("Tautan pemulihan sudah dikirim ke "+email+". Buka tautan itu, lalu buat kata sandi baru di halaman ini.");
+    }).catch(function(err){
+      sibuk(false);
+      setStatus(err.message);
+    });
+  });
+  if(new URLSearchParams(window.location.search).get("lupa")==="1"&&lupaBtn){
+    setStatus("Isi email akunmu, lalu tekan Lupa kata sandi. Tautan pemulihannya dikirim ke email itu.");
+  }
+  var gantiForm=document.getElementById("gantiSandiForm");
+  if(gantiForm&&sedangGantiSandi){
+    gantiForm.hidden=false;
+    var masukFormEl=document.getElementById("masukForm");
+    if(masukFormEl) masukFormEl.hidden=true;
+    if(lupaBtn) lupaBtn.hidden=true;
+    setTextAkun("Buat kata sandi baru untuk akunmu.");
+    document.getElementById("sandiBaruUser").focus();
+  }
+  function setTextAkun(teks){
+    var judul=document.getElementById("akunTitle");
+    if(judul) judul.textContent="Buat kata sandi baru";
+    setStatus(teks);
+  }
+  if(gantiForm) gantiForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var sandi=document.getElementById("sandiBaruUser").value;
+    if(sandi.length<6){ setStatus("Kata sandi baru minimal 6 karakter ya."); return; }
+    sibuk(true);
+    setStatus("Menyimpan kata sandi baru…");
+    layanan.gantiKataSandi(sandi).then(function(){
+      setStatus("Kata sandi baru tersimpan. Dashboard undanganmu sedang dibuka.");
+      keDashboard();
+    }).catch(function(err){
+      sibuk(false);
+      setStatus(err.message+" Minta tautan pemulihan baru lewat Lupa kata sandi bila tautannya sudah kedaluwarsa.");
     });
   });
 

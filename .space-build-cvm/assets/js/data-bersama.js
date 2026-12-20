@@ -985,9 +985,17 @@
        undangan tetap terbuka dengan nama tamu yang benar, bukan landing
        polos tanpa nama. */
     var plain=!link||link.plain||!link.name;
+    if(slugUndangan){
+      /* Link resmi pendek: isi undangan dibaca dari database saat
+         tamu membukanya, jadi selalu yang terbaru dan link lama
+         berhenti begitu undangan disembunyikan atau masa aktif habis. */
+      var resmi=pageBaseUrl()+"?undangan="+encodeURIComponent(slugUndangan);
+      if(!plain) resmi+="&nama="+encodeURIComponent(link.name)+
+        (link.slug?"&tamu="+encodeURIComponent(link.slug):"");
+      return resmi;
+    }
     var url=pageBaseUrl()+"?u="+encodePayload(draft,plain?"":link.name,plain?"":link.slug,slugUndangan);
     if(!plain) url+="&nama="+encodeURIComponent(link.name);
-    if(slugUndangan) url+="&undangan="+encodeURIComponent(slugUndangan);
     if(!plain&&link.slug) url+="&tamu="+encodeURIComponent(link.slug);
     return url;
   }
@@ -1349,7 +1357,7 @@
   function helpKindLabel(kind){ return kind==="terima-jadi"?"Minta dibantu sampai jadi":"Tanya cara pakai"; }
   function guestRows(account,draft){
     var active=activeInfo(draft);
-    var rows=[["Nama tamu","Link khusus","Dibuka di browser ini","Terakhir dibuka","Teks WhatsApp siap kirim",
+    var rows=[["Nama tamu","Link khusus","Dibuka tamu (kali)","Terakhir dibuka","Teks WhatsApp siap kirim",
       "Masa aktif","Mulai aktif","Berakhir","Sisa masa aktif"]];
     var habis=isActiveExpired(draft);
     draft.links.forEach(function(link){
@@ -1373,6 +1381,127 @@
     return draft.rsvp.map(function(r){
       return [namaUndangan,r.name,labels[r.status]||r.status,r.partySize||1,r.createdAt?formatDateTime(r.createdAt):"",r.message,r.hidden?"Disembunyikan":"Tampil"];
     });
+  }
+
+  /* ---------- data dari database ----------
+     Baris undangan, tamu, kabar, bantuan, pembayaran, dan tindakan
+     tamu dari database diubah jadi bentuk draft yang sama dengan
+     yang dipakai dashboard, admin, dan undangan tamu. Database yang
+     jadi sumber kebenaran; salinan di perangkat ini hanya cadangan
+     tampilan supaya halaman tetap cepat dibuka. */
+  function draftDariBaris(row,extra){
+    extra=extra||{};
+    var tpl=templateById(row&&row.template_id);
+    var akunPalsu={defaultDraft:blankDraft()};
+    var pembayaran=Array.isArray(extra.pembayaran)?extra.pembayaran:[];
+    var lunas=pembayaran.filter(function(x){ return x.status==="lunas"; });
+    var terakhir=pembayaran.slice().sort(function(a,b){
+      return String(b.created_at||"").localeCompare(String(a.created_at||""));
+    })[0];
+    var wishlist={},hadiah=[];
+    (extra.tindakan||[]).forEach(function(t){
+      if(t.kind==="kado"&&t.item) wishlist[String(t.item).slice(0,120)]=cleanStr(t.nama,120);
+      if(t.kind==="hadiah"&&t.nama) hadiah.push({name:cleanStr(t.nama,120),at:String(t.created_at||"")});
+    });
+    var kabar=(extra.kabar||[]).slice().sort(function(a,b){
+      return String(b.created_at||"").localeCompare(String(a.created_at||""));
+    });
+    /* satu nama satu kabar terbaru, kiriman ulang tidak dobel */
+    var terlihat={},rsvp=[];
+    kabar.forEach(function(k){
+      var kunci=String(k.nama||"").trim().toLowerCase();
+      if(!kunci||terlihat[kunci]) return;
+      terlihat[kunci]=true;
+      rsvp.push({id:String(k.id),name:String(k.nama).slice(0,120),
+        status:["ya","ragu","tidak"].indexOf(k.status)>=0?k.status:"ragu",
+        message:cleanStr(k.pesan,600),hidden:!!k.hidden,
+        partySize:Math.min(20,Math.max(1,parseInt(k.party_size,10)||1)),
+        createdAt:String(k.created_at||"")});
+    });
+    var d=normalizeDraft(akunPalsu,{
+      templateId:tpl.id,package:row.paket,content:row.content||{},
+      colors:row.colors||{},gallery:Array.isArray(row.gallery)?row.gallery:[],
+      payment:row.payment,published:!!row.published,
+      activeStartedAt:row.active_started_at||"",activeEndsAt:row.active_ends_at||"",
+      activePackageMonths:packageActiveMonths(row.paket),
+      activePendingUpgrade:row.payment!=="dibayar"&&!!row.active_started_at,
+      mitraId:row.mitra_id||"",opens:parseInt(row.opens,10)||0,
+      links:(extra.tamu||[]).map(function(t){
+        return {id:String(t.id),name:t.nama,slug:t.slug,
+          createdAt:String(t.created_at||""),opens:parseInt(t.opens,10)||0,
+          lastOpenedAt:String(t.last_opened_at||"")};
+      }),
+      rsvp:rsvp,wishlistChosen:wishlist,giftConfirmations:hadiah,
+      helpMessages:(extra.bantuan||[]).map(function(h){
+        return {id:String(h.id),kind:h.kind,message:h.message,
+          createdAt:String(h.created_at||""),reply:h.reply||"",
+          repliedAt:String(h.replied_at||"")};
+      }),
+      paymentMethod:(terakhir&&terakhir.metode)||"Transfer bank",
+      paidAmount:lunas.reduce(function(sum,x){ return sum+(parseInt(x.jumlah,10)||0); },0),
+      paidPackage:lunas.length?lunas[lunas.length-1].paket:"",
+      onboarded:true,templateChosen:true
+    });
+    d.serverId=row.id||"";
+    d.serverSlug=row.slug||"";
+    d.serverUpdatedAt=String(row.updated_at||"");
+    return d;
+  }
+  /* Pasang akun + draft dari database tanpa mengubah sesi masuk.
+     Isian khusus perangkat ini (sudah melengkapi data, pilihan
+     template, teks bagikan) dipertahankan. */
+  function pasangAkunServer(info,draftServer){
+    if(!info||!info.id) return null;
+    var id=String(info.id);
+    var lama=state.accounts[id];
+    if(!ACCOUNTS[id]) buatAkun(id,info);
+    else{
+      if(info.name) ACCOUNTS[id].name=String(info.name).slice(0,120);
+      if(info.email) ACCOUNTS[id].email=String(info.email).slice(0,160);
+      ACCOUNTS[id].initial=(ACCOUNTS[id].name.trim().charAt(0)||"T").toUpperCase();
+    }
+    if(info.slug) ACCOUNTS[id].slug=String(info.slug);
+    if(info.createdAt) ACCOUNTS[id].createdAt=String(info.createdAt);
+    if(draftServer){
+      if(lama){
+        draftServer.onboarded=!!(lama.onboarded||draftServer.onboarded);
+        draftServer.templateChosen=!!(lama.templateChosen||draftServer.templateChosen);
+        draftServer.registrantRole=lama.registrantRole||draftServer.registrantRole||"";
+        draftServer.shareTextTemplate=lama.shareTextTemplate||"";
+        if(!draftServer.mitraId&&lama.mitraId) draftServer.mitraId=lama.mitraId;
+      }
+      state.accounts[id]=draftServer;
+    }else if(!state.accounts[id]){
+      state.accounts[id]=clone(ACCOUNTS[id].defaultDraft);
+    }
+    state.profiles[id]={name:ACCOUNTS[id].name,email:ACCOUNTS[id].email,slug:ACCOUNTS[id].slug};
+    saveState();
+    return ACCOUNTS[id];
+  }
+  /* Pesanan form dari database menggantikan antrean lokal yang sama,
+     supaya admin melihat pesanan asli dari perangkat mana pun. */
+  function pasangPesananServer(rows){
+    var dariServer=(rows||[]).map(function(r){
+      var tpl=templateById(r.template_id);
+      var order=normalizeOrder({id:String(r.id),source:"form",
+        pemesan:r.pemesan,kontak:r.kontak,pria:r.pria,wanita:r.wanita,
+        package:r.paket,templateId:tpl.id,tanggal:r.tanggal||"",kota:r.kota,
+        catatan:r.catatan,mitraId:r.mitra_id||"",payment:"belum",
+        published:false,createdAt:String(r.created_at||"")});
+      if(order){ order.serverStatus=r.status||"baru"; order.server=true; }
+      return order;
+    }).filter(Boolean);
+    var kunci=function(o){
+      return [o.pemesan,o.kontak,o.pria,o.wanita,o.templateId,o.tanggal].join("|").toLowerCase();
+    };
+    var kunciServer={};
+    dariServer.forEach(function(o){ kunciServer[kunci(o)]=true; });
+    var lokal=state.orders.filter(function(o){
+      return !o.server&&!(o.source==="form"&&kunciServer[kunci(o)]);
+    });
+    state.orders=dariServer.concat(lokal);
+    saveState();
+    return dariServer.length;
   }
 
   /* ---------- jembatan antarhalaman: satu data yang sama ---------- */
@@ -1401,6 +1530,8 @@
     get saveFailed(){ return saveFailed; },
     saveState:saveState,currentAccount:currentAccount,currentDraft:currentDraft,
     daftarkanAkun:daftarkanAkun,keluarAkun:keluarAkun,blankDraft:blankDraft,
+    draftDariBaris:draftDariBaris,pasangAkunServer:pasangAkunServer,
+    pasangPesananServer:pasangPesananServer,
     clone:clone,esc:esc,slugify:slugify,validHex:validHex,normalizeHex:normalizeHex,
     contrastColor:contrastColor,applyColors:applyColors,ornamentSVG:ornamentSVG,
     formatDate:formatDate,formatTime:formatTime,formatDateTime:formatDateTime,
@@ -1496,15 +1627,8 @@
       return guestUrl("",orderDraftLike(order),
         order.links.length?order.links[0]:{name:"Bapak/Ibu/Saudara/i",slug:"tamu"});
     },
-    getAdminWhatsapp:function(){ return (state.settings&&state.settings.adminWhatsapp)||"6281528469182"; },
-    setAdminWhatsapp:function(value){
-      var number=normalizeWhatsapp(value);
-      if(value&&String(value).trim()&&!number) return null;
-      /* dikosongkan berarti kembali ke nomor WhatsApp bisnis */
-      state.settings.adminWhatsapp=number||"6281528469182";
-      saveState();
-      if(currentAccount()) renderDashboard();
-      return state.settings.adminWhatsapp;
+    getAdminWhatsapp:function(){
+      return (window.TepianKasihLayanan&&window.TepianKasihLayanan.whatsappAdmin)||"6281528469182";
     },
     resetAll:function(){
       try{

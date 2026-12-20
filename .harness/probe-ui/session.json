@@ -2,7 +2,7 @@
   "schema_version": "hatch.probe_ui_session.v1",
   "socket": "/home/hatch/workspace/ts-spaces/tepiankasih-website-admin-html/.harness/probe-ui/sock",
   "slug": "tepiankasih-website-admin-html",
-  "url": "https://artifact-capture.invalid/spaces/v2/hatch-audit-2fd7bde9-ccfa-4129-943b-1947e173b52b/",
-  "audit_session_id": "f0fcb551-584f-4fa3-aa7a-2caa68a1ed10",
-  "pid": 6740
+  "url": "https://artifact-capture.invalid/spaces/v2/hatch-audit-b3a6003e-8289-421d-ab09-3f7165416cc7/",
+  "audit_session_id": "bbec0164-1a50-4760-b055-ffb3215f26ca",
+  "pid": 8460
 }

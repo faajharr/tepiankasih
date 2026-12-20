@@ -131,6 +131,7 @@
     opt.textContent = t.nama + " · " + t.paket;
     opt.dataset.paket = t.paket;
     opt.dataset.nama = t.nama;
+    opt.dataset.id = t.id;
     opt.dataset.tanpaWajah = t.tanpaWajah ? "1" : "";
     opt.dataset.baseText = opt.textContent;
     tplSelect.appendChild(opt);
@@ -624,28 +625,63 @@
       result.scrollIntoView({behavior:"smooth", block:"nearest"});
       return true;
     }
-    if(simpan) try{
+    if(simpan){
       var optTpl = tplSelect.options[tplSelect.selectedIndex];
       var pesanan = {
         pemesan: val("fNama"), kontak: val("fKontak"), pria: val("fPria"), wanita: val("fWanita"),
         tanggal: tgl, kota: val("fKota"), catatan: val("fCatatan"),
         mitraId: window.TepianKasihLayanan ? window.TepianKasihLayanan.bersihMitraId(val("fMitraId")) : "",
         paket: optTpl ? optTpl.dataset.paket : paketTerpilih(),
+        templateId: optTpl ? (optTpl.dataset.id || "") : "",
         templateNama: optTpl ? optTpl.dataset.nama : "",
         templatePaket: optTpl ? optTpl.dataset.paket : ""
       };
-      var antre = JSON.parse(localStorage.getItem("tepiankasih-pesanan-form-v1") || "[]");
-      if(!Array.isArray(antre)) antre = [];
-      antre.push(pesanan);
-      localStorage.setItem("tepiankasih-pesanan-form-v1", JSON.stringify(antre.slice(-20)));
-      document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
       tandaPesananTerakhir=resultText.value;
-    }catch(err){}
+      kirimPesananKeDatabase(pesanan);
+    }
     result.classList.add("show");
-    if(simpan) copyStatus.textContent = "";
     pesananSudahDibuat=true;
     if(simpan) result.scrollIntoView({behavior:"smooth", block:"nearest"});
     return true;
+  }
+  /* Pesanan form dicatat ke database admin. Bila jaringan gagal,
+     pesanan tetap bisa dikirim lewat WhatsApp dan antrean lokal
+     jadi cadangan supaya tidak hilang. */
+  function kirimPesananKeDatabase(pesanan){
+    var layanan = window.TepianKasihLayanan;
+    function antreLokal(){
+      try{
+        var antre = JSON.parse(localStorage.getItem("tepiankasih-pesanan-form-v1") || "[]");
+        if(!Array.isArray(antre)) antre = [];
+        antre.push(pesanan);
+        localStorage.setItem("tepiankasih-pesanan-form-v1", JSON.stringify(antre.slice(-20)));
+        document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
+      }catch(err){}
+    }
+    if(!layanan || !layanan.supabaseSiap()){ antreLokal(); return; }
+    var baris = {
+      pemesan: pesanan.pemesan, kontak: pesanan.kontak,
+      pria: pesanan.pria, wanita: pesanan.wanita,
+      template_id: pesanan.templateId || "", paket: pesanan.paket,
+      tanggal: pesanan.tanggal || null, kota: pesanan.kota,
+      catatan: pesanan.catatan,
+      mitra_id: pesanan.mitraId || null, status: "baru"
+    };
+    copyStatus.textContent = "Mencatat pesananmu\u2026";
+    layanan.simpanBaris("pesanan", baris).then(function(){
+      copyStatus.textContent = "Pesananmu tercatat \u2713 Kirim juga teksnya ke WhatsApp admin supaya langsung dibalas.";
+    }).catch(function(){
+      if(!baris.mitra_id){ antreLokal();
+        copyStatus.textContent = "Pesanan belum tercatat otomatis. Kirim teksnya ke WhatsApp admin ya.";
+        return; }
+      baris.mitra_id = null;
+      layanan.simpanBaris("pesanan", baris).then(function(){
+        copyStatus.textContent = "Pesananmu tercatat \u2713 ID mitra tidak dikenal, sebutkan ID mitramu di WhatsApp admin.";
+      }).catch(function(){
+        antreLokal();
+        copyStatus.textContent = "Pesanan belum tercatat otomatis. Kirim teksnya ke WhatsApp admin ya.";
+      });
+    });
   }
   form.addEventListener("submit", function(e){
     e.preventDefault();

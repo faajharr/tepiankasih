@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="description" content="TepianKasih, studio undangan digital bernapas Melayu. Sembilan template termasuk Koleksi Tanpa Wajah, tautan nama tamu, Kabar Kehadiran, amplop digital &amp; QRIS, rekap Kabar Kehadiran, dan daftar kado.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TepianKasih">
+<meta property="og:title" content="TepianKasih: Undangan Digital Melayu">
+<meta property="og:description" content="Undangan pernikahan digital bernapas Melayu: sembilan template termasuk Koleksi Tanpa Wajah, Link Khusus nama tamu, Kabar Kehadiran, dan amplop digital. Mulai Rp49.000, masa aktif berlaku setelah pembayaran.">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" data-hatch-href="assets/favicon.svg">
 <title>TepianKasih: Undangan Digital Melayu</title>
 
@@ -2113,12 +2118,12 @@ body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38
 .mitra-komisi-tabel{margin-top:28px;border:1px solid rgba(231,214,174,.4);border-radius:22px;
   background:rgba(251,247,236,.07);padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 42px -28px rgba(0,0,0,.8)}
 .mitra-komisi-tabel h3{color:#fffaf0;font-size:1.55rem}
-.mitra-komisi-tabel p{color:#c4cbb0;margin:8px 0 18px}
+.mitra-komisi-tabel p{color:#e3ead2;margin:8px 0 18px}
 .mitra-komisi-tabel ul,.mitra-paket-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .mitra-komisi-tabel li,.mitra-paket-list li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   border-top:1px solid rgba(231,214,174,.28);padding-top:12px}
 .mitra-komisi-tabel li:first-child,.mitra-paket-list li:first-child{border-top:0;padding-top:0}
-.mitra-komisi-tabel li span:nth-child(2),.mitra-paket-list li span:nth-child(2){color:#c4cbb0}
+.mitra-komisi-tabel li span:nth-child(2),.mitra-paket-list li span:nth-child(2){color:#e3ead2}
 .mitra-komisi-tabel li b,.mitra-paket-list li b{margin-left:auto;font-family:var(--serif);
   font-weight:400;font-size:1.3rem;color:#fffaf0;white-space:nowrap}
 .mitra-paket-list li span:nth-child(2){color:var(--muted)}
@@ -2130,7 +2135,7 @@ body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38
 .mitra-langkah li>span{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;
   border:1.5px solid var(--emas);color:var(--emas-soft);font-family:var(--serif);font-size:1.05rem}
 .mitra-langkah b{display:block;color:#fffaf0;line-height:1.35}
-.mitra-langkah small{display:block;color:#c4cbb0;line-height:1.5;margin-top:3px}
+.mitra-langkah small{display:block;color:#e3ead2;line-height:1.5;margin-top:3px}
 
 .mitra-gate-card{background:#fffdf6;color:var(--ink);border:1px solid rgba(185,146,76,.6);
   border-radius:26px;padding:clamp(24px,4vw,38px);
@@ -2337,6 +2342,11 @@ a.nav-login{text-decoration:none}
   .mitra-gate-grid{grid-template-columns:1fr}
   .mitra-gate-card{order:-1}
 }
+
+/* lupa kata sandi di halaman masuk */
+.login-lupa{background:none;border:0;padding:6px 2px;font:inherit;font-weight:700;
+  color:#9c452c;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.login-lupa:hover{color:#7c3520}
 
 </style>
 </head>
@@ -5002,6 +5012,11 @@ ${v}`;
     };
     if (sesi.access_token) {
       simpanSesi(sesi);
+      if (q.get("type") === "recovery") {
+        try {
+          localStorage.setItem("tepiankasih-ganti-sandi-v1", "1");
+        } catch (e) {}
+      }
       try {
         history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch (e) {}
@@ -5036,6 +5051,35 @@ ${v}`;
     }).catch(function () {}) : Promise.resolve();
     return janji.then(function () {
       simpanSesi(null);
+    });
+  }
+  function lupaKataSandi(email, alamatKembali) {
+    var kembali = alamatKembali || window.location.href;
+    return sbFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(kembali), {
+      method: "POST",
+      body: {
+        email: email
+      }
+    });
+  }
+  function sedangGantiSandi() {
+    try {
+      return localStorage.getItem("tepiankasih-ganti-sandi-v1") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function gantiKataSandi(password) {
+    return sbFetch("/auth/v1/user", {
+      method: "PUT",
+      body: {
+        password: password
+      }
+    }).then(function (hasil) {
+      try {
+        localStorage.removeItem("tepiankasih-ganti-sandi-v1");
+      } catch (e) {}
+      return hasil;
     });
   }
   function terjemahGalat(pesan, status) {
@@ -5166,10 +5210,10 @@ ${v}`;
   function riwayatPencairan(kode) {
     return ambilBaris("permintaan_pencairan", "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
   }
-  function kirimPesanAdmin(userId, pesan) {
+  function kirimPesanAdmin(userId, pesan, kind) {
     return simpanBaris("pesan_bantuan", {
       user_id: userId || null,
-      kind: "tanya",
+      kind: kind === "terima-jadi" ? "terima-jadi" : "tanya",
       message: String(pesan || "").slice(0, 900)
     });
   }
@@ -5209,6 +5253,30 @@ ${v}`;
   }
   function ambilBaris(tabel, query) {
     return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""));
+  }
+  function hapusBaris(tabel, query) {
+    return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""), {
+      method: "DELETE",
+      headers: {
+        "Prefer": "return=representation"
+      }
+    });
+  }
+  function rpc(nama, args) {
+    return sbFetch("/rest/v1/rpc/" + nama, {
+      method: "POST",
+      body: args || {}
+    });
+  }
+  function undanganSaya(userId) {
+    return ambilBaris("undangan", "user_id=eq." + encodeURIComponent(userId) + "&select=*&limit=1").then(function (rows) {
+      return rows && rows[0] ? rows[0] : null;
+    });
+  }
+  function undanganDariSlug(slug) {
+    return ambilBaris("undangan", "slug=eq." + encodeURIComponent(slug) + "&select=*&limit=1").then(function (rows) {
+      return rows && rows[0] ? rows[0] : null;
+    });
   }
   function barisUndangan(draft, userId, slug) {
     return {
@@ -5256,6 +5324,9 @@ ${v}`;
     masukFormulir: masukFormulir,
     masukGoogle: masukGoogle,
     tangkapSesiDariUrl: tangkapSesiDariUrl,
+    lupaKataSandi: lupaKataSandi,
+    sedangGantiSandi: sedangGantiSandi,
+    gantiKataSandi: gantiKataSandi,
     keluar: keluar,
     sesiTersimpan: sesiTersimpan,
     penggunaDariSesi: penggunaDariSesi,
@@ -5274,6 +5345,10 @@ ${v}`;
     simpanBaris: simpanBaris,
     ubahBaris: ubahBaris,
     ambilBaris: ambilBaris,
+    hapusBaris: hapusBaris,
+    rpc: rpc,
+    undanganSaya: undanganSaya,
+    undanganDariSlug: undanganDariSlug,
     barisUndangan: barisUndangan,
     barisPembayaran: barisPembayaran
   };
@@ -6691,9 +6766,13 @@ ${v}`;
   }
   function guestUrl(slugUndangan, draft, link) {
     var plain = !link || link.plain || !link.name;
+    if (slugUndangan) {
+      var resmi = pageBaseUrl() + "?undangan=" + encodeURIComponent(slugUndangan);
+      if (!plain) resmi += "&nama=" + encodeURIComponent(link.name) + (link.slug ? "&tamu=" + encodeURIComponent(link.slug) : "");
+      return resmi;
+    }
     var url = pageBaseUrl() + "?u=" + encodePayload(draft, plain ? "" : link.name, plain ? "" : link.slug, slugUndangan);
     if (!plain) url += "&nama=" + encodeURIComponent(link.name);
-    if (slugUndangan) url += "&undangan=" + encodeURIComponent(slugUndangan);
     if (!plain && link.slug) url += "&tamu=" + encodeURIComponent(link.slug);
     return url;
   }
@@ -7061,7 +7140,7 @@ ${v}`;
   }
   function guestRows(account, draft) {
     var active = activeInfo(draft);
-    var rows = [["Nama tamu", "Link khusus", "Dibuka di browser ini", "Terakhir dibuka", "Teks WhatsApp siap kirim", "Masa aktif", "Mulai aktif", "Berakhir", "Sisa masa aktif"]];
+    var rows = [["Nama tamu", "Link khusus", "Dibuka tamu (kali)", "Terakhir dibuka", "Teks WhatsApp siap kirim", "Masa aktif", "Mulai aktif", "Berakhir", "Sisa masa aktif"]];
     var habis = isActiveExpired(draft);
     draft.links.forEach(function (link) {
       var terkunci = !linkAllowed(draft, link);
@@ -7080,6 +7159,168 @@ ${v}`;
     return draft.rsvp.map(function (r) {
       return [namaUndangan, r.name, labels[r.status] || r.status, r.partySize || 1, r.createdAt ? formatDateTime(r.createdAt) : "", r.message, r.hidden ? "Disembunyikan" : "Tampil"];
     });
+  }
+  function draftDariBaris(row, extra) {
+    extra = extra || {};
+    var tpl = templateById(row && row.template_id);
+    var akunPalsu = {
+      defaultDraft: blankDraft()
+    };
+    var pembayaran = Array.isArray(extra.pembayaran) ? extra.pembayaran : [];
+    var lunas = pembayaran.filter(function (x) {
+      return x.status === "lunas";
+    });
+    var terakhir = pembayaran.slice().sort(function (a, b) {
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    })[0];
+    var wishlist = {},
+      hadiah = [];
+    (extra.tindakan || []).forEach(function (t) {
+      if (t.kind === "kado" && t.item) wishlist[String(t.item).slice(0, 120)] = cleanStr(t.nama, 120);
+      if (t.kind === "hadiah" && t.nama) hadiah.push({
+        name: cleanStr(t.nama, 120),
+        at: String(t.created_at || "")
+      });
+    });
+    var kabar = (extra.kabar || []).slice().sort(function (a, b) {
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    });
+    var terlihat = {},
+      rsvp = [];
+    kabar.forEach(function (k) {
+      var kunci = String(k.nama || "").trim().toLowerCase();
+      if (!kunci || terlihat[kunci]) return;
+      terlihat[kunci] = true;
+      rsvp.push({
+        id: String(k.id),
+        name: String(k.nama).slice(0, 120),
+        status: ["ya", "ragu", "tidak"].indexOf(k.status) >= 0 ? k.status : "ragu",
+        message: cleanStr(k.pesan, 600),
+        hidden: !!k.hidden,
+        partySize: Math.min(20, Math.max(1, parseInt(k.party_size, 10) || 1)),
+        createdAt: String(k.created_at || "")
+      });
+    });
+    var d = normalizeDraft(akunPalsu, {
+      templateId: tpl.id,
+      package: row.paket,
+      content: row.content || {},
+      colors: row.colors || {},
+      gallery: Array.isArray(row.gallery) ? row.gallery : [],
+      payment: row.payment,
+      published: !!row.published,
+      activeStartedAt: row.active_started_at || "",
+      activeEndsAt: row.active_ends_at || "",
+      activePackageMonths: packageActiveMonths(row.paket),
+      activePendingUpgrade: row.payment !== "dibayar" && !!row.active_started_at,
+      mitraId: row.mitra_id || "",
+      opens: parseInt(row.opens, 10) || 0,
+      links: (extra.tamu || []).map(function (t) {
+        return {
+          id: String(t.id),
+          name: t.nama,
+          slug: t.slug,
+          createdAt: String(t.created_at || ""),
+          opens: parseInt(t.opens, 10) || 0,
+          lastOpenedAt: String(t.last_opened_at || "")
+        };
+      }),
+      rsvp: rsvp,
+      wishlistChosen: wishlist,
+      giftConfirmations: hadiah,
+      helpMessages: (extra.bantuan || []).map(function (h) {
+        return {
+          id: String(h.id),
+          kind: h.kind,
+          message: h.message,
+          createdAt: String(h.created_at || ""),
+          reply: h.reply || "",
+          repliedAt: String(h.replied_at || "")
+        };
+      }),
+      paymentMethod: terakhir && terakhir.metode || "Transfer bank",
+      paidAmount: lunas.reduce(function (sum, x) {
+        return sum + (parseInt(x.jumlah, 10) || 0);
+      }, 0),
+      paidPackage: lunas.length ? lunas[lunas.length - 1].paket : "",
+      onboarded: true,
+      templateChosen: true
+    });
+    d.serverId = row.id || "";
+    d.serverSlug = row.slug || "";
+    d.serverUpdatedAt = String(row.updated_at || "");
+    return d;
+  }
+  function pasangAkunServer(info, draftServer) {
+    if (!info || !info.id) return null;
+    var id = String(info.id);
+    var lama = state.accounts[id];
+    if (!ACCOUNTS[id]) buatAkun(id, info);else {
+      if (info.name) ACCOUNTS[id].name = String(info.name).slice(0, 120);
+      if (info.email) ACCOUNTS[id].email = String(info.email).slice(0, 160);
+      ACCOUNTS[id].initial = (ACCOUNTS[id].name.trim().charAt(0) || "T").toUpperCase();
+    }
+    if (info.slug) ACCOUNTS[id].slug = String(info.slug);
+    if (info.createdAt) ACCOUNTS[id].createdAt = String(info.createdAt);
+    if (draftServer) {
+      if (lama) {
+        draftServer.onboarded = !!(lama.onboarded || draftServer.onboarded);
+        draftServer.templateChosen = !!(lama.templateChosen || draftServer.templateChosen);
+        draftServer.registrantRole = lama.registrantRole || draftServer.registrantRole || "";
+        draftServer.shareTextTemplate = lama.shareTextTemplate || "";
+        if (!draftServer.mitraId && lama.mitraId) draftServer.mitraId = lama.mitraId;
+      }
+      state.accounts[id] = draftServer;
+    } else if (!state.accounts[id]) {
+      state.accounts[id] = clone(ACCOUNTS[id].defaultDraft);
+    }
+    state.profiles[id] = {
+      name: ACCOUNTS[id].name,
+      email: ACCOUNTS[id].email,
+      slug: ACCOUNTS[id].slug
+    };
+    saveState();
+    return ACCOUNTS[id];
+  }
+  function pasangPesananServer(rows) {
+    var dariServer = (rows || []).map(function (r) {
+      var tpl = templateById(r.template_id);
+      var order = normalizeOrder({
+        id: String(r.id),
+        source: "form",
+        pemesan: r.pemesan,
+        kontak: r.kontak,
+        pria: r.pria,
+        wanita: r.wanita,
+        package: r.paket,
+        templateId: tpl.id,
+        tanggal: r.tanggal || "",
+        kota: r.kota,
+        catatan: r.catatan,
+        mitraId: r.mitra_id || "",
+        payment: "belum",
+        published: false,
+        createdAt: String(r.created_at || "")
+      });
+      if (order) {
+        order.serverStatus = r.status || "baru";
+        order.server = true;
+      }
+      return order;
+    }).filter(Boolean);
+    var kunci = function (o) {
+      return [o.pemesan, o.kontak, o.pria, o.wanita, o.templateId, o.tanggal].join("|").toLowerCase();
+    };
+    var kunciServer = {};
+    dariServer.forEach(function (o) {
+      kunciServer[kunci(o)] = true;
+    });
+    var lokal = state.orders.filter(function (o) {
+      return !o.server && !(o.source === "form" && kunciServer[kunci(o)]);
+    });
+    state.orders = dariServer.concat(lokal);
+    saveState();
+    return dariServer.length;
   }
   var dashboardRenderer = null;
   var guestOpener = null;
@@ -7122,6 +7363,9 @@ ${v}`;
     daftarkanAkun: daftarkanAkun,
     keluarAkun: keluarAkun,
     blankDraft: blankDraft,
+    draftDariBaris: draftDariBaris,
+    pasangAkunServer: pasangAkunServer,
+    pasangPesananServer: pasangPesananServer,
     clone: clone,
     esc: esc,
     slugify: slugify,
@@ -7313,15 +7557,7 @@ ${v}`;
       });
     },
     getAdminWhatsapp: function () {
-      return state.settings && state.settings.adminWhatsapp || "6281528469182";
-    },
-    setAdminWhatsapp: function (value) {
-      var number = normalizeWhatsapp(value);
-      if (value && String(value).trim() && !number) return null;
-      state.settings.adminWhatsapp = number || "6281528469182";
-      saveState();
-      if (currentAccount()) renderDashboard();
-      return state.settings.adminWhatsapp;
+      return window.TepianKasihLayanan && window.TepianKasihLayanan.whatsappAdmin || "6281528469182";
     },
     resetAll: function () {
       try {
@@ -7566,18 +7802,33 @@ ${v}`;
       });
     } else if (action === "pilih-kado") {
       var kado = btn.getAttribute("data-kado");
-      if (localRef && localRef.draft) {
-        localRef.draft.wishlistChosen[kado] = localRef.guestName || "Tamu";
+      var namaKado = guestContext && guestContext.guestName || "Tamu undangan";
+      draft.wishlistChosen = draft.wishlistChosen || {};
+      draft.wishlistChosen[kado] = namaKado;
+      if (localRef && localRef.draft && localRef.draft !== draft) {
+        localRef.draft.wishlistChosen[kado] = namaKado;
         saveState();
         if (currentDraft() === localRef.draft) renderDynamic();
-        refreshGuestSections();
-        setText(statusId, "Kado “" + kado + "” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama.");
-      } else {
-        setText(statusId, "Pilihan kado belum tercatat. Sampaikan pilihanmu langsung ke mempelai ya.");
       }
+      refreshGuestSections();
+      setText(statusId, "Mencatat pilihan kado “" + kado + "”…");
+      if (guestContext && guestContext.kind === "demo") {
+        setText(statusId, "Ini pratinjau: di undangan asli, kado yang kamu pilih ditandai supaya tamu lain tidak memilih yang sama.");
+        return;
+      }
+      kirimTindakanKeDatabase("kado", kado, namaKado).then(function (tercatat) {
+        setText(statusId, tercatat ? "Kado “" + kado + "” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama." : "Pilihan kado belum tercatat. Sampaikan pilihanmu langsung ke mempelai ya.");
+      });
     } else if (action === "konfirmasi-hadiah") {
-      if (localRef && localRef.draft) {
-        var nama = localRef.guestName || "Tamu";
+      var nama = guestContext && guestContext.guestName || "Tamu undangan";
+      draft.giftConfirmations = draft.giftConfirmations || [];
+      if (!draft.giftConfirmations.some(function (g) {
+        return g.name === nama;
+      })) draft.giftConfirmations.push({
+        name: nama,
+        at: new Date().toISOString()
+      });
+      if (localRef && localRef.draft && localRef.draft !== draft) {
         if (!localRef.draft.giftConfirmations.some(function (g) {
           return g.name === nama;
         })) localRef.draft.giftConfirmations.push({
@@ -7585,11 +7836,15 @@ ${v}`;
           at: new Date().toISOString()
         });
         saveState();
-        __tunnel.setAttr(btn, "aria-pressed", "true");
-        setText(statusId, "Terima kasih, konfirmasi kirim hadiahmu tercatat ✓");
-      } else {
-        setText(statusId, "Terima kasih. Sampaikan juga konfirmasinya langsung ke mempelai ya.");
       }
+      __tunnel.setAttr(btn, "aria-pressed", "true");
+      if (guestContext && guestContext.kind === "demo") {
+        setText(statusId, "Ini pratinjau: di undangan asli, konfirmasi kirim hadiahmu tercatat untuk mempelai.");
+        return;
+      }
+      kirimTindakanKeDatabase("hadiah", "", nama).then(function (tercatat) {
+        setText(statusId, tercatat ? "Terima kasih, konfirmasi kirim hadiahmu tercatat \u2713" : "Terima kasih. Sampaikan juga konfirmasinya langsung ke mempelai ya.");
+      });
     } else if (action === "gulir") {
       if (gulirTimer) {
         stopGulir();
@@ -7709,6 +7964,14 @@ ${v}`;
     guestOverlay.hidden = false;
     guestOverlay.scrollTop = 0;
     __tunnel.setStyle(document.body, "overflow", "hidden");
+    if (context.countOpen && !reasonAwal && !context.preview && context.kind !== "demo") {
+      var layananBuka = window.TepianKasihLayanan;
+      var slugBuka = context.serverSlug || new URLSearchParams(window.location.search).get("undangan") || "";
+      if (layananBuka && layananBuka.supabaseSiap() && slugBuka) layananBuka.rpc("catat_buka_undangan", {
+        p_slug: slugBuka,
+        p_tamu_slug: context.linkSlug || ""
+      }).catch(function () {});
+    }
     if (context.countOpen && context.localDraft && !reasonAwal) {
       context.localDraft.opens = (context.localDraft.opens || 0) + 1;
       var link = context.localDraft.links.filter(function (l) {
@@ -7764,19 +8027,50 @@ ${v}`;
       setText("guestStatus", "Pilihan kehadiran: " + guestRsvpChoice + ".");
     });
   });
-  function kirimKabarKeDatabase(nama, status, pesan, partySize) {
-    var layanan = window.TepianKasihLayanan;
-    if (!layanan || !layanan.supabaseSiap()) return Promise.resolve(false);
+  function slugUndanganKonteks() {
     var slug = new URLSearchParams(window.location.search).get("undangan") || "";
+    if (!slug && guestContext && guestContext.serverSlug) slug = guestContext.serverSlug;
     if (!slug && guestContext && guestContext.accountId) {
       var akun = ACCOUNTS[guestContext.accountId];
       if (akun) slug = akun.slug;
     }
-    if (!slug) return Promise.resolve(false);
-    return layanan.ambilBaris("undangan", "slug=eq." + encodeURIComponent(slug) + "&select=id&limit=1").then(function (rows) {
-      if (!rows || !rows[0]) return false;
+    return slug;
+  }
+  function idUndanganKonteks() {
+    if (guestContext && guestContext.serverId) return Promise.resolve(guestContext.serverId);
+    var layanan = window.TepianKasihLayanan,
+      slug = slugUndanganKonteks();
+    if (!layanan || !layanan.supabaseSiap() || !slug) return Promise.resolve(null);
+    return layanan.undanganDariSlug(slug).then(function (row) {
+      return row ? row.id : null;
+    }).catch(function () {
+      return null;
+    });
+  }
+  function kirimTindakanKeDatabase(kind, item, nama) {
+    var layanan = window.TepianKasihLayanan;
+    if (!layanan || !layanan.supabaseSiap()) return Promise.resolve(false);
+    return idUndanganKonteks().then(function (undanganId) {
+      if (!undanganId) return false;
+      return layanan.simpanBaris("tindakan_tamu", {
+        undangan_id: undanganId,
+        kind: kind,
+        item: String(item || "").slice(0, 120),
+        nama: String(nama || "Tamu undangan").slice(0, 120)
+      }).then(function () {
+        return true;
+      });
+    }).catch(function () {
+      return false;
+    });
+  }
+  function kirimKabarKeDatabase(nama, status, pesan, partySize) {
+    var layanan = window.TepianKasihLayanan;
+    if (!layanan || !layanan.supabaseSiap()) return Promise.resolve(false);
+    return idUndanganKonteks().then(function (undanganId) {
+      if (!undanganId) return false;
       return layanan.simpanBaris("kabar_kehadiran", {
-        undangan_id: rows[0].id,
+        undangan_id: undanganId,
         nama: nama,
         status: status,
         pesan: pesan,
@@ -7789,6 +8083,10 @@ ${v}`;
     });
   }
   document.getElementById("guestSendBtn").addEventListener("click", function () {
+    if (guestContext && guestContext.kind === "demo") {
+      setText("guestStatus", "Ini pratinjau template, Kabar Kehadiran tidak dikirim. Di undangan asli, kabar dan ucapanmu langsung tercatat untuk mempelai.");
+      return;
+    }
     if (guestContext && closedReason(guestContext.draft, guestContext)) {
       setText("guestStatus", "Undangan ini sedang tertutup untuk tamu, Kabar Kehadiran dan ucapan belum bisa dikirim.");
       return;
@@ -7830,6 +8128,7 @@ ${v}`;
           createdAt: new Date().toISOString()
         });
       }
+      var pilihanLokal = guestRsvpChoice;
       saveState();
       if (currentDraft() === draft) renderDynamic();
       refreshGuestSections();
@@ -7838,7 +8137,7 @@ ${v}`;
       document.querySelectorAll(".guest-rsvp-btn").forEach(function (b) {
         __tunnel.setAttr(b, "aria-pressed", "false");
       });
-      kirimKabarKeDatabase(namaKabar, statusMap[guestRsvpChoice] || "ragu", wish, partySize);
+      kirimKabarKeDatabase(namaKabar, statusMap[pilihanLokal] || "ragu", wish, partySize);
       setText("guestStatus", "Terima kasih. Kabar Kehadiran dan ucapanmu terkirim ke mempelai ✓");
     } else {
       var statusMap2 = {
@@ -7916,6 +8215,55 @@ ${v}`;
     if (!guestOverlay.hidden) return;
     var params = new URLSearchParams(window.location.search);
     if (!(params.get("u") || params.get("d") || params.get("undangan") || params.get("tamu") || params.get("nama") || window.location.hash === "#undangan-tamu")) return;
+    var slug = params.get("undangan") || "";
+    var layanan = window.TepianKasihLayanan;
+    if (slug && layanan && layanan.supabaseSiap()) {
+      layanan.undanganDariSlug(slug).then(function (row) {
+        if (!guestOverlay.hidden) return;
+        if (row) {
+          return Promise.all([layanan.ambilBaris("kabar_kehadiran", "undangan_id=eq." + row.id + "&hidden=eq.false&select=*&order=created_at.desc&limit=50").catch(function () {
+            return [];
+          }), layanan.ambilBaris("tindakan_tamu", "undangan_id=eq." + row.id + "&select=*&order=created_at.asc").catch(function () {
+            return [];
+          })]).then(function (hasil) {
+            if (!guestOverlay.hidden) return;
+            var draftDb = TK.draftDariBaris(row, {
+              kabar: hasil[0],
+              tindakan: hasil[1]
+            });
+            var namaTamu = params.get("nama") || "";
+            openGuestInvitation({
+              kind: "shared",
+              draft: draftDb,
+              guestName: namaTamu,
+              linkSlug: params.get("tamu") ? slugify(params.get("tamu")) : "",
+              serverId: row.id,
+              serverSlug: row.slug,
+              countOpen: true
+            }, null);
+          });
+        }
+        var sharedTutup = decodePayload(params.get("u") || params.get("d") || "");
+        var draftTutup = sharedTutup || TK.blankDraft();
+        draftTutup.payment = "menunggu";
+        draftTutup.published = false;
+        openGuestInvitation({
+          kind: "shared",
+          draft: draftTutup,
+          guestName: params.get("nama") || sharedTutup && sharedTutup.guestName || "",
+          linkSlug: params.get("tamu") ? slugify(params.get("tamu")) : "",
+          serverSlug: slug,
+          countOpen: false
+        }, null);
+        return null;
+      }).catch(function () {
+        if (guestOverlay.hidden) openGuestFromPayload(params);
+      });
+      return;
+    }
+    openGuestFromPayload(params);
+  }
+  function openGuestFromPayload(params) {
     var shared = decodePayload(params.get("u") || params.get("d") || "");
     var account = accountBySlug(params.get("undangan") || "") || (shared && shared.accountId ? ACCOUNTS[shared.accountId] : null);
     var guestName = params.get("nama") || shared && shared.guestName || "";
@@ -7930,6 +8278,7 @@ ${v}`;
       openGuestInvitation({
         kind: "account",
         id: account.id,
+        accountId: account.id,
         draft: localDraft,
         localDraft: localDraft,
         guestName: guestName,
@@ -7952,13 +8301,14 @@ ${v}`;
         draft: shared,
         guestName: guestName,
         linkSlug: linkSlug,
-        countOpen: false
+        countOpen: true
       }, null);
     } else if (account && state().accounts[account.id]) {
       var fallback = state().accounts[account.id];
       openGuestInvitation({
         kind: "account",
         id: account.id,
+        accountId: account.id,
         draft: fallback,
         localDraft: fallback,
         guestName: guestName,
@@ -8143,6 +8493,7 @@ ${v}`;
     opt.textContent = t.nama + " · " + t.paket;
     opt.dataset.paket = t.paket;
     opt.dataset.nama = t.nama;
+    opt.dataset.id = t.id;
     opt.dataset.tanpaWajah = t.tanpaWajah ? "1" : "";
     opt.dataset.baseText = opt.textContent;
     tplSelect.appendChild(opt);
@@ -8659,7 +9010,7 @@ ${v}`;
       });
       return true;
     }
-    if (simpan) try {
+    if (simpan) {
       var optTpl = tplSelect.options[tplSelect.selectedIndex];
       var pesanan = {
         pemesan: val("fNama"),
@@ -8671,24 +9022,66 @@ ${v}`;
         catatan: val("fCatatan"),
         mitraId: window.TepianKasihLayanan ? window.TepianKasihLayanan.bersihMitraId(val("fMitraId")) : "",
         paket: optTpl ? optTpl.dataset.paket : paketTerpilih(),
+        templateId: optTpl ? optTpl.dataset.id || "" : "",
         templateNama: optTpl ? optTpl.dataset.nama : "",
         templatePaket: optTpl ? optTpl.dataset.paket : ""
       };
-      var antre = JSON.parse(localStorage.getItem("tepiankasih-pesanan-form-v1") || "[]");
-      if (!Array.isArray(antre)) antre = [];
-      antre.push(pesanan);
-      localStorage.setItem("tepiankasih-pesanan-form-v1", JSON.stringify(antre.slice(-20)));
-      document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
       tandaPesananTerakhir = resultText.value;
-    } catch (err) {}
+      kirimPesananKeDatabase(pesanan);
+    }
     result.classList.add("show");
-    if (simpan) copyStatus.textContent = "";
     pesananSudahDibuat = true;
     if (simpan) result.scrollIntoView({
       behavior: "smooth",
       block: "nearest"
     });
     return true;
+  }
+  function kirimPesananKeDatabase(pesanan) {
+    var layanan = window.TepianKasihLayanan;
+    function antreLokal() {
+      try {
+        var antre = JSON.parse(localStorage.getItem("tepiankasih-pesanan-form-v1") || "[]");
+        if (!Array.isArray(antre)) antre = [];
+        antre.push(pesanan);
+        localStorage.setItem("tepiankasih-pesanan-form-v1", JSON.stringify(antre.slice(-20)));
+        document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
+      } catch (err) {}
+    }
+    if (!layanan || !layanan.supabaseSiap()) {
+      antreLokal();
+      return;
+    }
+    var baris = {
+      pemesan: pesanan.pemesan,
+      kontak: pesanan.kontak,
+      pria: pesanan.pria,
+      wanita: pesanan.wanita,
+      template_id: pesanan.templateId || "",
+      paket: pesanan.paket,
+      tanggal: pesanan.tanggal || null,
+      kota: pesanan.kota,
+      catatan: pesanan.catatan,
+      mitra_id: pesanan.mitraId || null,
+      status: "baru"
+    };
+    copyStatus.textContent = "Mencatat pesananmu\u2026";
+    layanan.simpanBaris("pesanan", baris).then(function () {
+      copyStatus.textContent = "Pesananmu tercatat \u2713 Kirim juga teksnya ke WhatsApp admin supaya langsung dibalas.";
+    }).catch(function () {
+      if (!baris.mitra_id) {
+        antreLokal();
+        copyStatus.textContent = "Pesanan belum tercatat otomatis. Kirim teksnya ke WhatsApp admin ya.";
+        return;
+      }
+      baris.mitra_id = null;
+      layanan.simpanBaris("pesanan", baris).then(function () {
+        copyStatus.textContent = "Pesananmu tercatat \u2713 ID mitra tidak dikenal, sebutkan ID mitramu di WhatsApp admin.";
+      }).catch(function () {
+        antreLokal();
+        copyStatus.textContent = "Pesanan belum tercatat otomatis. Kirim teksnya ke WhatsApp admin ya.";
+      });
+    });
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
