@@ -127,29 +127,35 @@
   /* ---------- ringkasan pendapatan & angka admin ---------- */
   function renderRevenue(){
     var invs=allInvitations();
-    var paid=invs.filter(function(r){ return r.inv.payment==="dibayar"; });
+    /* data contoh lama tidak dihitung sebagai pendapatan */
+    var hitung=invs.filter(function(r){
+      return !(r.kind==="order"&&r.order&&r.order.source==="manual");
+    });
+    var paid=hitung.filter(function(r){ return r.inv.payment==="dibayar"; });
     var expired=paid.filter(function(r){ return TK.isActiveExpired(r.inv); });
-    var waiting=invs.filter(function(r){ return r.inv.payment==="menunggu"; });
-    var revenue=paid.reduce(function(sum,r){ return sum+TK.packages[r.package].price; },0);
-    var potential=waiting.reduce(function(sum,r){ return sum+TK.packages[r.package].price; },0);
-    var perPaket=Object.keys(TK.packages).map(function(name){
-      var n=paid.filter(function(r){ return r.package===name; }).length;
-      return name+" "+n+" ("+TK.rupiah(n*TK.packages[name].price)+")";
-    }).join(" · ");
+    var waiting=hitung.filter(function(r){ return r.inv.payment==="menunggu"; });
+    /* uang yang sudah masuk, termasuk pembayaran paket lama dari user
+       yang sedang menunggu selisih naik paket */
+    var revenue=hitung.reduce(function(sum,r){ return sum+TK.paidAmountOf(r.inv); },0);
+    var potential=waiting.reduce(function(sum,r){ return sum+TK.waitingAmountOf(r.inv); },0);
     var kartuPaket=Object.keys(TK.packages).map(function(name){
+      var masuk=hitung.filter(function(r){
+        return (r.inv.paidPackage||(r.inv.payment==="dibayar"?r.package:""))===name;
+      }).reduce(function(sum,r){ return sum+TK.paidAmountOf(r.inv); },0);
       var n=paid.filter(function(r){ return r.package===name; }).length;
-      var w=waiting.filter(function(r){ return r.package===name; }).length;
-      return '<div class="revenue-card"><b>'+esc(TK.rupiah(n*TK.packages[name].price))+'</b><span>'+
+      var w=waiting.filter(function(r){ return r.package===name&&TK.waitingAmountOf(r.inv)>0; });
+      var wTotal=w.reduce(function(sum,r){ return sum+TK.waitingAmountOf(r.inv); },0);
+      return '<div class="revenue-card"><b>'+esc(TK.rupiah(masuk))+'</b><span>'+
         esc(name)+' · '+esc(TK.packages[name].priceText)+' · '+n+' lunas'+
-        (w?' · '+w+' menunggu':'')+'</span></div>';
+        (w.length?' · menunggu '+esc(TK.rupiah(wTotal))+' dari '+w.length+' undangan':'')+
+        '</span></div>';
     }).join("");
     document.getElementById("adminRevenue").innerHTML=
-      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari '+paid.length+
-      ' pembayaran user yang ditandai lunas di browser ini</span></div>'+kartuPaket+
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari pembayaran user di browser ini, termasuk paket lama yang sudah lunas sebelum naik paket</span></div>'+kartuPaket+
       '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Belum masuk: menunggu pembayaran dari '+
-      waiting.length+' undangan</span></div>'+
+      waiting.length+' undangan. Yang naik paket hanya ditunggu selisihnya, bukan harga penuh paket baru.</span></div>'+
       '<div class="revenue-card"><b>'+paid.length+' undangan lunas</b><span>'+expired.length+
-      ' di antaranya masa aktifnya habis. Cakupan angka: dashboard user dan form pesanan di browser ini, satu data yang sama.</span></div>';
+      ' di antaranya masa aktifnya habis. Cakupan angka: dashboard user dan form pesanan di browser ini, satu data yang sama. Data contoh lama tidak dihitung.</span></div>';
 
     var totalRsvp=invs.reduce(function(sum,r){ return sum+r.draft.rsvp.length; },0);
     var totalOpens=invs.reduce(function(sum,r){
@@ -416,6 +422,7 @@
         (row.package==="Emas"?" · Prioritas Emas":"")+'<br>'+
         'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(lokasi?" · "+esc(lokasi):"")+
         (row.kind==="order"&&row.order.kontak?'<br>Kontak pemesan: '+esc(row.order.kontak):"")+
+        (row.kind==="order"&&row.order.catatan?'<br>Catatan pemesan: '+esc(row.order.catatan):"")+
         '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
         '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
         '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
@@ -441,12 +448,23 @@
         '<button class="mini-btn" type="button" data-aksi="wa">Salin teks WhatsApp</button>'+
         '</div><output>Link akan muncul di sini setelah pembayaran lunas. Link Khusus nama tamu hanya untuk paket Perak; paket lain memakai link polosan.</output></div>';
       var lastLink=null,lastUrl="";
+      function tautanMasihBerlaku(nama){
+        var invNow=findInv(row.kind,row.id);
+        if(!invNow||invNow.payment!=="dibayar"||TK.isActiveExpired(invNow)||!invNow.published) return false;
+        if(nama&&invNow.package!=="Perak") return false;
+        return true;
+      }
       if(lastTautan&&lastTautan.key===row.kind+":"+row.id){
-        lastUrl=lastTautan.url;
-        lastLink=draft.links.filter(function(l){ return l.name===lastTautan.name; })[0]||null;
         el.querySelector(".oi-link").classList.add("show");
         el.querySelector(".oi-link input").value=lastTautan.name;
-        el.querySelector("output").textContent=lastUrl;
+        if(tautanMasihBerlaku(lastTautan.name)){
+          lastUrl=lastTautan.url;
+          lastLink=draft.links.filter(function(l){ return l.name===lastTautan.name; })[0]||
+            (lastTautan.name?null:{name:"",slug:"",plain:true});
+          el.querySelector("output").textContent=lastUrl;
+        }else{
+          el.querySelector("output").textContent="Link sebelumnya sudah tertutup untuk tamu (masa aktif habis, disembunyikan, belum lunas, atau paket bukan Perak untuk Link Khusus).";
+        }
       }
       el.querySelector('[data-aksi="preview"]').addEventListener("click",function(){
         if(TK.openPreview(row.kind,row.id,this)) return;
@@ -490,6 +508,17 @@
         adminStatus.textContent="Undangan dikembalikan ke menunggu pembayaran contoh. Masa aktif belum berjalan selama belum lunas.";
       });
       el.querySelector('[data-aksi="buat"]').addEventListener("click",function(){
+        var invNow=findInv(row.kind,row.id);
+        if(invNow&&TK.isActiveExpired(invNow)){
+          adminStatus.textContent="Link tidak bisa dibuat. Masa aktif undangan ini sudah habis, perpanjang dulu masa aktifnya.";
+          el.querySelector("output").textContent="Tertutup: masa aktif sudah habis.";
+          return;
+        }
+        if(invNow&&invNow.payment==="dibayar"&&!invNow.published){
+          adminStatus.textContent="Undangan sedang disembunyikan, link belum bisa dibagikan ke tamu. Terbitkan dulu undangannya.";
+          el.querySelector("output").textContent="Tertutup: undangan sedang disembunyikan.";
+          return;
+        }
         if(inv.payment!=="dibayar"){
           adminStatus.textContent="Link belum bisa dibuat. User ini belum membayar, jadi belum ada link undangan apa pun. Tandai lunas dulu setelah pembayaran terkonfirmasi.";
           el.querySelector("output").textContent="Belum ada link: pembayaran belum lunas.";
@@ -528,12 +557,20 @@
       });
       el.querySelector('[data-aksi="salin"]').addEventListener("click",function(){
         if(!lastUrl){ adminStatus.textContent="Buat tautannya dulu ya."; return; }
+        if(!tautanMasihBerlaku(lastLink?lastLink.name:"")){
+          adminStatus.textContent="Link ini sudah tertutup untuk tamu, jadi tidak disalin. Periksa masa aktif, status terbit, dan paketnya.";
+          return;
+        }
         TK.copyText(lastUrl).then(function(ok){
           adminStatus.textContent=ok?"Tautan tersalin ✓":"Tautan belum bisa disalin otomatis.";
         });
       });
       el.querySelector('[data-aksi="wa"]').addEventListener("click",function(){
         if(!lastUrl||!lastLink){ adminStatus.textContent="Buat tautannya dulu ya."; return; }
+        if(!tautanMasihBerlaku(lastLink.name)){
+          adminStatus.textContent="Link ini sudah tertutup untuk tamu, jadi teks WhatsApp tidak disalin. Periksa masa aktif, status terbit, dan paketnya.";
+          return;
+        }
         var draftNow=row.kind==="account"?state().accounts[row.id]:TK.orderDraftLike(row.order);
         TK.copyText(TK.waText(draftNow,lastLink,lastUrl)).then(function(ok){
           adminStatus.textContent=ok?"Teks WhatsApp tersalin ✓ Tinggal tempel ke chat tamu.":"Teks belum bisa disalin otomatis.";
@@ -629,10 +666,13 @@
         TK.slugify(shortName(row.draft.content.bride,"")+"-"+shortName(row.draft.content.groom,""));
       var active=TK.activeInfo(row.inv);
       row.draft.links.forEach(function(link){
-        var boleh=row.inv.payment==="dibayar"&&row.package==="Perak";
+        var habis=TK.isActiveExpired(row.inv);
+        var boleh=row.inv.payment==="dibayar"&&!habis&&row.inv.published&&row.package==="Perak";
         var url=boleh?TK.guestUrl(slug,row.draft,link):"";
         rows.push([row.label,link.name,
           row.inv.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
+          habis?"Tertutup: masa aktif sudah habis":
+          !row.inv.published?"Tertutup: undangan sedang disembunyikan":
           row.package!=="Perak"?"Terkunci: Link Khusus hanya Perak":url,link.opens,
           link.lastOpenedAt?TK.formatDateTime(link.lastOpenedAt):"",
           boleh?TK.waText(row.draft,link,url):"",active.summary,active.startText,active.endText,active.remainingText]);
@@ -811,7 +851,7 @@ document.getElementById("waAdminClear").addEventListener("click",function(){
         if(!reply){ status.textContent="Tulis balasannya dulu ya."; ta.focus(); return; }
         h.reply=reply; h.repliedAt=new Date().toISOString();
         TK.save(); renderAll(true);
-        status.textContent="Balasan untuk "+account.name+" tersimpan ✓";
+        status.textContent="Balasan untuk "+account.name+" tersimpan dan tampil di dashboard usernya ✓";
       });
       list.appendChild(el);
     });

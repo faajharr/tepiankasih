@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard contoh TepianKasih untuk mengatur undangan, memilih template, melihat pratinjau, dan membagikan Link Khusus tamu.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Dashboard User TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-2">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-3">
 </head>
 <body data-page="dashboard">
 <a class="skip-link" href="#atasDashboard">Lewati ke isi halaman</a>
@@ -613,8 +613,12 @@
           <div class="hint">Pesan ini ikut tertulis di chat WhatsApp yang terbuka.</div></div>
         <div class="ud-actions">
           <a class="btn terra" id="udHelpWaBtn" href="#" target="_blank" rel="noopener">Chat WhatsApp Admin</a>
+          <button class="btn ghost" type="button" id="udHelpSendBtn">Kirim pesan ke admin di sini</button>
         </div>
         <p class="ud-status-text" id="udHelpStatus" role="status"></p>
+        <h4 class="ud-subjudul">Pesan bantuanmu</h4>
+        <p class="ud-sub">Pesan yang kamu kirim dari sini tampil di panel admin, dan balasan admin tampil di daftar ini.</p>
+        <div id="udHelpList"></div>
       </article>
       </div>
     </div>
@@ -691,8 +695,8 @@
     <article class="guest-card" id="guestCard">
       <div class="guest-closed" id="guestClosed" hidden>
         <span class="guest-closed-orn" id="guestClosedOrn" aria-hidden="true"></span>
-        <h3>Masa aktif undangan sudah habis</h3>
-        <p>Terima kasih sudah berkenan membuka undangan ini. Masa aktifnya sudah berakhir, jadi isi undangan sudah ditutup. Silakan hubungi kedua mempelai untuk kabar terbaru.</p>
+        <h3 id="guestClosedTitle">Masa aktif undangan sudah habis</h3>
+        <p id="guestClosedBody">Terima kasih sudah berkenan membuka undangan ini. Masa aktifnya sudah berakhir, jadi isi undangan sudah ditutup. Silakan hubungi kedua mempelai untuk kabar terbaru.</p>
         <p class="guest-closed-detail" id="guestClosedDetail"></p>
       </div>
       <div class="guest-cover" id="guestCover">
@@ -729,8 +733,8 @@
     <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/data-bersama.js?v=20261220-2"></script>
-<script src="js/tamu.js?v=20261220-2"></script>
-<script src="js/dashboard.js?v=20261220-2"></script>
+<script src="js/data-bersama.js?v=20261220-3"></script>
+<script src="js/tamu.js?v=20261220-3"></script>
+<script src="js/dashboard.js?v=20261220-3"></script>
 </body>
 </html>

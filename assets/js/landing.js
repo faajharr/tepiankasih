@@ -304,13 +304,12 @@
     (HARI[target.getDay()]+" · "+target.getDate()+" "+BULAN[target.getMonth()]+" "+target.getFullYear()).toUpperCase();
   document.getElementById("invAkad").textContent = tglPanjang+" · 08.00 WIB";
   document.getElementById("invResepsi").textContent = tglPanjang+" · 11.00–13.00 WIB";
-  document.getElementById("bentoDays").textContent =
-    Math.max(0, Math.ceil((target - new Date()) / 864e5));
-
   function tickCountdown(){
     var diff = Math.max(0, target - new Date());
     var d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
         m = Math.floor(diff/6e4)%60, s = Math.floor(diff/1e3)%60;
+    /* angka hari di landing sama persis dengan hitung mundur undangan */
+    document.getElementById("bentoDays").textContent = d;
     document.getElementById("cdD").textContent = d;
     document.getElementById("cdH").textContent = h;
     document.getElementById("cdM").textContent = m;
@@ -318,6 +317,7 @@
   }
 
   tickCountdown();
+  setInterval(tickCountdown, 1000);
   var contohLevel = 2;
   function terapkanKunciContoh(level, paket){
     contohLevel = level;
@@ -619,6 +619,7 @@
   });
 
   var pesananSudahDibuat=false;
+  var tandaPesananTerakhir="";
   function bangunTeksPesanan(simpan){
     var e={preventDefault:function(){}};
     var optAwal = tplSelect.options[tplSelect.selectedIndex];
@@ -656,6 +657,13 @@
     if(val("fCatatan")) baris.push("Catatan : " + val("fCatatan"));
     baris.push("", "Mohon info langkah berikutnya. Terima kasih.");
     resultText.value = baris.join("\n");
+    if(simpan&&tandaPesananTerakhir===resultText.value){
+      /* isian sama persis dengan pesanan sebelumnya: jangan buat dobel */
+      result.classList.add("show");
+      copyStatus.textContent="Pesanan dengan isian yang sama sudah tercatat, tidak dibuat dobel. Ubah isiannya bila ini pesanan yang berbeda.";
+      result.scrollIntoView({behavior:"smooth", block:"nearest"});
+      return true;
+    }
     if(simpan) try{
       var optTpl = tplSelect.options[tplSelect.selectedIndex];
       var pesanan = {
@@ -670,6 +678,7 @@
       antre.push(pesanan);
       localStorage.setItem("tepiankasih-pesanan-form-v1", JSON.stringify(antre.slice(-20)));
       document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
+      tandaPesananTerakhir=resultText.value;
     }catch(err){}
     result.classList.add("show");
     if(simpan) copyStatus.textContent = "";
@@ -684,6 +693,8 @@
   /* teks pesanan selalu mengikuti isian terbaru, tidak basi */
   form.addEventListener("input", function(){
     copyStatus.textContent="";
+    if(pesananSudahDibuat && !(val("fNama") && val("fKontak") && val("fPria") && val("fWanita")))
+      resultText.value="";
     if(pesananSudahDibuat && val("fNama") && val("fKontak") && val("fPria") && val("fWanita")){
       var optCek=tplSelect.options[tplSelect.selectedIndex];
       if(!(optCek && RANK_PAKET[optCek.dataset.paket] > RANK_PAKET[paketTerpilih()]))
@@ -693,8 +704,18 @@
   form.addEventListener("change", function(){
     if(pesananSudahDibuat) form.dispatchEvent(new Event("input",{bubbles:true}));
   });
+  function teksPesananTerbaru(){
+    /* selalu bangun ulang dari isian form terbaru supaya tidak ada teks basi
+       yang terkirim, tersalin, atau terunduh */
+    if(!pesananSudahDibuat){ copyStatus.textContent="Buat teks pesanannya dulu ya."; return false; }
+    if(!bangunTeksPesanan(false)){
+      copyStatus.textContent="Isian form belum lengkap atau template terkunci di paket terpilih, jadi teks lama tidak dikirim. Periksa formnya dulu ya.";
+      return false;
+    }
+    return true;
+  }
   document.getElementById("kirimAdminBtn").addEventListener("click", function(){
-    if(!resultText.value.trim()){ copyStatus.textContent="Buat teks pesanannya dulu ya."; return; }
+    if(!teksPesananTerbaru()) return;
     var nomor=window.TepianKasih&&window.TepianKasih.getAdminWhatsapp?window.TepianKasih.getAdminWhatsapp():"";
     if(nomor){
       window.open("https://wa.me/"+nomor+"?text="+encodeURIComponent(resultText.value),"_blank","noopener");
@@ -706,7 +727,7 @@
   });
 
   document.getElementById("copyBtn").addEventListener("click", function(){
-    if(!resultText.value.trim()){ copyStatus.textContent = "Buat teks pesanannya dulu ya."; return; }
+    if(!teksPesananTerbaru()) return;
     function done(){ copyStatus.textContent = "Tersalin ✓"; }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(resultText.value).then(done, function(){ fallback(); });
@@ -719,7 +740,7 @@
   });
 
   document.getElementById("downloadBtn").addEventListener("click", function(){
-    if(!resultText.value.trim()){ copyStatus.textContent = "Buat teks pesanannya dulu ya."; return; }
+    if(!teksPesananTerbaru()) return;
     var blob = new Blob([resultText.value], {type:"text/plain;charset=utf-8"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

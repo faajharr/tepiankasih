@@ -153,7 +153,7 @@
         helpMessages:[{id:"help-a1",kind:"tanya",
           message:"Kak, cara membuat link khusus untuk banyak tamu sekaligus bagaimana ya?",
           createdAt:"2026-12-19T13:00:00+07:00",reply:"",repliedAt:""}],
-        paymentMethod:"Transfer bank",payment:"belum",published:false,opens:0,
+        paymentMethod:"Transfer bank",payment:"belum",published:false,opens:0,paidAmount:0,paidPackage:"",rev:0,
         activeStartedAt:"",activeEndsAt:"",activePackageMonths:0,activePendingUpgrade:false},
       seedOrders:[]},
     fajar:{id:"fajar",slug:"fajar-nesa",name:"Fajar Maulana",email:"fajar@contoh.id",initial:"F",
@@ -172,7 +172,7 @@
           {id:"rsvp-f2",name:"Bang Ilham",status:"ragu",message:"Masih menyesuaikan jadwal kerja.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
         ],
         gallery:[],wishlistChosen:{},giftConfirmations:[],helpMessages:[],
-        paymentMethod:"QRIS",payment:"belum",published:false,opens:0,
+        paymentMethod:"QRIS",payment:"belum",published:false,opens:0,paidAmount:0,paidPackage:"",rev:0,
         activeStartedAt:"",activeEndsAt:"",activePackageMonths:0,activePendingUpgrade:false}}
   };
   function seedOrders(){
@@ -182,7 +182,7 @@
       payment:"dibayar",published:true,selesai:true,links:[],rsvp:[],opens:0,wishlistChosen:{},giftConfirmations:[],
       activeStartedAt:"2026-12-01T09:00:00+07:00",activeEndsAt:"2027-03-01T09:00:00+07:00",
       activePackageMonths:PACKAGES.Perunggu.activeMonths,activePendingUpgrade:false,
-      createdAt:"2026-11-28T10:00:00+07:00"}];
+      paidAmount:0,paidPackage:"",rev:0,createdAt:"2026-11-28T10:00:00+07:00"}];
   }
 
   /* ---------- alat bantu umum ---------- */
@@ -424,6 +424,48 @@
     if(inv.payment==="menunggu") return "menunggu";
     return "draft";
   }
+  function packageForMonths(months){
+    return months===12?"Emas":months===6?"Perak":months===3?"Perunggu":"";
+  }
+  /* Catatan pembayaran contoh: paidAmount adalah uang yang sudah masuk
+     untuk paket berjalan. Saat naik paket, yang ditunggu hanya selisihnya,
+     bukan harga penuh paket baru. Data contoh lama (manual) tidak dihitung
+     sebagai pendapatan. */
+  function normalizePaymentRecord(inv,saved,manual){
+    inv.rev=Math.max(0,parseInt(saved&&saved.rev,10)||0);
+    var savedPaid=parseInt(saved&&saved.paidAmount,10);
+    var savedPkg=saved&&PACKAGES[saved.paidPackage]?saved.paidPackage:"";
+    if(manual&&!(savedPaid>0)){ inv.paidAmount=0; inv.paidPackage=""; return inv; }
+    if(saved&&typeof saved.paidAmount!=="undefined"&&isFinite(savedPaid)&&savedPaid>=0){
+      inv.paidAmount=savedPaid;
+      inv.paidPackage=savedPkg||(savedPaid?inv.package:"");
+      return inv;
+    }
+    if(inv.payment==="dibayar"){
+      inv.paidAmount=PACKAGES[inv.package].price; inv.paidPackage=inv.package;
+    }else if(inv.activePendingUpgrade){
+      var oldPkg=packageForMonths(inv.activePackageMonths);
+      inv.paidPackage=oldPkg;
+      inv.paidAmount=oldPkg?PACKAGES[oldPkg].price:0;
+    }else{ inv.paidAmount=0; inv.paidPackage=""; }
+    return inv;
+  }
+  function paidAmountOf(inv){
+    if(!inv) return 0;
+    if(typeof inv.paidAmount==="number"&&isFinite(inv.paidAmount)) return Math.max(0,inv.paidAmount);
+    if(inv.payment==="dibayar") return PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
+    if(inv.activePendingUpgrade){
+      var oldPkg=packageForMonths(inv.activePackageMonths);
+      return oldPkg?PACKAGES[oldPkg].price:0;
+    }
+    return 0;
+  }
+  function waitingAmountOf(inv){
+    if(!inv||inv.payment!=="menunggu") return 0;
+    var price=PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
+    return Math.max(0,price-paidAmountOf(inv));
+  }
+  function bumpRev(inv){ if(inv) inv.rev=(parseInt(inv.rev,10)||0)+1; }
   function safeUrl(v){
     var t=String(v||"").trim();
     return /^https?:\/\/[^\s]+$/i.test(t)?t:"";
@@ -461,7 +503,12 @@
       c.akadCity=saved.city; c.resepsiCity=saved.city;
     }
     Object.keys(c).forEach(function(k){
-      if(typeof saved[k]==="string") c[k]=saved[k].slice(0,1200);
+      if(typeof saved[k]!=="string") return;
+      /* foto unggahan tersimpan sebagai data gambar yang panjang: jangan
+         dipotong, nanti foto sampul rusak setelah halaman dimuat ulang */
+      var isImageField=["coverPhoto","bridePhoto","groomPhoto","qrisImage"].indexOf(k)>=0;
+      c[k]=isImageField&&saved[k].length<900000&&safeImageSrc(saved[k])
+        ?saved[k]:saved[k].slice(0,1200);
     });
     if(!MUSIC[c.music]) c.music="melayu";
     if(!PHOTOS[c.photo]) c.photo="ornamen";
@@ -549,6 +596,7 @@
     d.registrantRole=["pria","wanita"].indexOf(saved.registrantRole)>=0?saved.registrantRole:"";
     d.shareTextTemplate=cleanStr(saved.shareTextTemplate,1200);
     normalizeActivePeriod(d,saved);
+    normalizePaymentRecord(d,saved,false);
     return d;
   }
   function normalizeOrder(saved){
@@ -586,6 +634,7 @@
       order.activeEndsAt=habisPada.toISOString();
       order.activePackageMonths=packageActiveMonths(pkg);
     }
+    normalizePaymentRecord(order,saved,order.source==="manual");
     return order;
   }
   function defaultState(){
@@ -646,8 +695,10 @@
         package:p.paket,templateId:tpl.id,tanggal:p.tanggal,kota:p.kota,catatan:p.catatan,kontak:p.kontak||"",
         payment:"belum",published:false,createdAt:new Date().toISOString()});
       var dupe=state.orders.some(function(o){
-        return o.source==="form"&&o.pemesan===order.pemesan&&o.pria===order.pria&&
-               o.wanita===order.wanita&&o.templateId===order.templateId&&o.tanggal===order.tanggal;
+        return o.source==="form"&&o.pemesan===order.pemesan&&o.kontak===order.kontak&&
+               o.pria===order.pria&&o.wanita===order.wanita&&o.templateId===order.templateId&&
+               o.package===order.package&&o.tanggal===order.tanggal&&o.kota===order.kota&&
+               o.catatan===order.catatan;
       });
       if(order&&!dupe) state.orders.unshift(order);
     });
@@ -699,9 +750,11 @@
   function orderDraftLike(order){
     var pkg=normalizePackageName(order.package,"Perunggu");
     var tpl=effectiveTemplate(order.templateId,pkg);
-    return {templateId:tpl.id,package:pkg,content:orderContent(order),
+    return {id:order.id,templateId:tpl.id,package:pkg,content:orderContent(order),
       colors:clone(tpl.colors),links:order.links,rsvp:order.rsvp,gallery:[],
-      wishlistChosen:{},giftConfirmations:[],payment:order.payment,
+      wishlistChosen:order.wishlistChosen||{},giftConfirmations:order.giftConfirmations||[],
+      payment:order.payment,paidAmount:paidAmountOf(order),paidPackage:order.paidPackage||"",
+      rev:parseInt(order.rev,10)||0,
       published:order.published,selesai:order.selesai,opens:order.opens,
       activeStartedAt:order.activeStartedAt||"",activeEndsAt:order.activeEndsAt||"",
       activePackageMonths:order.activePackageMonths||0,
@@ -750,7 +803,11 @@
     var diff={};
     Object.keys(CONTENT_KEYS).forEach(function(k){
       var v=draft.content[k];
-      if(typeof v==="string"&&v!==(baseContentObj[k]||"")) diff[CONTENT_KEYS[k]]=v.slice(0,900);
+      if(typeof v!=="string"||v===(baseContentObj[k]||"")) return;
+      /* foto unggahan tidak ikut di link: data gambarnya terlalu panjang
+         dan akan membuat link rusak. Tautan foto biasa tetap ikut. */
+      if(/^data:image\//i.test(v)) return;
+      diff[CONTENT_KEYS[k]]=v.slice(0,900);
     });
     var pkg=normalizePackageName(draft.package,"Perunggu");
     var tpl=effectiveTemplate(draft.templateId,pkg);
@@ -762,7 +819,7 @@
     });
     var payCode=draft.payment==="dibayar"?2:draft.payment==="menunggu"?1:0;
     function epoch36(v){ var d=validDateTime(v); return d?Math.floor(d.getTime()/1000).toString(36):""; }
-    var payload=[3,guestName,account?account.id.charAt(0):"",
+    var payload=[3,guestName,account?account.id.charAt(0):(draft.id?"o"+draft.id:""),
       tpl.id===baseTplId?"":TEMPLATES.indexOf(tpl),
       pkg===basePkg?"":pkg.charAt(1),
       Object.keys(diff).length?diff:"",
@@ -770,7 +827,8 @@
       payCode||"",draft.published?1:"",
       epoch36(draft.activeStartedAt),epoch36(draft.activeEndsAt),
       draft.activePackageMonths||"",draft.activePendingUpgrade?1:"",
-      draft.wishlistChosen&&Object.keys(draft.wishlistChosen).length?draft.wishlistChosen:""];
+      draft.wishlistChosen&&Object.keys(draft.wishlistChosen).length?draft.wishlistChosen:"",
+      parseInt(draft.rev,10)||""];
     while(payload.length>2&&(payload[payload.length-1]===""||payload[payload.length-1]===0)) payload.pop();
     return b64urlEncode(JSON.stringify(payload));
   }
@@ -801,7 +859,7 @@
       if(!text||text.length>24000) return null;
       var payload=JSON.parse(b64urlDecode(text));
       if(Array.isArray(payload)&&payload[0]===3){
-        var account=payload[2]?accountByCode(payload[2]):null;
+        var account=payload[2]&&String(payload[2]).length===1?accountByCode(payload[2]):null;
         var base=account?account.defaultDraft:null;
         var content=base?clone(base.content):baseContent({});
         var diff=(payload[5]&&typeof payload[5]==="object")?payload[5]:{};
@@ -833,6 +891,8 @@
           !!payload[8],from36(payload[9]),from36(payload[10]),payload[11],!!payload[12],
           payload[1],(payload[13]&&typeof payload[13]==="object"&&!Array.isArray(payload[13]))?payload[13]:{});
         shared.accountId=account?account.id:"";
+        shared.orderId=payload[2]&&String(payload[2]).charAt(0)==="o"?String(payload[2]).slice(1):"";
+        shared.rev=Math.max(0,parseInt(payload[14],10)||0);
         return shared;
       }
       /* link lama (format sebelumnya) tetap bisa dibuka */
@@ -1209,6 +1269,9 @@
 
   /* ---------- bantuan bersama dashboard dan admin ---------- */
   function addGuestLinks(draft,names){
+    if(draft&&isActiveExpired(draft))
+      return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
+        .map(function(x){ return String(x).trim()+" (masa aktif sudah habis, link tidak dibuat)"; })};
     if(!draft||draft.payment!=="dibayar")
       return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
         .map(function(x){ return String(x).trim()+" (link belum dibuat, pembayaran belum lunas)"; })};
@@ -1237,15 +1300,20 @@
     var active=activeInfo(draft);
     var rows=[["Nama tamu","Link khusus","Dibuka di browser ini","Terakhir dibuka","Teks WhatsApp siap kirim",
       "Masa aktif","Mulai aktif","Berakhir","Sisa masa aktif"]];
+    var habis=isActiveExpired(draft);
     draft.links.forEach(function(link){
       var terkunci=!linkAllowed(draft,link);
-      var url=guestUrl(account.slug,draft,link);
+      var boleh=draft.payment==="dibayar"&&!habis&&draft.published&&!terkunci&&
+        normalizePackageName(draft.package,"Perunggu")==="Perak";
+      var url=boleh?guestUrl(account.slug,draft,link):"";
       rows.push([link.name,
         draft.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
+        habis?"Tertutup: masa aktif sudah habis":
+        !draft.published?"Tertutup: undangan sedang disembunyikan":
         normalizePackageName(draft.package,"Perunggu")!=="Perak"?"Terkunci: Link Khusus nama tamu hanya untuk paket Perak":
         terkunci?"Terkunci: di atas batas tamu paket "+draft.package:url,
         link.opens,link.lastOpenedAt?formatDate(link.lastOpenedAt.slice(0,10),false):"",
-        (terkunci||draft.payment!=="dibayar"||normalizePackageName(draft.package,"Perunggu")!=="Perak")?"":waText(draft,link,url),active.summary,active.startText,active.endText,active.remainingText]);
+        boleh?waText(draft,link,url):"",active.summary,active.startText,active.endText,active.remainingText]);
     });
     return rows;
   }
@@ -1288,6 +1356,7 @@
     templateForPackage:templateForPackage,effectiveTemplate:effectiveTemplate,
     normalizePackageName:normalizePackageName,packageRank:packageRank,packageForRank:packageForRank,
     rupiah:rupiah,limitText:limitText,activeInfo:activeInfo,isActiveExpired:isActiveExpired,
+    paidAmountOf:paidAmountOf,waitingAmountOf:waitingAmountOf,bumpRev:bumpRev,
     validDateTime:validDateTime,tickCountdowns:tickCountdowns,
     statusKey:statusKey,safeUrl:safeUrl,safeImageSrc:safeImageSrc,uid:uid,
     normalizeWhatsapp:normalizeWhatsapp,setText:setText,notifyChanged:notifyChanged,
@@ -1307,14 +1376,18 @@
       var inv=kind==="account"?state.accounts[id]:state.orders.filter(function(o){return o.id===id;})[0];
       if(!inv) return false;
       inv.payment=payment;
+      bumpRev(inv);
       if(payment==="dibayar"){
         startActivePeriod(inv,new Date());
         inv.published=true;
         inv.selesai=false;
+        inv.paidAmount=PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
+        inv.paidPackage=normalizePackageName(inv.package,"Perunggu");
       }else{
         inv.published=false;
         inv.activeStartedAt=""; inv.activeEndsAt="";
         inv.activePackageMonths=0; inv.activePendingUpgrade=false;
+        inv.paidAmount=0; inv.paidPackage="";
       }
       saveState();
       if(currentAccount()) renderDashboard();
@@ -1324,6 +1397,7 @@
       var inv=kind==="account"?state.accounts[id]:state.orders.filter(function(o){return o.id===id;})[0];
       if(!inv||inv.payment!=="dibayar"||isActiveExpired(inv)) return false;
       inv.published=!!published;
+      bumpRev(inv);
       saveState();
       if(currentAccount()) renderDashboard();
       return true;
@@ -1331,6 +1405,7 @@
     extendActive:function(kind,id){
       var inv=kind==="account"?state.accounts[id]:state.orders.filter(function(o){return o.id===id;})[0];
       if(!inv||!extendActivePeriod(inv,new Date())) return false;
+      bumpRev(inv);
       saveState();
       if(currentAccount()) renderDashboard();
       return true;
@@ -1339,13 +1414,13 @@
       if(kind==="account"){
         var account=ACCOUNTS[id],draft=state.accounts[id];
         if(!account||!draft) return false;
-        return openGuestInvitation({kind:"account",id:id,draft:draft,localDraft:draft,
+        return openGuestInvitation({kind:"account",id:id,draft:draft,localDraft:draft,preview:true,
           guestName:draft.links.length?draft.links[0].name:"Bapak/Ibu/Saudara/i",
           linkSlug:draft.links.length?draft.links[0].slug:"",countOpen:false},opener||null);
       }
       var order=state.orders.filter(function(o){return o.id===id;})[0];
       if(!order) return false;
-      return openGuestInvitation({kind:"order",id:id,draft:orderDraftLike(order),localDraft:order,
+      return openGuestInvitation({kind:"order",id:id,draft:orderDraftLike(order),localDraft:order,preview:true,
         guestName:order.links.length?order.links[0].name:"Bapak/Ibu/Saudara/i",
         linkSlug:order.links.length?order.links[0].slug:"",countOpen:false},opener||null);
     },
