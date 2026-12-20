@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Dashboard mitra contoh TepianKasih untuk memantau pembeli dari link promosi dan komisi 20 persen setelah pembayaran lunas.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Dashboard Mitra Contoh TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-9">
+</head>
+<body data-page="mitra">
+<a class="skip-link" href="#atasMitra">Lewati ke isi halaman</a>
+<main id="atasMitra">
+  <section id="mitraDashboard" class="app-page mitra-page" aria-labelledby="mitraJudul">
+    <nav class="app-bar wrap" aria-label="Navigasi Dashboard Mitra">
+      <a class="app-back" href="../#beranda">← Beranda</a>
+      <a class="app-cross" href="dashboard.html">Dashboard User</a>
+    </nav>
+    <span class="ud-awan kiri" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+    <span class="ud-awan kanan" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+
+    <div class="wrap">
+      <!-- PINTU MASUK MITRA -->
+      <div id="mitraGate">
+        <div class="mitra-gate-grid">
+          <div class="mitra-gate-copy">
+            <h2 id="mitraJudul" tabindex="-1">Dashboard mitra <em>TepianKasih.</em></h2>
+            <p class="lead">Mitra masuk dari halaman khusus ini, bukan dari login pembeli. Setelah pendaftaran disetujui admin, mitra mendapat link promosi sendiri dan bisa memantau pembeli serta komisinya dari sini.</p>
+            <span class="lokal-badge">Contoh tampilan: nama, pembeli, dan angka di halaman ini adalah data contoh</span>
+            <div class="mitra-gate-cepat">
+              <button class="btn terra" type="button" id="mitraCepatBtn">Lihat dashboard contoh</button>
+              <a class="btn ghost mitra-gate-daftar-link" href="#mitraGateCard" id="mitraKeDaftarLink">Daftar jadi mitra</a>
+            </div>
+
+            <div class="mitra-komisi-tabel" aria-label="Komisi mitra per paket">
+              <h3>Komisi 20 persen dari harga paket</h3>
+              <p>Sama untuk mitra penyedia pernikahan dan Teman TepianKasih. Komisi baru masuk setelah pembeli benar benar lunas.</p>
+              <ul>
+                <li><span class="paket-tag tag-perunggu">Perunggu</span><span>Harga Rp49.000</span><b>Komisi Rp9.800</b></li>
+                <li><span class="paket-tag tag-perak">Perak</span><span>Harga Rp99.000</span><b>Komisi Rp19.800</b></li>
+                <li><span class="paket-tag tag-emas">Emas</span><span>Harga Rp149.000</span><b>Komisi Rp29.800</b></li>
+              </ul>
+            </div>
+
+            <ol class="mitra-langkah">
+              <li><span>1</span><div><b>Daftar jadi mitra</b><small>Isi nama, jenis mitra, dan kontak yang aktif.</small></div></li>
+              <li><span>2</span><div><b>Admin menyetujui</b><small>Setelah disetujui, akun mitra bisa masuk dan link promosi dibuatkan.</small></div></li>
+              <li><span>3</span><div><b>Bagikan link promosi</b><small>Pembeli yang daftar lewat link itu tercatat atas nama mitra.</small></div></li>
+              <li><span>4</span><div><b>Komisi masuk setelah lunas</b><small>Pembeli yang belum lunas tampil sebagai belum masuk, belum bisa dicairkan.</small></div></li>
+            </ol>
+          </div>
+
+          <div class="mitra-gate-card" id="mitraGateCard">
+            <div class="login-brand">
+              <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"><path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/><path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/><line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/><line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/><line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><g fill="#F2C4A0"><circle cx="400" cy="52" r="24"/><circle cx="436" cy="78" r="24"/><circle cx="422" cy="120" r="24"/><circle cx="378" cy="120" r="24"/><circle cx="364" cy="78" r="24"/></g><circle cx="400" cy="86" r="17" fill="#C9A227"/><path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/><polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/><polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/><polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
+              <span><b>TepianKasih</b><small>Khusus mitra dan Teman TepianKasih</small></span>
+            </div>
+
+            <div class="mitra-gate-tabs" role="group" aria-label="Pilih masuk atau daftar jadi mitra">
+              <button type="button" data-gate-tab="masuk" aria-pressed="true">Masuk mitra</button>
+              <button type="button" data-gate-tab="daftar" aria-pressed="false">Daftar jadi mitra</button>
+            </div>
+
+            <form id="mitraLoginForm" novalidate>
+              <h3>Masuk sebagai mitra contoh</h3>
+              <p class="mitra-gate-note">Akun contohnya sudah terisi. Tekan tombol masuk untuk melihat dashboard mitra yang sudah disetujui.</p>
+              <div class="field">
+                <label for="mitraEmail">Email mitra</label>
+                <input id="mitraEmail" type="email" autocomplete="email" value="sari@contoh.id">
+              </div>
+              <div class="field">
+                <label for="mitraPassword">Kata sandi</label>
+                <div class="admin-pass-row">
+                  <input id="mitraPassword" type="password" autocomplete="current-password" value="contohmitra">
+                  <button class="mini-btn" type="button" id="mitraPasswordToggle" aria-pressed="false">Lihat</button>
+                </div>
+              </div>
+              <p class="admin-gate-error" id="mitraLoginError" role="alert"></p>
+              <button class="btn terra mitra-gate-submit" type="submit">Masuk dashboard mitra contoh</button>
+              <p class="mitra-gate-note kecil">Di layanan asli, mitra masuk dengan akun yang sudah disetujui admin. Halaman ini hanya memperlihatkan tampilannya.</p>
+            </form>
+
+            <form id="mitraDaftarForm" novalidate hidden>
+              <h3>Daftar jadi mitra</h3>
+              <p class="mitra-gate-note">Pendaftaran diperiksa admin dulu. Link promosi dan dashboard aktif setelah disetujui.</p>
+              <div class="field">
+                <label for="daftarNama">Nama lengkap atau nama usaha</label>
+                <input id="daftarNama" type="text" autocomplete="name" placeholder="Contoh: Sari Wulandari atau Studio Sari">
+              </div>
+              <div class="field">
+                <label for="daftarJenis">Jenis mitra</label>
+                <select id="daftarJenis">
+                  <option value="Mitra penyedia pernikahan">Mitra penyedia pernikahan</option>
+                  <option value="Teman TepianKasih">Teman TepianKasih</option>
+                </select>
+                <div class="hint">Komisinya sama, 20 persen untuk kedua jenis mitra.</div>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="daftarWa">Nomor WhatsApp</label>
+                  <input id="daftarWa" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 0812-3456-7890">
+                </div>
+                <div class="field">
+                  <label for="daftarKota">Kota</label>
+                  <input id="daftarKota" type="text" autocomplete="address-level2" placeholder="Contoh: Sambas">
+                </div>
+              </div>
+              <div class="field">
+                <label for="daftarEmail">Email untuk masuk</label>
+                <input id="daftarEmail" type="email" autocomplete="email" placeholder="Contoh: nama@contoh.id">
+              </div>
+              <div class="field">
+                <label for="daftarPassword">Buat kata sandi</label>
+                <input id="daftarPassword" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+              </div>
+              <p class="admin-gate-error" id="mitraDaftarError" role="alert"></p>
+              <button class="btn terra mitra-gate-submit" type="submit">Kirim pendaftaran contoh</button>
+            </form>
+
+            <div id="mitraDaftarSukses" hidden>
+              <span class="ud-status draft">Menunggu persetujuan admin</span>
+              <h3>Pendaftaran contoh terkirim</h3>
+              <p class="mitra-gate-note" id="mitraDaftarSuksesText">Admin akan memeriksa pendaftaran ini. Setelah disetujui, mitra bisa masuk dari halaman ini dan mendapat link promosi sendiri.</p>
+              <button class="btn mitra-gate-submit" type="button" id="mitraLihatContohBtn">Lihat dashboard sebagai mitra yang sudah disetujui</button>
+              <button class="mini-btn mitra-gate-plain" type="button" id="mitraKembaliMasukBtn">Kembali ke masuk mitra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD MITRA -->
+      <div id="mitraContent" hidden>
+        <div class="ud-head">
+          <div class="ud-head-copy">
+            <h2 id="mitraGreeting" tabindex="-1">Halo, Sari Wulandari</h2>
+            <p>Pantau pembeli dari link promosimu dan komisi yang masuk setelah mereka lunas. Semua nama dan angka di dashboard contoh ini adalah data contoh.</p>
+            <span class="lokal-badge">Dashboard mitra contoh</span>
+          </div>
+          <div class="ud-account">
+            <span class="ud-avatar" id="mitraAvatar" aria-hidden="true">SW</span>
+            <span><b id="mitraAccountName">Sari Wulandari</b><small id="mitraAccountMeta">Mitra penyedia pernikahan · Sambas</small></span>
+            <button class="ud-logout" type="button" id="mitraLogoutBtn">Keluar</button>
+          </div>
+        </div>
+
+        <nav class="ud-menu mitra-menu" aria-label="Navigasi utama Dashboard Mitra">
+          <button type="button" data-mitra-menu="ringkasan" aria-current="true" aria-label="Ringkasan mitra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M12 16.8s-2.6-1.7-2.6-3.4c0-.9.7-1.6 1.5-1.6.5 0 .9.2 1.1.6.2-.4.6-.6 1.1-.6.8 0 1.5.7 1.5 1.6 0 1.7-2.6 3.4-2.6 3.4Z"/></svg><span>Ringkasan</span></button>
+          <button type="button" data-mitra-menu="pembeli" aria-label="Pembeli dari link promosi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.7.7 2.8 2.2 3.2 4.6"/></svg><span>Pembeli</span></button>
+          <button type="button" data-mitra-menu="komisi" aria-label="Komisi dan pencairan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/></svg><span>Komisi</span></button>
+          <button type="button" data-mitra-menu="link" aria-label="Link promosi mitra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7L11.5 7"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7L12.5 17"/></svg><span>Link Promosi</span></button>
+          <button type="button" data-mitra-menu="bantuan" aria-label="Bantuan dan profil mitra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12v1.2"/><circle cx="12" cy="17" r=".4" fill="currentColor"/></svg><span>Bantuan</span></button>
+        </nav>
+
+        <!-- RINGKASAN -->
+        <div class="ud-page mitra-page-tab" data-mitra-page="ringkasan" role="region" aria-label="Halaman Ringkasan mitra">
+          <div class="mitra-saldo-grid">
+            <article class="mitra-saldo">
+              <span>Komisi siap dicairkan</span>
+              <b id="mitraSaldoSiap">Rp0</b>
+              <p id="mitraSaldoDetail">Dari pembeli yang sudah lunas dan komisinya belum dicairkan.</p>
+              <div class="mitra-saldo-actions">
+                <button class="btn terra" type="button" id="mitraCairBtn">Minta pencairan contoh</button>
+                <button class="btn ghost mitra-saldo-ghost" type="button" data-goto-mitra="komisi">Lihat rincian komisi</button>
+              </div>
+              <div class="mitra-cair-confirm" id="mitraCairConfirm" hidden>
+                <p id="mitraCairConfirmText">Kirim permintaan pencairan contoh ke admin?</p>
+                <div>
+                  <button class="mini-btn solid" type="button" id="mitraCairYa">Ya, kirim permintaan contoh</button>
+                  <button class="mini-btn" type="button" id="mitraCairBatal">Batal</button>
+                </div>
+              </div>
+              <p class="mitra-status-text" id="mitraCairStatus" role="status"></p>
+            </article>
+
+            <article class="ud-card mitra-link-ringkas">
+              <h3>Link promosimu</h3>
+              <p class="ud-sub">Pembeli yang daftar lewat link ini tercatat atas namamu. Format link di bawah ini contoh tampilan.</p>
+              <code class="mitra-link-code" data-mitra-link>tepiankasih.id/?mitra=sari-wulandari</code>
+              <div class="ud-tools-row">
+                <button class="mini-btn solid" type="button" data-salin-link>Salin link contoh</button>
+                <button class="mini-btn" type="button" data-goto-mitra="link">Bahan promosi</button>
+              </div>
+              <p class="mitra-status-text" data-salin-status role="status"></p>
+              <dl class="ud-data mitra-data-ringkas">
+                <div><dt>Kode mitra</dt><dd data-mitra-kode>TK-SARI</dd></div>
+                <div><dt>Status akun</dt><dd>Disetujui admin</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="mitra-stats" aria-label="Ringkasan hasil promosi contoh">
+            <div class="ud-stat"><b id="mitraStatKlik">128</b><span>Link promosi dibuka (contoh)</span></div>
+            <div class="ud-stat"><b id="mitraStatCalon">0</b><span>Calon pembeli tercatat</span></div>
+            <div class="ud-stat"><b id="mitraStatLunas">0</b><span>Pembeli sudah lunas</span></div>
+            <div class="ud-stat"><b id="mitraStatKomisi">Rp0</b><span>Total komisi dari pembeli lunas</span></div>
+          </div>
+
+          <div class="mitra-duo">
+            <article class="ud-card">
+              <div class="mitra-card-head">
+                <div>
+                  <h3>Pembeli terbaru</h3>
+                  <p class="ud-sub">Yang paling baru tercatat dari link promosimu.</p>
+                </div>
+                <button class="mini-btn" type="button" data-goto-mitra="pembeli">Lihat semua</button>
+              </div>
+              <div class="mitra-list" id="mitraPembeliTerbaru"></div>
+            </article>
+
+            <article class="ud-card">
+              <h3>Komisi tiap paket</h3>
+              <p class="ud-sub">20 persen dari harga paket, sama untuk mitra penyedia pernikahan dan Teman TepianKasih.</p>
+              <ul class="mitra-paket-list">
+                <li><span class="paket-tag tag-perunggu">Perunggu</span><span>Rp49.000</span><b>Rp9.800</b></li>
+                <li><span class="paket-tag tag-perak">Perak</span><span>Rp99.000</span><b>Rp19.800</b></li>
+                <li><span class="paket-tag tag-emas">Emas</span><span>Rp149.000</span><b>Rp29.800</b></li>
+              </ul>
+              <div class="ud-active-note">
+                <b>Komisi hanya dari pembeli yang lunas</b>
+                <span>Calon pembeli yang masih memilih template atau menunggu pembayaran tetap tampil di daftar pembeli, tetapi komisinya berstatus belum masuk.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- PEMBELI -->
+        <div class="ud-page mitra-page-tab" data-mitra-page="pembeli" role="region" aria-label="Halaman Pembeli mitra" hidden>
+          <article class="ud-card">
+            <div class="mitra-card-head">
+              <div>
+                <h3>Pembeli dari link promosimu</h3>
+                <p class="ud-sub">Mitra hanya melihat nama mempelai, paket, dan status pembayarannya. Isi undangan dan data tamu pembeli tidak ditampilkan di sini.</p>
+              </div>
+            </div>
+            <div class="pantau-tools mitra-tools">
+              <div class="field pantau-search">
+                <label for="mitraCariPembeli">Cari nama mempelai</label>
+                <input id="mitraCariPembeli" type="search" autocomplete="off" placeholder="Contoh: Nadia, Maya, Perak">
+              </div>
+              <div class="pantau-filter" role="group" aria-label="Saring menurut status pembayaran">
+                <button type="button" data-pembeli-filter="semua" aria-pressed="true">Semua<span data-pembeli-count="semua"></span></button>
+                <button type="button" data-pembeli-filter="lunas" aria-pressed="false">Sudah lunas<span data-pembeli-count="lunas"></span></button>
+                <button type="button" data-pembeli-filter="menunggu" aria-pressed="false">Menunggu pembayaran<span data-pembeli-count="menunggu"></span></button>
+                <button type="button" data-pembeli-filter="belum" aria-pressed="false">Belum bayar<span data-pembeli-count="belum"></span></button>
+              </div>
+            </div>
+            <p class="pantau-status" id="mitraPembeliStatus" role="status"></p>
+            <div class="mitra-list mitra-list-penuh" id="mitraPembeliList"></div>
+          </article>
+        </div>
+
+        <!-- KOMISI -->
+        <div class="ud-page mitra-page-tab" data-mitra-page="komisi" role="region" aria-label="Halaman Komisi mitra" hidden>
+          <div class="mitra-stats" aria-label="Ringkasan komisi contoh">
+            <div class="ud-stat"><b id="komisiTotal">Rp0</b><span>Total komisi dari pembeli lunas</span></div>
+            <div class="ud-stat"><b id="komisiSiap">Rp0</b><span>Siap dicairkan</span></div>
+            <div class="ud-stat"><b id="komisiSudah">Rp0</b><span>Sudah dicairkan</span></div>
+            <div class="ud-stat"><b id="komisiBelum">Rp0</b><span>Belum masuk, calon pembeli belum lunas</span></div>
+          </div>
+
+          <div class="mitra-duo">
+            <article class="ud-card">
+              <h3>Rincian komisi per pembeli</h3>
+              <p class="ud-sub">Dihitung 20 persen dari harga paket setelah pembayaran pembeli lunas.</p>
+              <div class="mitra-list" id="mitraKomisiList"></div>
+            </article>
+
+            <div class="mitra-stack">
+              <article class="ud-card">
+                <h3>Riwayat pencairan contoh</h3>
+                <p class="ud-sub">Pencairan diminta dari dashboard, lalu admin mentransfer ke rekening atau e-wallet mitra.</p>
+                <div class="mitra-riwayat" id="mitraRiwayatList"></div>
+                <p class="ud-limit-note">Jadwal dan batas minimal pencairan final ditentukan admin saat layanan mitra dibuka. Di contoh ini, tombol pencairan hanya memperlihatkan alurnya.</p>
+              </article>
+
+              <article class="ud-card">
+                <h3>Kenapa komisi belum masuk?</h3>
+                <ul class="mitra-aturan">
+                  <li><span class="tick">✓</span><span>Pembeli baru tercatat, tetapi belum menyelesaikan pembayaran.</span></li>
+                  <li><span class="tick">✓</span><span>Pembayaran masih menunggu ditandai lunas oleh admin.</span></li>
+                  <li><span class="tick">✓</span><span>Komisi berubah menjadi siap dicairkan begitu status pembeli menjadi sudah lunas.</span></li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- LINK PROMOSI -->
+        <div class="ud-page mitra-page-tab" data-mitra-page="link" role="region" aria-label="Halaman Link Promosi mitra" hidden>
+          <div class="mitra-duo">
+            <article class="ud-card">
+              <h3>Link promosi dan kode mitra</h3>
+              <p class="ud-sub">Bagikan link ini ke calon pengantin. Yang daftar lewat link ini tercatat sebagai pembelimu. Format link di bawah ini contoh tampilan.</p>
+              <code class="mitra-link-code besar" data-mitra-link>tepiankasih.id/?mitra=sari-wulandari</code>
+              <dl class="ud-data">
+                <div><dt>Kode mitra</dt><dd data-mitra-kode>TK-SARI</dd></div>
+                <div><dt>Link dibuka</dt><dd>128 kali (contoh)</dd></div>
+                <div><dt>Calon pembeli tercatat</dt><dd id="mitraLinkCalon">0 orang (contoh)</dd></div>
+                <div><dt>Sudah lunas</dt><dd id="mitraLinkLunas">0 orang (contoh)</dd></div>
+              </dl>
+              <div class="ud-tools-row">
+                <button class="mini-btn solid" type="button" data-salin-link>Salin link contoh</button>
+                <a class="mini-btn mitra-wa-btn" id="mitraWaShare" href="https://wa.me/?text=Halo%2C%20kalau%20sedang%20menyiapkan%20undangan%20pernikahan%20digital%2C%20coba%20lihat%20TepianKasih." target="_blank" rel="noopener">Bagikan teks promosi</a>
+              </div>
+              <p class="mitra-status-text" data-salin-status role="status"></p>
+            </article>
+
+            <article class="ud-card">
+              <h3>Teks promosi siap kirim</h3>
+              <p class="ud-sub">Tinggal salin, lalu kirim ke calon pengantin lewat WhatsApp atau media sosial.</p>
+              <div class="field">
+                <label for="mitraTeksPromosi">Pesan untuk calon pengantin</label>
+                <textarea id="mitraTeksPromosi" rows="7" readonly></textarea>
+              </div>
+              <div class="ud-tools-row">
+                <button class="mini-btn solid" type="button" id="mitraSalinTeksBtn">Salin teks promosi</button>
+              </div>
+              <p class="mitra-status-text" id="mitraTeksStatus" role="status"></p>
+              <div class="ud-active-note">
+                <b>Harga yang bisa kamu sampaikan</b>
+                <span>Perunggu Rp49.000 masa aktif 3 bulan, Perak Rp99.000 masa aktif 6 bulan, Emas Rp149.000 masa aktif 12 bulan. Masa aktif berjalan setelah pembayaran lunas.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- BANTUAN -->
+        <div class="ud-page mitra-page-tab" data-mitra-page="bantuan" role="region" aria-label="Halaman Bantuan mitra" hidden>
+          <div class="mitra-duo">
+            <article class="ud-card">
+              <h3>Profil mitra contoh</h3>
+              <p class="ud-sub">Data ini yang dipakai admin untuk mengenali akun dan mencairkan komisi.</p>
+              <dl class="ud-data mitra-profil">
+                <div><dt>Nama</dt><dd id="profilNama">Sari Wulandari</dd></div>
+                <div><dt>Jenis mitra</dt><dd id="profilJenis">Mitra penyedia pernikahan</dd></div>
+                <div><dt>Kota</dt><dd id="profilKota">Sambas</dd></div>
+                <div><dt>Email masuk</dt><dd id="profilEmail">sari@contoh.id</dd></div>
+                <div><dt>Kode mitra</dt><dd data-mitra-kode>TK-SARI</dd></div>
+                <div><dt>Status</dt><dd>Disetujui admin</dd></div>
+              </dl>
+            </article>
+
+            <article class="ud-card">
+              <h3>Tanya admin contoh</h3>
+              <p class="ud-sub">Tulis pertanyaan soal pembeli, komisi, atau pencairan. Di contoh ini pertanyaan hanya tampil di halaman ini.</p>
+              <form id="mitraBantuanForm" novalidate>
+                <div class="field">
+                  <label for="mitraBantuanText">Pertanyaan untuk admin</label>
+                  <textarea id="mitraBantuanText" placeholder="Contoh: Pembeli saya sudah transfer, komisinya kapan masuk?"></textarea>
+                </div>
+                <p class="admin-gate-error" id="mitraBantuanError" role="alert"></p>
+                <button class="btn terra" type="submit">Kirim pertanyaan contoh</button>
+              </form>
+              <div class="mitra-bantuan-list" id="mitraBantuanList"></div>
+            </article>
+          </div>
+
+          <article class="ud-card mitra-faq-card">
+            <h3>Hal yang sering ditanyakan mitra</h3>
+            <div class="faq mitra-faq">
+              <details>
+                <summary>Mitra masuk dari mana?</summary>
+                <p>Dari halaman khusus mitra ini. Mitra daftar dulu, admin menyetujui, setelah itu mitra masuk dengan email dan kata sandi akun mitranya. Login pembeli tetap terpisah di dashboard user.</p>
+              </details>
+              <details>
+                <summary>Kapan komisi masuk?</summary>
+                <p>Setelah pembeli dari link promosimu benar benar lunas. Komisi 20 persen dari harga paket lalu berstatus siap dicairkan.</p>
+              </details>
+              <details>
+                <summary>Komisi mitra penyedia dan Teman TepianKasih sama?</summary>
+                <p>Sama, 20 persen untuk keduanya. Perunggu Rp9.800, Perak Rp19.800, dan Emas Rp29.800 per pembeli yang lunas.</p>
+              </details>
+              <details>
+                <summary>Bagaimana cara mencairkan komisi?</summary>
+                <p>Tekan Minta pencairan di ringkasan. Permintaan masuk ke admin, lalu admin mentransfer ke rekening atau e-wallet mitra dan riwayatnya tampil di menu Komisi.</p>
+              </details>
+              <details>
+                <summary>Apa saja yang bisa dilihat mitra tentang pembeli?</summary>
+                <p>Hanya nama mempelai, paket yang dipilih, status pembayaran, dan komisinya. Isi undangan, daftar tamu, dan Kabar Kehadiran pembeli tidak ditampilkan ke mitra.</p>
+              </details>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/mitra.js?v=20261220-9"></script>
+</body>
+</html>

@@ -2077,3 +2077,214 @@ body[data-page="demo"] .guest-bar{flex-wrap:wrap;gap:8px}
 body[data-page="demo"] .guest-bar b{flex:1 1 150px}
 body[data-page="demo"] .guest-bar .mini-btn{background:#fbf7ec;color:var(--zamrud,#123f33);text-decoration:none}
 body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38);color:#fff}
+
+/* ---------- dashboard mitra contoh ---------- */
+.mitra-page{position:relative;overflow-x:clip;padding-top:clamp(24px,4.5vw,52px);
+  padding-bottom:clamp(64px,9vw,110px);color:#e9e2cb;
+  background:
+    radial-gradient(ellipse 58% 38% at 88% 0%,rgba(224,164,88,.18),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    linear-gradient(180deg,#123f33,#0b2e25 58%,#08241d);
+  box-shadow:inset 0 1px 0 rgba(185,146,76,.45),inset 0 -1px 0 rgba(185,146,76,.35)}
+.mitra-page .app-bar{margin-bottom:clamp(20px,3.5vw,34px)}
+.mitra-page h2{color:#fffaf0}
+.mitra-page h2 em{color:#f2dcab}
+.mitra-page .lead{color:#dbe3c9}
+.mitra-page .lokal-badge{color:#f2dcab;border-color:#c9a95c;background:rgba(251,247,236,.06)}
+#mitraGate[hidden],#mitraContent[hidden]{display:none!important}
+
+.mitra-gate-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);
+  gap:clamp(26px,4vw,54px);align-items:start}
+.mitra-gate-copy{min-width:0;padding-top:8px}
+.mitra-gate-copy .lead{margin:16px 0 0;font-size:1.05rem}
+.mitra-komisi-tabel{margin-top:28px;border:1px solid rgba(231,214,174,.4);border-radius:22px;
+  background:rgba(251,247,236,.07);padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 42px -28px rgba(0,0,0,.8)}
+.mitra-komisi-tabel h3{color:#fffaf0;font-size:1.55rem}
+.mitra-komisi-tabel p{color:#c4cbb0;margin:8px 0 18px}
+.mitra-komisi-tabel ul,.mitra-paket-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mitra-komisi-tabel li,.mitra-paket-list li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-top:1px solid rgba(231,214,174,.28);padding-top:12px}
+.mitra-komisi-tabel li:first-child,.mitra-paket-list li:first-child{border-top:0;padding-top:0}
+.mitra-komisi-tabel li span:nth-child(2),.mitra-paket-list li span:nth-child(2){color:#c4cbb0}
+.mitra-komisi-tabel li b,.mitra-paket-list li b{margin-left:auto;font-family:var(--serif);
+  font-weight:400;font-size:1.3rem;color:#fffaf0;white-space:nowrap}
+.mitra-paket-list li span:nth-child(2){color:var(--muted)}
+.mitra-paket-list li{border-top-color:var(--line)}
+.mitra-paket-list li b{color:var(--zamrud)}
+
+.mitra-langkah{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+.mitra-langkah li{display:flex;gap:13px;align-items:flex-start;min-width:0}
+.mitra-langkah li>span{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--emas);color:var(--emas-soft);font-family:var(--serif);font-size:1.05rem}
+.mitra-langkah b{display:block;color:#fffaf0;line-height:1.35}
+.mitra-langkah small{display:block;color:#c4cbb0;line-height:1.5;margin-top:3px}
+
+.mitra-gate-card{background:#fffdf6;color:var(--ink);border:1px solid rgba(185,146,76,.6);
+  border-radius:26px;padding:clamp(24px,4vw,38px);
+  box-shadow:0 42px 90px -34px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.85)}
+.mitra-gate-card .login-brand{margin-bottom:20px}
+.mitra-gate-card .login-brand b{color:#0b2e25}
+.mitra-gate-card .login-brand small{color:#3f4a3a}
+.mitra-gate-card h3{color:#0b2e25;font-size:clamp(1.55rem,4vw,2rem)}
+.mitra-gate-note{color:#46523f;margin:10px 0 20px;line-height:1.65}
+.mitra-gate-note.kecil{font-size:.88rem;margin:14px 0 0}
+.mitra-gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin-bottom:24px;
+  border:1.5px solid var(--line);border-radius:99px;background:var(--krem)}
+.mitra-gate-tabs button{min-height:48px;border:0;border-radius:99px;background:transparent;
+  color:var(--muted);font-weight:800;padding:10px 12px}
+.mitra-gate-tabs button[aria-pressed="true"]{background:var(--zamrud);color:#fbf7ec;
+  box-shadow:0 12px 24px -14px rgba(18,63,51,.65)}
+.mitra-gate-submit{width:100%;min-height:54px;margin-top:6px}
+.mitra-gate-plain{width:100%;margin-top:12px}
+.mitra-gate-card .two{margin-bottom:0}
+.mitra-gate-card .field{margin-bottom:15px}
+
+/* menu tab mitra: lima menu, menempel di atas pada laptop, navbar bawah pada Android */
+.mitra-menu{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:981px){
+  .mitra-menu{position:sticky;top:12px;left:auto;bottom:auto;transform:none;
+    width:min(820px,100%);margin:0 auto 28px;z-index:90;isolation:isolate}
+  .mitra-menu::before{content:"";position:absolute;z-index:-1;top:-12px;bottom:-18px;
+    left:50%;transform:translateX(-50%);width:100vw;
+    background:linear-gradient(180deg,#103b2f,#0c3128);
+    box-shadow:0 18px 28px -18px rgba(0,0,0,.65),inset 0 -1px 0 rgba(231,214,174,.28)}
+}
+@media (max-width:980px){
+  .mitra-page{padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .mitra-menu{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)}
+}
+@media (max-width:430px){
+  .mitra-menu{width:calc(100% - 12px);padding:5px;gap:2px}
+  .mitra-menu button{min-height:56px;font-size:.64rem;letter-spacing:-.01em}
+  .mitra-menu button span{white-space:normal;text-align:center}
+}
+
+.mitra-saldo-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);
+  gap:22px;align-items:stretch;margin-bottom:22px}
+.mitra-saldo{position:relative;overflow:hidden;border-radius:24px;padding:clamp(24px,3.4vw,36px);
+  color:#fff7ec;background:
+    radial-gradient(ellipse 70% 60% at 88% 0%,rgba(242,220,171,.34),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(255,247,236,.06) 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(-45deg,rgba(255,247,236,.06) 0 1px,transparent 1px 24px),
+    linear-gradient(150deg,#b85c38,#8a3d20 62%,#6e2f16);
+  border:1px solid rgba(242,220,171,.55);
+  box-shadow:0 34px 64px -28px rgba(90,40,18,.75),inset 0 1px 0 rgba(255,255,255,.3)}
+.mitra-saldo>span{font-weight:800;letter-spacing:.02em;color:#ffe9cf}
+.mitra-saldo>b{display:block;font-family:var(--serif);font-weight:400;
+  font-size:clamp(2.7rem,6vw,4.2rem);line-height:1.05;margin:8px 0 6px;color:#ffffff;overflow-wrap:anywhere}
+.mitra-saldo p{margin:0;color:#f6dcc8;max-width:52ch}
+.mitra-saldo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.mitra-saldo-actions .btn{min-height:52px}
+.mitra-saldo-ghost{border-color:#f2dcab;color:#fff7ec;background:rgba(255,247,236,.1)}
+.mitra-saldo-ghost:hover{background:rgba(255,247,236,.22)}
+.mitra-cair-confirm{margin-top:18px;border:1.5px dashed rgba(242,220,171,.75);border-radius:16px;
+  padding:16px;background:rgba(11,46,37,.24)}
+.mitra-cair-confirm p{color:#fff7ec;font-weight:700}
+.mitra-cair-confirm>div{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.mitra-cair-confirm .mini-btn{border-color:#f2dcab;color:#fff7ec;background:transparent}
+.mitra-cair-confirm .mini-btn.solid{background:#fbf7ec;border-color:#fbf7ec;color:#6e2f16}
+.mitra-status-text{min-height:1.55em;margin:13px 0 0;font-weight:700;font-size:.92rem;color:var(--zamrud)}
+.mitra-status-text:empty{min-height:0;margin-top:0}
+.mitra-saldo .mitra-status-text{color:#ffe9cf}
+.mitra-link-code{display:block;overflow-wrap:anywhere;background:var(--zamrud2);color:#f2dcab;
+  border:1px dashed rgba(201,169,92,.75);border-radius:14px;padding:15px 17px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.55}
+.mitra-link-code.besar{font-size:1.02rem;padding:18px}
+.mitra-data-ringkas{margin-top:18px}
+
+.mitra-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.mitra-stats .ud-stat b{font-size:clamp(1.55rem,3vw,2.1rem);overflow-wrap:anywhere}
+.mitra-duo{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);
+  gap:22px;align-items:start}
+.mitra-stack{display:grid;gap:22px}
+.mitra-card-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.mitra-card-head>div{flex:1 1 280px;min-width:0}
+.mitra-card-head .mini-btn{flex:none;margin-top:4px}
+.mitra-tools{margin-top:6px}
+
+.mitra-list{display:grid;gap:13px;margin-top:6px}
+.mitra-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;
+  border:1.5px solid var(--line);border-radius:17px;background:#fffdf6;padding:17px;
+  box-shadow:0 16px 30px -24px rgba(18,63,51,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+.mitra-item-main{min-width:0}
+.mitra-item-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mitra-item-top h4{font-family:var(--serif);font-weight:400;font-size:1.3rem;margin:0;
+  line-height:1.25;overflow-wrap:anywhere}
+.mitra-item-main p{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;
+  margin:11px 0 0;color:var(--muted);font-size:.9rem;line-height:1.5}
+.mitra-item-angka{display:grid;gap:12px;text-align:right;min-width:132px}
+.mitra-item-angka small{display:block;color:var(--muted);font-size:.8rem}
+.mitra-item-angka b{display:block;font-family:var(--serif);font-weight:400;font-size:1.3rem;
+  color:var(--zamrud);line-height:1.2;overflow-wrap:anywhere}
+.mitra-komisi-label{display:inline-block;margin-top:5px;border-radius:99px;padding:3px 10px;
+  font-size:.76rem;font-weight:800;line-height:1.4}
+.mitra-komisi-siap{background:var(--sage-soft);color:var(--zamrud)}
+.mitra-komisi-sudah{background:var(--krem2);color:#5d6657}
+.mitra-komisi-belum{background:#f0d9cf;color:#9c452c}
+
+.mitra-riwayat{display:grid;gap:13px}
+.mitra-riwayat-item{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;
+  border:1.5px solid var(--line);border-radius:17px;background:#fffdf6;padding:17px}
+.mitra-riwayat-item>div{flex:1 1 220px;min-width:0}
+.mitra-riwayat-item b{font-family:var(--serif);font-weight:400;font-size:1.55rem;color:var(--zamrud)}
+.mitra-riwayat-item small{display:block;color:var(--muted);margin-top:3px}
+.mitra-riwayat-item p{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.mitra-aturan{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.mitra-aturan li{display:flex;gap:11px;align-items:flex-start;color:var(--ink)}
+.mitra-wa-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.mitra-profil{margin-top:4px}
+.mitra-bantuan-list{display:grid;gap:12px;margin-top:16px}
+.mitra-faq-card{margin-top:22px}
+.mitra-faq details{border:1px solid var(--line);border-radius:14px;padding:6px 16px;
+  margin:10px 0;background:#fffdf6}
+.mitra-faq summary{cursor:pointer;font-weight:700;color:var(--zamrud);min-height:44px;
+  display:flex;align-items:center}
+.mitra-faq p{margin:0 0 14px;color:var(--muted)}
+.mitra-page .ud-card h3{color:#123f33}
+.mitra-page .ud-card .ud-sub{color:#46523f}
+.mitra-page textarea{field-sizing:content;max-height:320px}
+.mitra-page .btn,.mitra-page .mini-btn{max-width:100%;white-space:normal;text-align:center}
+
+@media (max-width:980px){
+  .mitra-gate-grid,.mitra-saldo-grid,.mitra-duo{grid-template-columns:1fr}
+  .mitra-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mitra-gate-copy{padding-top:0}
+}
+@media (max-width:680px){
+  .mitra-page{padding-top:20px}
+  .mitra-page .app-bar{margin-bottom:16px}
+  .mitra-page h2{font-size:clamp(1.75rem,8vw,2.3rem)}
+  .mitra-langkah{grid-template-columns:1fr}
+  .mitra-gate-card{padding:24px 19px}
+  .mitra-gate-card .two{grid-template-columns:1fr}
+  .mitra-item{grid-template-columns:1fr;padding:16px}
+  .mitra-item-angka{grid-template-columns:1fr 1fr;text-align:left;min-width:0;
+    border-top:1px dashed var(--line);padding-top:13px}
+  .mitra-saldo-actions .btn{flex:1 1 150px}
+  .mitra-card-head .mini-btn{width:100%}
+  .mitra-tools .pantau-filter button{flex:1 1 140px}
+}
+@media (max-width:430px){
+  .mitra-stats{gap:10px}
+  .mitra-stats .ud-stat{padding:14px}
+  .mitra-item-angka{grid-template-columns:1fr}
+  .mitra-komisi-tabel li b,.mitra-paket-list li b{margin-left:0}
+}
+@media print{
+  .mitra-menu,.mitra-gate-card,.mitra-saldo-actions{display:none!important}
+  .mitra-page{background:#fff;color:#20261f}
+}
+
+/* perbaikan hasil uji dashboard mitra di layar sempit */
+.mitra-gate-cepat{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.mitra-gate-cepat .btn{min-height:52px}
+.mitra-gate-cepat .btn.ghost{border-color:var(--emas-soft);color:var(--emas-soft);background:rgba(251,247,236,.06)}
+.mitra-gate-cepat .btn.ghost:hover{background:rgba(251,247,236,.16)}
+.mitra-saldo .btn.ghost{border-color:#f2dcab;color:#fff7ec;background:rgba(255,247,236,.1)}
+.mitra-saldo .btn.ghost:hover{background:rgba(255,247,236,.22)}
+.mitra-page .ud-account b,.mitra-page .ud-account small{white-space:normal;overflow:visible;text-overflow:clip}
+.mitra-page .ud-account>span:nth-child(2){flex:1 1 auto}
+@media (max-width:680px){
+  .mitra-gate-cepat .btn{flex:1 1 100%}
+}

@@ -19,12 +19,13 @@
     var hash=String(window.location.hash||"").replace(/^#\/?/,"").replace(/\/+$/,"").toLowerCase();
     if(hash==="admin") window.location.replace("assets/admin.html");
     else if(hash==="dashboard"||hash==="dashboard-user") window.location.replace("assets/dashboard.html");
+    else if(hash==="mitra"||hash==="dashboard-mitra") window.location.replace("assets/mitra.html");
   }
   ruteLama();
   window.addEventListener("hashchange",ruteLama);
 })();
 </script>
-<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-8">
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-9">
 </head>
 <body data-page="landing">
 <a class="skip-link" href="#atas">Lewati ke isi halaman</a>
@@ -549,6 +550,7 @@
         <a href="#cara">Cara Pesan</a>
         <a href="#pesan">Pesan</a>
         <a href="assets/dashboard.html">Dashboard User</a>
+        <a href="assets/mitra.html">Dashboard Mitra Contoh</a>
       </nav>
     </div>
     <div class="foot-base">
@@ -794,8 +796,8 @@
     </div>
   </div>
 </div>
-<script src="assets/js/data-bersama.js?v=20261220-8"></script>
-<script src="assets/js/tamu.js?v=20261220-8"></script>
-<script src="assets/js/landing.js?v=20261220-8"></script>
+<script src="assets/js/data-bersama.js?v=20261220-9"></script>
+<script src="assets/js/tamu.js?v=20261220-9"></script>
+<script src="assets/js/landing.js?v=20261220-9"></script>
 </body>
 </html>
