@@ -18,7 +18,7 @@
     Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:30,activeMonths:6,
       desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 30 foto, video, daftar kado, konfirmasi hadiah."},
     Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:80,activeMonths:12,
-      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, tamu tanpa batas, 80 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
+      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 80 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
   };
   /* nama paket lama hanya dipakai untuk memigrasikan data tersimpan */
   var PACKAGE_ALIASES = {Basic:"Perunggu",Premium:"Perak",Eksklusif:"Emas"};
@@ -1094,9 +1094,15 @@
       '<span class="amp" aria-hidden="true">&amp;</span>'+
       '<div>'+(!noPhoto&&safeImageSrc(c.groomPhoto)?'<img class="inv-couple-photo" src="'+esc(safeImageSrc(c.groomPhoto))+'" alt="Foto '+esc(groomShort)+'">':'')+'<b>'+esc(c.groom||"Mempelai pria")+'</b><small>'+esc(c.groomParents||"Mempelai pria")+'</small></div>'+
       '</div></div>';
+    /* hitung mundur mengikuti tanggal dan jam acara yang diatur user,
+       tanpa pengaturan terpisah: tanggal atau jam acara diubah, hitung
+       mundurnya otomatis ikut berubah */
     if(c.akadDate&&c.showCountdown!=="tidak"){
+      var jamAcara=/^\d{2}:\d{2}$/.test(c.akadTime)?c.akadTime:"08:00";
       html+='<div class="inv-sec"><h4>'+esc(c.countdownTitle||"Menghitung hari")+'</h4>'+
-        '<div class="inv-count" data-countdown="'+esc(c.akadDate)+'T'+esc(/^\d{2}:\d{2}$/.test(c.akadTime)?c.akadTime:"08:00")+':00">'+
+        '<p class="inv-count-target">Menuju akad nikah, '+esc(formatDate(c.akadDate,true))+
+        ' pukul '+esc(formatTime(jamAcara))+'</p>'+
+        '<div class="inv-count" data-countdown="'+esc(c.akadDate)+'T'+esc(jamAcara)+':00">'+
         '<div><b data-cd="d">0</b><span>Hari</span></div><div><b data-cd="h">0</b><span>Jam</span></div>'+
         '<div><b data-cd="m">0</b><span>Menit</span></div><div><b data-cd="s">0</b><span>Detik</span></div></div></div>';
     }

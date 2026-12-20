@@ -1340,7 +1340,13 @@
     document.getElementById("udPreviewWatermark").hidden=hasFeature(draft,"noWatermark")||active.expired;
     syncPreviewPanel();
     tickCountdowns();
-
+    setText("udCountdownHint",c.showCountdown==="tidak"
+      ?"Hitung mundur sedang disembunyikan dari undangan tamu. Bila ditampilkan lagi, hitung mundurnya mengikuti tanggal dan jam acara yang sudah kamu atur."
+      :c.akadDate
+        ?"Hitung mundur pernikahan mengikuti tanggal dan jam acara yang sudah kamu atur: "+
+          formatDate(c.akadDate,true)+" pukul "+formatTime(c.akadTime)+
+          ". Kalau tanggal atau jam acara diubah, hitung mundurnya otomatis ikut berubah, tidak perlu diatur terpisah. Pratinjau di samping dan undangan tamu memakai tanggal yang sama."
+        :"Isi tanggal dan jam acara di atas, hitung mundur pernikahannya otomatis mengikuti tanggal dan jam itu. Kalau nanti diubah, hitung mundurnya ikut berubah sendiri.");
     setText("udPayNames",namesFull);
     setText("udPayTemplate",tpl.name);
     setText("udPayPackage",draft.package+": "+limits.priceText);
