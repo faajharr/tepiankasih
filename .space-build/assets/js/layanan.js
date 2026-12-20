@@ -1,0 +1,475 @@
+(function(){
+  "use strict";
+
+  /* ============================================================
+     Layanan luar TepianKasih.
+     Foto: Cloudinary (preset unsigned, folder tepiankasih).
+     Database dan login: Supabase proyek tepiankasih, region
+     Singapura (ap-southeast-1).
+     Yang boleh ada di web hanya alamat proyek dan kunci publik
+     (publishable/anon). Kunci rahasia, service role, dan kata
+     sandi database tidak pernah ditaruh di sini.
+     ============================================================ */
+  var CONFIG = {
+    whatsappAdmin: "6281528469182",
+    cloudinary: {
+      cloudName: "b8dp67qx",
+      uploadPreset: "tepiankasih",
+      folder: "tepiankasih"
+    },
+    supabase: {
+      project: "tepiankasih",
+      region: "Singapura (ap-southeast-1)",
+      url: "https://osvmjzousbabjvnfdhpf.supabase.co",
+      /* Kunci publik (publishable) proyek ini, dipasang 20 Des 2026.
+         Kunci ini memang untuk dipakai di web; akses data tetap
+         dijaga aturan keamanan di database. Bukan kunci rahasia. */
+      publishableKey: "sb_publishable_3TGn1xyJu_XVy89Pty6fwg_pomIGCQn"
+    },
+    komisiPersen: 20,
+    batasFoto: { Perunggu: 8, Perak: 16, Emas: 30 }
+  };
+
+  /* ---------- ID mitra dari link promosi ---------- */
+  function bersihMitraId(v){
+    var s = String(v == null ? "" : v).trim();
+    return /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(s) ? s : "";
+  }
+  function mitraIdDariUrl(url){
+    try{
+      var q = new URL(url || window.location.href).searchParams;
+      return bersihMitraId(q.get("mitra") || q.get("mitra_id") ||
+        q.get("kode_mitra") || q.get("ref") || "");
+    }catch(e){ return ""; }
+  }
+  function tautanDenganMitra(href, mitraId){
+    var id = bersihMitraId(mitraId == null ? mitraIdDariUrl() : mitraId);
+    if(!id || !href || href.charAt(0) === "#") return href;
+    try{
+      var u = new URL(href, window.location.href);
+      if(!u.searchParams.get("mitra")) u.searchParams.set("mitra", id);
+      return u.pathname + u.search + u.hash;
+    }catch(e){ return href; }
+  }
+  /* Link menuju dashboard dan pendaftaran ikut membawa ID mitra,
+     supaya kolomnya tetap terisi setelah pindah halaman. */
+  function sebarkanMitraId(){
+    var id = mitraIdDariUrl();
+    if(!id) return;
+    document.querySelectorAll('a[href*="dashboard.html"],a[href*="mitra.html"]').forEach(function(a){
+      a.setAttribute("href", tautanDenganMitra(a.getAttribute("href"), id));
+    });
+    document.querySelectorAll("[data-mitra-id]").forEach(function(el){
+      if("value" in el){ if(!el.value) el.value = id; }
+      else el.textContent = id;
+    });
+  }
+
+  /* ---------- kompres foto, tetap jernih ---------- */
+  function muatGambar(file){
+    if(window.createImageBitmap){
+      return createImageBitmap(file, { imageOrientation: "from-image" })
+        .catch(function(){ return createImageBitmap(file); })
+        .then(function(bmp){ return { sumber: bmp, lebar: bmp.width, tinggi: bmp.height,
+          tutup: function(){ if(bmp.close) bmp.close(); } }; });
+    }
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){ resolve({ sumber: img, lebar: img.naturalWidth,
+        tinggi: img.naturalHeight, tutup: function(){ URL.revokeObjectURL(url); } }); };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("tidak terbaca")); };
+      img.src = url;
+    });
+  }
+  function canvasKeBlob(canvas, tipe, kualitas){
+    return new Promise(function(resolve){
+      if(canvas.toBlob) canvas.toBlob(resolve, tipe, kualitas);
+      else{
+        try{
+          var data = canvas.toDataURL(tipe, kualitas).split(",")[1];
+          var bin = atob(data), arr = new Uint8Array(bin.length);
+          for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: tipe }));
+        }catch(e){ resolve(null); }
+      }
+    });
+  }
+  /* Foto kecil yang sudah jernih diunggah apa adanya. Foto besar
+     diperkecil ke sisi terpanjang 1920 piksel, kualitas JPEG 0,9,
+     jadi tetap tajam di layar HP dan tidak ngeblur. Gambar QRIS
+     dipertahankan PNG supaya kotak QR tetap terbaca pemindai. */
+  function kompresFoto(file, opsi){
+    opsi = opsi || {};
+    var maks = opsi.qris ? 1400 : 1920;
+    var batasAsli = opsi.qris ? 2500000 : 2000000;
+    return muatGambar(file).then(function(g){
+      var sisi = Math.max(g.lebar, g.tinggi);
+      var tipeAsli = /^image\/(jpeg|png|webp)$/.test(file.type || "");
+      if(tipeAsli && sisi <= maks && file.size <= batasAsli){
+        g.tutup();
+        return { blob: file, nama: file.name, lebar: g.lebar, tinggi: g.tinggi, asli: true };
+      }
+      var skala = Math.min(1, maks / sisi);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(g.lebar * skala));
+      canvas.height = Math.max(1, Math.round(g.tinggi * skala));
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      if(!opsi.qris){ ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(g.sumber, 0, 0, canvas.width, canvas.height);
+      g.tutup();
+      var tipe = opsi.qris ? "image/png" : "image/jpeg";
+      return canvasKeBlob(canvas, tipe, opsi.qris ? undefined : 0.9).then(function(blob){
+        if(!blob) return { blob: file, nama: file.name, lebar: g.lebar, tinggi: g.tinggi, asli: true };
+        var nama = String(file.name || "foto").replace(/\.[^.]+$/, "") + (opsi.qris ? ".png" : ".jpg");
+        return { blob: blob, nama: nama, lebar: canvas.width, tinggi: canvas.height, asli: false };
+      });
+    }).catch(function(){
+      /* Format yang tidak bisa dibaca browser, misalnya HEIC dari
+         iPhone, tetap diunggah apa adanya. Cloudinary yang mengubah
+         tampilannya jadi format yang bisa dibuka tamu. */
+      return { blob: file, nama: file.name || "foto", lebar: 0, tinggi: 0, asli: true };
+    });
+  }
+
+  /* ---------- upload ke Cloudinary ---------- */
+  function urlTampil(secureUrl, opsi){
+    opsi = opsi || {};
+    var ubah = opsi.qris ? "f_auto,q_auto:best,c_limit,w_1200"
+                         : "f_auto,q_auto:good,c_limit,w_1920";
+    return String(secureUrl || "").replace("/image/upload/", "/image/upload/" + ubah + "/");
+  }
+  function kirimKeCloudinary(hasil, pakaiFolder){
+    var fd = new FormData();
+    fd.append("file", hasil.blob, hasil.nama || "foto.jpg");
+    fd.append("upload_preset", CONFIG.cloudinary.uploadPreset);
+    if(pakaiFolder) fd.append("folder", CONFIG.cloudinary.folder);
+    return fetch("https://api.cloudinary.com/v1_1/" + CONFIG.cloudinary.cloudName + "/image/upload",
+      { method: "POST", body: fd }).then(function(res){
+        return res.json().catch(function(){ return {}; }).then(function(data){
+          if(!res.ok || !data.secure_url){
+            var pesan = data && data.error && data.error.message ? data.error.message : "";
+            var err = new Error(pesan || "Upload foto gagal.");
+            err.status = res.status; err.pesanAsli = pesan;
+            throw err;
+          }
+          return data;
+        });
+      });
+  }
+  function uploadFoto(file, opsi){
+    opsi = opsi || {};
+    if(!file || !/^image\//.test(file.type || "") &&
+       !/\.(heic|heif|jpg|jpeg|png|webp|gif)$/i.test(file.name || ""))
+      return Promise.reject(new Error((file && file.name ? file.name : "Berkas itu") + " bukan foto."));
+    return kompresFoto(file, opsi).then(function(hasil){
+      return kirimKeCloudinary(hasil, true).catch(function(err){
+        /* Bila preset sudah mengunci foldernya sendiri, kirim ulang
+           tanpa menyebut folder. Fotonya tetap masuk folder preset. */
+        if(/folder|preset|not allowed|invalid/i.test(err.pesanAsli || ""))
+          return kirimKeCloudinary(hasil, false);
+        throw err;
+      }).then(function(data){
+        return {
+          url: urlTampil(data.secure_url, opsi),
+          urlAsli: data.secure_url,
+          publicId: data.public_id || "",
+          lebar: data.width || hasil.lebar || 0,
+          tinggi: data.height || hasil.tinggi || 0,
+          format: data.format || "",
+          ukuran: data.bytes || hasil.blob.size || 0
+        };
+      });
+    });
+  }
+
+  /* ---------- Supabase: login dan data ---------- */
+  var sb = CONFIG.supabase;
+  function supabaseSiap(){ return !!(sb.url && sb.publishableKey); }
+  function sesiTersimpan(){
+    try{ return JSON.parse(localStorage.getItem("tepiankasih-sesi-v1") || "null"); }
+    catch(e){ return null; }
+  }
+  function simpanSesi(sesi){
+    try{
+      if(sesi) localStorage.setItem("tepiankasih-sesi-v1", JSON.stringify(sesi));
+      else localStorage.removeItem("tepiankasih-sesi-v1");
+    }catch(e){}
+  }
+  function belumSiap(){
+    return Promise.reject(new Error(
+      "Pendaftaran belum bisa diproses dari web ini. " +
+      "Hubungi admin lewat WhatsApp 0815-2846-9182, nanti dibantu sampai akunmu aktif."));
+  }
+  function sbFetch(jalur, opsi){
+    if(!supabaseSiap()) return belumSiap();
+    opsi = opsi || {};
+    var sesi = sesiTersimpan();
+    var kepala = { "apikey": sb.publishableKey,
+      "Authorization": "Bearer " + (sesi && sesi.access_token ? sesi.access_token : sb.publishableKey),
+      "Content-Type": "application/json" };
+    Object.keys(opsi.headers || {}).forEach(function(k){ kepala[k] = opsi.headers[k]; });
+    return fetch(sb.url + jalur, { method: opsi.method || "GET", headers: kepala,
+      body: opsi.body == null ? undefined : JSON.stringify(opsi.body) })
+      .then(function(res){
+        return res.text().then(function(teks){
+          var data = null;
+          try{ data = teks ? JSON.parse(teks) : null; }catch(e){}
+          if(!res.ok){
+            var pesan = data && (data.msg || data.message || data.error_description || data.error);
+            throw new Error(terjemahGalat(pesan, res.status));
+          }
+          return data;
+        });
+      });
+  }
+  /* Pendaftaran formulir biasa. ID mitra boleh kosong, dan terisi
+     otomatis bila datang dari link mitra. */
+  function daftarFormulir(data){
+    return sbFetch("/auth/v1/signup", { method: "POST", body: {
+      email: data.email, password: data.password,
+      data: { full_name: data.nama || "", whatsapp: data.whatsapp || "",
+              mitra_id: bersihMitraId(data.mitraId) || null }
+    }}).then(function(hasil){
+      if(hasil && hasil.access_token) simpanSesi(hasil);
+      return hasil;
+    });
+  }
+  function masukFormulir(email, password){
+    return sbFetch("/auth/v1/token?grant_type=password", { method: "POST",
+      body: { email: email, password: password } }).then(function(hasil){
+        if(hasil && hasil.access_token) simpanSesi(hasil);
+        return hasil;
+      });
+  }
+  /* Pendaftaran dan masuk lewat Google. ID mitra ikut dibawa di
+     alamat kembali, lalu disimpan ke profil setelah login. */
+  function masukGoogle(alamatKembali){
+    if(!supabaseSiap()) return belumSiap();
+    var kembali = alamatKembali || window.location.href;
+    var id = mitraIdDariUrl();
+    if(id){
+      try{
+        var u = new URL(kembali, window.location.href);
+        u.searchParams.set("mitra", id);
+        kembali = u.href;
+      }catch(e){}
+    }
+    window.location.href = sb.url + "/auth/v1/authorize?provider=google&redirect_to=" +
+      encodeURIComponent(kembali);
+    return Promise.resolve(true);
+  }
+  function tangkapSesiDariUrl(){
+    var hash = window.location.hash || "";
+    if(hash.indexOf("access_token=") < 0) return null;
+    var q = new URLSearchParams(hash.slice(1));
+    var sesi = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token"),
+      expires_at: Math.floor(Date.now() / 1000) + (parseInt(q.get("expires_in"), 10) || 3600) };
+    if(sesi.access_token){
+      simpanSesi(sesi);
+      try{ history.replaceState(null, "", window.location.pathname + window.location.search); }
+      catch(e){}
+      return sesi;
+    }
+    return null;
+  }
+  function keluar(){
+    var janji = supabaseSiap()
+      ? sbFetch("/auth/v1/logout", { method: "POST" }).catch(function(){})
+      : Promise.resolve();
+    return janji.then(function(){ simpanSesi(null); });
+  }
+
+  function terjemahGalat(pesan, status){
+    var p = String(pesan || "");
+    if(/invalid login credentials/i.test(p)) return "Email atau kata sandi tidak cocok. Periksa lagi, atau daftar dulu bila belum punya akun.";
+    if(/email not confirmed/i.test(p)) return "Emailmu belum diverifikasi. Buka tautan verifikasi yang dikirim ke emailmu, lalu masuk lagi.";
+    if(/already registered|already exists|user already/i.test(p)) return "Email itu sudah terdaftar. Langsung masuk saja dengan kata sandi yang sama.";
+    if(/password.*(short|least|6)/i.test(p)) return "Kata sandi minimal 6 karakter.";
+    if(/rate limit|too many/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+    if(/duplicate|unique/i.test(p)) return "Data itu sudah tercatat. Bila ini pendaftaran mitra, masuk saja dengan email yang sama.";
+    if(status === 401 || status === 403) return "Sesi masukmu sudah berakhir. Masuk lagi ya.";
+    return p || "Permintaan gagal. Periksa koneksi internetmu, lalu coba lagi.";
+  }
+  function userSaatIni(){
+    var sesi = sesiTersimpan();
+    if(!sesi || !sesi.access_token) return Promise.resolve(null);
+    return sbFetch("/auth/v1/user").catch(function(){
+      if(!sesi.refresh_token) return null;
+      return sbFetch("/auth/v1/token?grant_type=refresh_token",
+        { method: "POST", body: { refresh_token: sesi.refresh_token } })
+        .then(function(baru){
+          if(baru && baru.access_token){ simpanSesi(baru); return sbFetch("/auth/v1/user"); }
+          return null;
+        }).catch(function(){ simpanSesi(null); return null; });
+    });
+  }
+  function profilSaya(userId){
+    return ambilBaris("profiles", "id=eq." + encodeURIComponent(userId) + "&select=*")
+      .then(function(rows){ return rows && rows[0] ? rows[0] : null; });
+  }
+  /* Setelah masuk Google, ID mitra dari link promosi disimpan ke profil
+     bila profilnya belum punya ID mitra. Kolom kosong tetap kosong. */
+  function sinkronMitraProfil(userId){
+    var id = mitraIdDariUrl();
+    if(!id || !userId || !supabaseSiap()) return Promise.resolve(null);
+    return profilSaya(userId).then(function(profil){
+      if(!profil || profil.mitra_id) return profil;
+      return sbFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(userId),
+        { method: "PATCH", body: { mitra_id: id },
+          headers: { "Prefer": "return=representation" } })
+        .then(function(rows){ return rows && rows[0] ? rows[0] : profil; })
+        .catch(function(){ return profil; });
+    }).catch(function(){ return null; });
+  }
+  function buatKodeMitra(nama){
+    var awal = String(nama || "MITRA").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "MITRA";
+    var acak = "";
+    var huruf = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for(var i = 0; i < 4; i++) acak += huruf.charAt(Math.floor(Math.random() * huruf.length));
+    return "TK-" + awal + "-" + acak;
+  }
+  /* Daftar jadi mitra: akun email kata sandi dibuat dulu, lalu baris
+     mitra masuk sebagai menunggu persetujuan admin. */
+  function daftarMitra(data){
+    return daftarFormulir({ nama: data.nama, email: data.email,
+      password: data.password, whatsapp: data.whatsapp, mitraId: "" })
+    .then(function(hasil){
+      var user = hasil && hasil.user ? hasil.user : hasil;
+      var userId = user && user.id ? user.id : null;
+      var kode = buatKodeMitra(data.nama);
+      var baris = { kode: kode, user_id: userId, nama: data.nama, jenis: data.jenis,
+        whatsapp: data.whatsapp, kota: data.kota || "", email: data.email,
+        status: "menunggu", komisi_persen: 20 };
+      if(!hasil || !hasil.access_token){
+        /* email perlu diverifikasi dulu; baris mitra tetap dikirim
+           tanpa user_id, admin menghubungkannya saat menyetujui */
+        return simpanBaris("mitra", baris).then(function(){
+          return { kode: kode, perluVerifikasi: true };
+        });
+      }
+      return simpanBaris("mitra", baris).then(function(rows){
+        return { kode: kode, mitra: rows && rows[0] ? rows[0] : baris, perluVerifikasi: false };
+      });
+    });
+  }
+  function mitraSaya(userId){
+    return ambilBaris("mitra", "user_id=eq." + encodeURIComponent(userId) + "&select=*&limit=1")
+      .then(function(rows){ return rows && rows[0] ? rows[0] : null; });
+  }
+  function pembeliMitra(kode){
+    return ambilBaris("undangan",
+      "mitra_id=eq." + encodeURIComponent(kode) +
+      "&select=id,slug,template_id,paket,payment,published,created_at,content&order=created_at.desc");
+  }
+  function komisiMitra(kode){
+    return ambilBaris("komisi",
+      "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
+  }
+  function mintaPencairan(kode, userId, jumlah){
+    return simpanBaris("permintaan_pencairan",
+      { mitra_id: kode, user_id: userId || null, jumlah: Math.round(jumlah), status: "menunggu" });
+  }
+  function riwayatPencairan(kode){
+    return ambilBaris("permintaan_pencairan",
+      "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
+  }
+  function kirimPesanAdmin(userId, pesan){
+    return simpanBaris("pesan_bantuan",
+      { user_id: userId || null, kind: "tanya", message: String(pesan || "").slice(0, 900) });
+  }
+  function pesanAdminSaya(userId){
+    return ambilBaris("pesan_bantuan",
+      "user_id=eq." + encodeURIComponent(userId) + "&select=*&order=created_at.desc&limit=20");
+  }
+  /* Tabel inti. Strukturnya dibuat sekali dari berkas
+     assets/supabase-schema.sql di SQL Editor Supabase. */
+  var TABEL = {
+    user: "profiles", undangan: "undangan", tamu: "tamu",
+    kabar: "kabar_kehadiran", pembayaran: "pembayaran",
+    mitra: "mitra", komisi: "komisi", pesanan: "pesanan",
+    bantuan: "pesan_bantuan"
+  };
+  function simpanBaris(tabel, baris, opsi){
+    opsi = opsi || {};
+    var jalur = "/rest/v1/" + tabel + (opsi.onConflict ? "?on_conflict=" + opsi.onConflict : "");
+    return sbFetch(jalur, { method: "POST", body: baris, headers: {
+      "Prefer": "return=representation" + (opsi.onConflict ? ",resolution=merge-duplicates" : "")
+    }});
+  }
+  function ubahBaris(tabel, query, baris){
+    return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""),
+      { method: "PATCH", body: baris, headers: { "Prefer": "return=representation" } });
+  }
+  function ambilBaris(tabel, query){
+    return sbFetch("/rest/v1/" + tabel + (query ? "?" + query : ""));
+  }
+  /* Bentuk baris undangan untuk database. Galeri isinya daftar URL
+     foto Cloudinary, bukan data gambar, jadi ringan disimpan. */
+  function barisUndangan(draft, userId, slug){
+    return {
+      user_id: userId || null,
+      mitra_id: bersihMitraId(draft && draft.mitraId) || mitraIdDariUrl() || null,
+      slug: slug || "",
+      template_id: draft.templateId, paket: draft.package,
+      content: draft.content, colors: draft.colors,
+      gallery: (draft.gallery || []).filter(function(g){ return /^https?:\/\//.test(g); }),
+      payment: draft.payment, published: !!draft.published,
+      active_started_at: draft.activeStartedAt || null,
+      active_ends_at: draft.activeEndsAt || null
+    };
+  }
+  function barisPembayaran(draft, undanganId, userId, jumlah, metode){
+    return {
+      undangan_id: undanganId || null, user_id: userId || null,
+      mitra_id: bersihMitraId(draft && draft.mitraId) || mitraIdDariUrl() || null,
+      paket: draft.package, jumlah: jumlah, metode: metode || draft.paymentMethod || "",
+      status: draft.payment === "dibayar" ? "lunas" :
+              draft.payment === "menunggu" ? "menunggu" : "belum",
+      paid_at: draft.payment === "dibayar" ? new Date().toISOString() : null
+    };
+  }
+
+  window.TepianKasihLayanan = {
+    config: CONFIG,
+    whatsappAdmin: CONFIG.whatsappAdmin,
+    batasFoto: CONFIG.batasFoto,
+    komisiPersen: CONFIG.komisiPersen,
+    bersihMitraId: bersihMitraId,
+    mitraIdDariUrl: mitraIdDariUrl,
+    tautanDenganMitra: tautanDenganMitra,
+    sebarkanMitraId: sebarkanMitraId,
+    kompresFoto: kompresFoto,
+    uploadFoto: uploadFoto,
+    supabaseSiap: supabaseSiap,
+    daftarFormulir: daftarFormulir,
+    masukFormulir: masukFormulir,
+    masukGoogle: masukGoogle,
+    tangkapSesiDariUrl: tangkapSesiDariUrl,
+    keluar: keluar,
+    sesiTersimpan: sesiTersimpan,
+    userSaatIni: userSaatIni,
+    profilSaya: profilSaya,
+    sinkronMitraProfil: sinkronMitraProfil,
+    daftarMitra: daftarMitra,
+    mitraSaya: mitraSaya,
+    pembeliMitra: pembeliMitra,
+    komisiMitra: komisiMitra,
+    mintaPencairan: mintaPencairan,
+    riwayatPencairan: riwayatPencairan,
+    kirimPesanAdmin: kirimPesanAdmin,
+    pesanAdminSaya: pesanAdminSaya,
+    tabel: TABEL,
+    simpanBaris: simpanBaris,
+    ubahBaris: ubahBaris,
+    ambilBaris: ambilBaris,
+    barisUndangan: barisUndangan,
+    barisPembayaran: barisPembayaran
+  };
+
+  tangkapSesiDariUrl();
+  if(document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", sebarkanMitraId);
+  else sebarkanMitraId();
+})();

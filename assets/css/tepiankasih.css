@@ -2034,7 +2034,7 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
   #dashboardUser [id],#dashboardUser .ud-page{scroll-margin-top:20px}
 }
 
-/* ---------- revisi prototipe 20 Des: popup, kabar teratas, link ---------- */
+/* ---------- popup, kabar teratas, link ---------- */
 .tk-popup{position:fixed;inset:0;z-index:120;background:rgba(11,46,37,.68);display:grid;place-items:center;padding:18px}
 .tk-popup[hidden]{display:none}
 .tk-popup-card{background:var(--paper,#fbf7ec);color:var(--ink,#20261f);border-radius:22px;width:min(480px,100%);max-height:92dvh;overflow:auto;padding:26px;box-shadow:0 34px 80px -28px rgba(0,0,0,.55)}
@@ -2078,7 +2078,7 @@ body[data-page="demo"] .guest-bar b{flex:1 1 150px}
 body[data-page="demo"] .guest-bar .mini-btn{background:#fbf7ec;color:var(--zamrud,#123f33);text-decoration:none}
 body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38);color:#fff}
 
-/* ---------- dashboard mitra contoh ---------- */
+/* ---------- dashboard mitra ---------- */
 .mitra-page{position:relative;overflow-x:clip;padding-top:clamp(24px,4.5vw,52px);
   padding-bottom:clamp(64px,9vw,110px);color:#e9e2cb;
   background:
@@ -2288,3 +2288,14 @@ body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38
 @media (max-width:680px){
   .mitra-gate-cepat .btn{flex:1 1 100%}
 }
+
+/* ---------- masuk dan daftar: Google, formulir, ID mitra ---------- */
+.login-card #daftarForm .field{margin-bottom:13px}
+.login-card #daftarForm .ud-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.login-card #daftarForm .ud-actions .btn{flex:1;min-width:150px}
+.login-card .login-google-row .btn{flex:1}
+.login-contoh{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.login-contoh summary{cursor:pointer;font-weight:700;color:var(--zamrud,#123f33)}
+.login-contoh .login-note{margin:10px 0 14px}
+.ud-upload input[type="file"]:disabled{opacity:.55}
+[data-upload-status]:empty{display:none}

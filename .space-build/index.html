@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="TepianKasih, studio undangan digital bernapas Melayu. Sembilan template termasuk Koleksi Tanpa Wajah, tautan nama tamu, Kabar Kehadiran, amplop digital &amp; QRIS, rekap Kabar Kehadiran, dan daftar kado.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>TepianKasih: Undangan Digital Melayu</title>
+<script>
+/* Rute lama: #admin dan #dashboard langsung dialihkan ke file halamannya.
+   Script kecil ini jalan paling awal, sebelum gaya dan script lain,
+   jadi pengalihan tetap jalan walau script lain lambat atau gagal.
+   Link Khusus tamu (?u=...) tidak dialihkan, tetap dibuka sebagai undangan. */
+(function(){
+  function ruteLama(){
+    var params=new URLSearchParams(window.location.search);
+    if(params.get("u")||params.get("d")||params.get("undangan")) return;
+    var hash=String(window.location.hash||"").replace(/^#\/?/,"").replace(/\/+$/,"").toLowerCase();
+    if(hash==="admin") window.location.replace("assets/admin.html");
+    else if(hash==="dashboard"||hash==="dashboard-user") window.location.replace("assets/dashboard.html");
+    else if(hash==="mitra"||hash==="dashboard-mitra") window.location.replace("assets/mitra.html");
+  }
+  ruteLama();
+  window.addEventListener("hashchange",ruteLama);
+})();
+</script>
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-11">
+</head>
+<body data-page="landing">
+<a class="skip-link" href="#atas">Lewati ke isi halaman</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#beranda" aria-label="TepianKasih, ke Beranda">
+      <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"><!-- Gerbang istana -->
+  <path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/>
+  <!-- Monogram TK: palang T, batang bersama, diagonal K -->
+  <line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/>
+  <line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/>
+  <line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <!-- Bunga melur di puncak gerbang -->
+  <g fill="#F2C4A0">
+    <circle cx="400" cy="52" r="24"/>
+    <circle cx="436" cy="78" r="24"/>
+    <circle cx="422" cy="120" r="24"/>
+    <circle cx="378" cy="120" r="24"/>
+    <circle cx="364" cy="78" r="24"/>
+  </g>
+  <circle cx="400" cy="86" r="17" fill="#C9A227"/>
+  <!-- Gelombang tepian -->
+  <path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/>
+  <!-- Pucuk rebung di kaki gerbang -->
+  <polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/>
+  <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/>
+  <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
+      <span><b>TepianKasih</b><small>Undangan Digital Melayu</small></span>
+    </a>
+    <nav id="navMenu" aria-label="Navigasi utama">
+      <a href="#beranda">Beranda</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#template">Katalog Template</a>
+      <a href="#template" data-goto-filter="tanpa-wajah">Tanpa Wajah</a>
+      <a href="#harga">Harga</a>
+      <a href="#cara">Cara Pesan</a>
+      <a href="#faq">Tanya Jawab</a>
+      <button class="nav-login" type="button" id="navLoginBtn">
+        <svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        <span id="navLoginText">Login Google</span>
+      </button>
+    </nav>
+    <a class="btn terra" href="#pesan">Pesan<span class="btn-panjang"> Undangan</span></a>
+    <button class="nav-toggle" type="button" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Buka menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="atas">
+
+  <!-- HERO -->
+  <div class="hero" id="beranda">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Undangan yang terasa seperti <em>pulang ke tepian.</em></h1>
+        <p class="lead">TepianKasih meracik undangan pernikahan digital bernapas Melayu, songket, pucuk rebung, dan melur, lengkap dengan link undangan setelah pembayaran lunas, Link Khusus nama tamu untuk paket Perak, Kabar Kehadiran, dan galeri foto. Tamu membuka, langsung merasa disambut.</p>
+        <div class="hero-cta">
+          <a class="btn terra" href="#template">Lihat Template</a>
+          <a class="btn ghost" href="#harga">Cek Harga</a>
+        </div>
+        <p class="hero-note">Mulai Rp49.000 · Tanpa perlu paham teknis · Dibantu sampai undangan siap dibagikan</p>
+        <ul class="hero-points">
+          <li><span class="tick">✓</span>Link Khusus nama tamu di Perak</li>
+          <li><span class="tick">✓</span>Kabar Kehadiran &amp; ucapan</li>
+          <li><span class="tick">✓</span>Koleksi tanpa wajah</li>
+        </ul>
+      </div>
+
+      <div class="hero-phones" aria-hidden="true">
+        <span class="hero-melur"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="32" cy="32" r="5"/><path d="M32 8c5 7 5 13 0 19-5-6-5-12 0-19Z"/><path d="M32 56c-5-7-5-13 0-19 5 6 5 12 0 19Z"/><path d="M8 32c7-5 13-5 19 0-6 5-12 5-19 0Z"/><path d="M56 32c-7 5-13 5-19 0 6-5 12-5 19 0Z"/></svg></span>
+        <div class="hp hp-left">
+          <div class="hp-screen hp-melur">
+            <span class="kicker">Undangan Pernikahan</span>
+            <span class="orn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="32" cy="32" r="5"/><path d="M32 8c5 7 5 13 0 19-5-6-5-12 0-19Z"/><path d="M32 56c-5-7-5-13 0-19 5 6 5 12 0 19Z"/><path d="M8 32c7-5 13-5 19 0-6 5-12 5-19 0Z"/><path d="M56 32c-7 5-13 5-19 0 6-5 12-5 19 0Z"/></svg></span>
+            <div class="names">Aisyah<span class="amp">&amp;</span>Rizky</div>
+            <div class="date">14 · 02 · 2027</div>
+            <div class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b>Bapak Ahmad &amp; Keluarga</b><span class="open">✉ Buka Undangan</span></div>
+          </div>
+        </div>
+        <div class="hp hp-right">
+          <div class="hp-screen hp-senja">
+            <span class="pattern"></span>
+            <span class="kicker">Undangan Pernikahan</span>
+            <span class="orn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 44a18 18 0 0 1 36 0"/><path d="M6 44h52M12 52c6-4 12 3 18 0s12 3 18 0 8-2 10 0"/></svg></span>
+            <div class="names">Aisyah<span class="amp">&amp;</span>Rizky</div>
+            <div class="date">14 · 02 · 2027</div>
+            <div class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b>Bapak Ahmad &amp; Keluarga</b><span class="open">✉ Buka Undangan</span></div>
+          </div>
+        </div>
+        <div class="hp hp-main">
+          <div class="hp-screen hp-songket">
+            <span class="pattern"></span>
+            <span class="kicker">Undangan Pernikahan</span>
+            <span class="orn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M32 6 54 32 32 58 10 32Z"/><path d="M32 16 45 32 32 48 19 32Z"/><circle cx="32" cy="32" r="4"/></svg></span>
+            <div class="names">Aisyah<span class="amp">&amp;</span>Rizky</div>
+            <div class="date">Minggu · 14 Februari 2027</div>
+            <div class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b>Bapak Ahmad &amp; Keluarga</b><span class="open">✉ Buka Undangan</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+  </div>
+
+  <!-- 01 FITUR -->
+  <section id="fitur">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <h2>Fitur lengkap untuk tamu, <em>ringan untuk kalian.</em></h2>
+          <p class="lead">Dari sampul yang menyambut sampai rekap kehadiran yang rapi, semua yang biasanya tercecer di kolom chat, kami kumpulkan jadi satu undangan yang enak dibuka.</p>
+        </div>
+      </div>
+
+      <div class="bento">
+        <article class="bento-card b-transisi rv" id="cardTransisi">
+          <div class="door-scene" aria-hidden="true">
+            <div class="cahaya"><div><span class="orn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="5"/><path d="M32 8c5 7 5 13 0 19-5-6-5-12 0-19Z"/><path d="M32 56c-5-7-5-13 0-19 5 6 5 12 0 19Z"/><path d="M8 32c7-5 13-5 19 0-6 5-12 5-19 0Z"/><path d="M56 32c-7 5-13 5-19 0 6-5 12-5 19 0Z"/></svg></span><b>Aisyah &amp; Rizky</b><span>Selamat datang</span></div></div>
+            <div class="door kiri"></div><div class="door kanan"></div>
+          </div>
+          <h3>Transisi pembuka khas Melayu</h3>
+          <p>Gerbang istana terbuka perlahan, anyaman songket menyibak, melur mekar di sampul, atau cahaya senja tepian sungai. Setiap template menyambut tamu dengan caranya sendiri.</p>
+          <button class="door-btn" type="button" id="doorBtn" aria-pressed="false">Coba buka gerbangnya</button>
+        </article>
+
+        <article class="bento-card b-rsvp rv">
+          <div class="bubbles" aria-hidden="true">
+            <span>Selamat ya, Aisyah &amp; Rizky</span>
+            <span>Barakallah, lancar sampai hari H</span>
+            <span>Insya Allah kami hadir</span>
+          </div>
+          <h3>Kabar Kehadiran &amp; ucapan langsung</h3>
+          <p>Tamu mengonfirmasi kehadiran dan menuliskan doa di undangan. Semua masuk ke rekap yang rapi, tidak tercecer di chat.</p>
+        </article>
+
+        <article class="bento-card b-musik rv">
+          <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <h3>Musik latar</h3>
+          <p>Lagu pilihan kalian mengalun lembut begitu sampul dibuka. Tamu tetap bisa mematikannya kapan saja.</p>
+        </article>
+
+        <article class="bento-card b-amplop rv">
+          <div class="mini-card" aria-hidden="true">
+            <div class="row"><span class="chip"></span><span class="qris">QRIS</span></div>
+            <div class="num">Nomor rekening mempelai</div>
+            <small>AMPLOP DIGITAL</small>
+          </div>
+          <h3>Amplop digital &amp; QRIS</h3>
+          <p>Nomor rekening sekali salin, QRIS siap pindai, alamat kirim kado, plus konfirmasi kiriman dari tamu.</p>
+        </article>
+
+        <article class="bento-card b-hitung rv">
+          <div class="big-days"><span id="bentoDays">0</span><small>Hari lagi menuju 14 Februari 2027</small></div>
+          <h3>Hitung mundur &amp; kalender</h3>
+          <p>Hitung mundurnya mengikuti tanggal dan jam acara yang kalian masukkan; tanggal atau jam acara diubah, hitung mundurnya otomatis ikut berubah. Tamu ikut menanti hari bahagia, lalu menyimpannya ke kalender ponsel dengan satu ketukan.</p>
+        </article>
+
+        <article class="bento-card b-foto rv">
+          <div class="berat" aria-hidden="true">
+            <span class="dari">4,2<br>MB</span><span class="panah">→</span><span class="jadi">180<br>KB</span>
+          </div>
+          <h3>Foto jernih, undangan ringan</h3>
+          <p>Foto unggahan dirapikan ukurannya tanpa mengurangi ketajaman, tersimpan aman, dan tampil di undangan tamu. Tetap cepat dibuka di jaringan apa pun.</p>
+        </article>
+
+        <article class="bento-card b-tautan rv">
+          <div class="url-pill" aria-hidden="true">…/aisyah-rizky<b>?to=Bapak+Ahmad</b></div>
+          <h3>Link Khusus nama tamu untuk Perak</h3>
+          <p>Khusus paket Perak, nama tamu muncul di sampul seperti undangan cetak yang ditulis tangan, lengkap dengan pesan WhatsApp siap kirim dan status Kabar Kehadiran yang terpantau. Paket lain memakai link undangan polosan setelah pembayaran lunas.</p>
+        </article>
+
+        <article class="bento-card b-peta rv">
+          <svg class="peta-svg" viewBox="0 0 220 74" fill="none" aria-hidden="true">
+            <path d="M8 64C52 64 62 22 108 22c34 0 44 26 78 14" stroke="#b9924c" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+            <circle cx="10" cy="64" r="5" fill="#8a9a7b"/>
+            <path d="M192 8c9 0 15 6 15 14 0 10-15 24-15 24S177 32 177 22c0-8 6-14 15-14Z" fill="#b85c38"/>
+            <circle cx="192" cy="22" r="5.5" fill="#fbf7ec"/>
+          </svg>
+          <h3>Peta &amp; petunjuk arah</h3>
+          <p>Satu tombol langsung menuju lokasi akad dan resepsi. Tamu tidak perlu bertanya-tanya lagi di jalan.</p>
+        </article>
+      </div>
+      <p class="fitur-note rv">Semua paket bisa <b>diedit sendiri dari dashboard</b> setelah memilih template dan daftar. Bila ingin terima jadi, admin siap membantu menyusun data, foto, sampai daftar nama tamu.</p>
+    </div>
+  </section>
+
+  <!-- DETAIL GELAP BERNOMOR -->
+  <section class="detail-gelap" aria-labelledby="detailJudul">
+    <div class="wrap detail-grid">
+      <div class="detail-head rv">
+        <h2 id="detailJudul">Detail kecil yang membuat tamu <em>merasa diperhatikan.</em></h2>
+        <p>Fitur-fitur ini jarang ada di undangan digital biasa, padahal justru ini yang paling terasa membantu di hari H.</p>
+        <button class="btn" type="button" id="detailDemo">Lihat pratinjaunya</button>
+      </div>
+      <ol class="detail-list rv">
+        <li><span class="d-no">01</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4.5M9 17.5h6"/></svg>Rekap Kabar Kehadiran &amp; daftar tamu personal <span class="paket-mini">Perak</span></h3>
+          <p>Konfirmasi hadir, ragu, dan berhalangan terkumpul rapi dari Link Khusus nama tamu paket Perak. Kalian bisa memantau siapa saja yang sudah menjawab, jadi perkiraan kursi dan konsumsi jauh lebih tenang.</p>
+        </div></li>
+        <li><span class="d-no">02</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/></svg>Daftar kado anti-dobel <span class="paket-mini">Perak+</span></h3>
+          <p>Tamu memilih kado dari daftar kalian. Yang sudah dipilih langsung ditandai, jadi tidak ada lagi kado kembar yang menumpuk di sudut ruangan.</p>
+        </div></li>
+        <li><span class="d-no">03</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h.01M12.5 11h.01M16.5 11h.01"/></svg>Gelembung ucapan melayang <span class="paket-mini">Perak+</span></h3>
+          <p>Ucapan dan doa terbaru muncul bergantian di pojok layar. Undangan terasa hidup dan ramai, seperti sedang disambut banyak orang.</p>
+        </div></li>
+        <li><span class="d-no">04</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v14m0 0 5-5m-5 5-5-5M4 21h16"/></svg>Gulir otomatis <span class="paket-mini">Perak+</span></h3>
+          <p>Satu tombol, undangan berjalan sendiri dari sampul sampai penutup. Tamu tinggal menonton seperti film pendek tentang kalian.</p>
+        </div></li>
+        <li><span class="d-no">05</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>Konfirmasi kirim hadiah <span class="paket-mini">Perak+</span></h3>
+          <p>Tamu yang mengirim amplop digital bisa memberi tahu langsung di undangan, lengkap dengan pesan. Kalian tidak perlu menebak-nebak kiriman siapa.</p>
+        </div></li>
+        <li><span class="d-no">06</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>Tampilan layar lebar terbelah <span class="paket-mini">Emas</span></h3>
+          <p>Dibuka di laptop, undangan otomatis menjadi dua panel: visual besar di kiri, isi undangan di kanan. Tetap megah di layar mana pun.</p>
+        </div></li>
+        <li><span class="d-no">07</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3c2.5 3 2.5 5.5 0 8-2.5-2.5-2.5-5 0-8Zm0 18c-2.5-3-2.5-5.5 0-8 2.5 2.5 2.5 5 0 8ZM3 12c3-2.5 5.5-2.5 8 0-2.5 2.5-5 2.5-8 0Zm18 0c-3 2.5-5.5 2.5-8 0 2.5-2.5 5-2.5 8 0Z"/></svg>Koleksi Tanpa Wajah <span class="paket-mini">Semua paket</span></h3>
+          <p>Tidak ingin memajang foto? Gerbang istana, anyaman songket, serta melur dan awan larat menjadi wajah undangan kalian, murni ornamen dan tipografi.</p>
+        </div></li>
+        <li><span class="d-no">08</span><div>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="m9 9 6 6m0-6-6 6"/></svg>Mode tanpa foto <span class="paket-mini">Perunggu+</span></h3>
+          <p>Satu sakelar menyembunyikan semua foto dan video dari undangan. Ayat, doa, dan ornamen tetap tampil anggun apa adanya.</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="rebung" aria-hidden="true"></div>
+
+  <!-- 02 TEMPLATE -->
+  <section id="template">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <h2>Sembilan template dengan <em>sembilan rasa.</em></h2>
+          <p class="lead">Yang kalian lihat di katalog ini adalah halaman awal undangannya langsung, sampul, nama mempelai, nama tamu, dan tombol Buka Undangan, persis seperti yang diterima tamu. Ada pula <strong>Koleksi Tanpa Wajah</strong>: tanpa foto mempelai, murni ornamen Melayu dan tipografi.</p>
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Saring template menurut paket dan koleksi">
+        <button class="filter" type="button" data-filter="semua" aria-pressed="true">Semua <sup>9</sup></button>
+        <button class="filter" type="button" data-filter="Perunggu" aria-pressed="false">Perunggu <sup>3</sup></button>
+        <button class="filter" type="button" data-filter="Perak" aria-pressed="false">Perak <sup>3</sup></button>
+        <button class="filter" type="button" data-filter="Emas" aria-pressed="false">Emas <sup>3</sup></button>
+        <button class="filter filter-tw" type="button" data-filter="tanpa-wajah" aria-pressed="false">Tanpa Wajah <sup>3</sup></button>
+      </div>
+      <p class="swipe-hint">Geser ke samping untuk melihat template lain <b aria-hidden="true">→</b></p>
+      <div class="tpl-grid" id="tplGrid" aria-label="Katalog template undangan"></div>
+      <div class="catalog-foot">
+        <p class="harga-note" id="tplCount" aria-live="polite"></p>
+        <div class="tpl-dots" id="tplDots" role="group" aria-label="Posisi template"></div>
+      </div>
+      <div class="tpl-bar" aria-hidden="true"><i id="tplBarFill"></i></div>
+    </div>
+  </section>
+
+  <!-- 03 HARGA -->
+  <section id="harga">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <h2>Harga tiga paket, sekali bayar dan <em>jelas sejak awal.</em></h2>
+          <p class="lead">Tiga paket yang isinya naik bertingkat, gampang dibandingkan. Yang tertera di sini, itu yang dibayar, tanpa biaya siluman di belakang.</p>
+        </div>
+      </div>
+      <div class="harga-grid">
+        <article class="plan plan-perunggu rv">
+          <h3>Perunggu</h3>
+          <p class="untuk">Semua yang inti, tetap rapi dan sopan.</p>
+          <div class="price">Rp49.000</div>
+          <div class="plan-div" aria-hidden="true"></div>
+          <ul>
+            <li class="masa-aktif-li"><span class="tick">✓</span><span>Masa aktif <b>3 bulan</b> sejak pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Hingga <b>8 foto</b> galeri</span></li>
+            <li><span class="tick">✓</span><span>Link undangan <b>polosan</b> setelah pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Daftar tamu hingga <b>150 nama</b> untuk Kabar Kehadiran</span></li>
+            <li><span class="tick">✓</span><span>Musik latar</span></li>
+            <li><span class="tick">✓</span><span>Kisah cinta kalian</span></li>
+            <li><span class="tick">✓</span><span>Amplop digital &amp; QRIS</span></li>
+            <li><span class="tick">✓</span><span>Kabar Kehadiran</span></li>
+            <li><span class="tick">✓</span><span>Ucapan &amp; doa tamu</span></li>
+            <li><span class="tick">✓</span><span>Hitung mundur acara</span></li>
+            <li><span class="tick">✓</span><span>Simpan ke kalender</span></li>
+            <li><span class="tick">✓</span><span>Peta &amp; petunjuk lokasi</span></li>
+            <li><span class="tick">✓</span><span>Mode tanpa foto</span></li>
+            <li><span class="tick">✓</span><span>Template paket Perunggu, termasuk Gerbang Istana Tanpa Wajah</span></li>
+          </ul>
+          <button class="btn ghost lihat-template-paket" type="button" data-paket="Perunggu">Lihat Template Perunggu</button>
+        </article>
+
+        <article class="plan plan-perak unggul rv">
+          <span class="favorit">Pilihan Favorit</span>
+          <h3>Perak</h3>
+          <p class="untuk">Paling dipilih pasangan, lengkap, tanpa berlebihan.</p>
+          <div class="price">Rp99.000</div>
+          <div class="plan-div" aria-hidden="true"></div>
+          <ul>
+            <li class="masa-aktif-li"><span class="tick">✓</span><span>Masa aktif <b>6 bulan</b> sejak pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Hingga <b>16 foto</b> galeri</span></li>
+            <li><span class="tick">✓</span><span>Hingga <b>600 Link Khusus</b> dengan nama tamu di sampul</span></li>
+            <li><span class="tick">✓</span><span>Semua fitur Perunggu</span></li>
+            <li><span class="tick">✓</span><span>Video prewedding</span></li>
+            <li><span class="tick">✓</span><span>Daftar kado anti-dobel</span></li>
+            <li><span class="tick">✓</span><span>Rekap Kabar Kehadiran &amp; daftar tamu personal</span></li>
+            <li><span class="tick">✓</span><span>Gelembung ucapan melayang</span></li>
+            <li><span class="tick">✓</span><span>Gulir otomatis</span></li>
+            <li><span class="tick">✓</span><span>Konfirmasi kirim hadiah</span></li>
+            <li><span class="tick">✓</span><span>Template kategori Perak, termasuk Anyaman Songket Tanpa Wajah</span></li>
+          </ul>
+          <button class="btn lihat-template-paket" type="button" data-paket="Perak">Lihat Template Perak</button>
+        </article>
+
+        <article class="plan plan-emas rv">
+          <h3>Emas</h3>
+          <p class="untuk">Untuk hari yang ingin terasa paling istimewa.</p>
+          <div class="price">Rp149.000</div>
+          <div class="plan-div" aria-hidden="true"></div>
+          <ul>
+            <li class="masa-aktif-li"><span class="tick">✓</span><span>Masa aktif <b>12 bulan</b> sejak pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Hingga <b>30 foto</b> galeri</span></li>
+            <li><span class="tick">✓</span><span>Link undangan <b>polosan</b> setelah pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Daftar tamu <b>tanpa batas</b> untuk Kabar Kehadiran</span></li>
+            <li><span class="tick">✓</span><span>Semua fitur Perak selain Link Khusus nama tamu</span></li>
+            <li><span class="tick">✓</span><span>Tautan siaran langsung acara</span></li>
+            <li><span class="tick">✓</span><span>Tampilan desktop terbelah</span></li>
+            <li><span class="tick">✓</span><span>Tanpa watermark</span></li>
+            <li><span class="tick">✓</span><span>Bantuan prioritas &amp; revisi didahulukan</span></li>
+            <li><span class="tick">✓</span><span>Template kategori Emas, termasuk Melur &amp; Awan Larat Tanpa Wajah</span></li>
+          </ul>
+          <button class="btn ghost lihat-template-paket" type="button" data-paket="Emas">Lihat Template Emas</button>
+        </article>
+      </div>
+      <p class="harga-note">Paket selalu mengikuti kategori template yang dipilih: template Perunggu berarti paket Perunggu Rp49.000, template Perak berarti paket Perak Rp99.000, dan template Emas berarti paket Emas Rp149.000. Tidak ada pilihan paket terpisah. Masa aktif Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundurnya baru mulai berjalan setelah pembayaran ditandai lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif. Semua paket bisa diedit sendiri dari dashboard, dan admin siap membantu bila kalian minta dibantu sampai jadi. Sebelum pembayaran lunas, belum ada link undangan yang dibuat. Setelah lunas, semua paket bisa membagikan link polosan, dan paket Perak juga bisa membuat Link Khusus dengan nama tamu.</p>
+    </div>
+  </section>
+
+  <div class="rebung" aria-hidden="true"></div>
+
+  <!-- 04 CARA PESAN -->
+  <section id="cara">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <h2>Memesan cukup empat langkah, <em>tanpa ribet.</em></h2>
+        </div>
+      </div>
+      <ol class="steps rv">
+        <li><div class="s-no">1</div><h3>Pilih template dari katalog</h3><p>Jelajahi katalog di atas dan buka pratinjaunya. Klik Pilih Template Ini pada yang paling terasa “kalian”, pilihan itu langsung terbawa ke dashboard. Masa aktifnya Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p></li>
+        <li><div class="s-no">2</div><h3>Daftar, lalu lengkapi data mempelai</h3><p>Setelah masuk, isi nama kedua mempelai dan tanggal pernikahan. Data itu langsung masuk ke template pilihanmu. Bila tadi belum memilih template, kamu diarahkan memilih dulu sebelum mengedit.</p></li>
+        <li><div class="s-no">3</div><h3>Edit langkah demi langkah, lalu lihat pratinjau</h3><p>Menu Edit di dashboard memandumu dari langkah pertama sampai akhir: pilih template, data mempelai, tanggal dan tempat acara, sampul dan foto, cerita dan teks, amplop digital dan kado, musik dan tampilan, lalu selesai dan pratinjau. Satu langkah setiap kali, hasilnya langsung terlihat seperti yang akan dibuka tamu. Bila ingin terima jadi, minta bantuan admin dari menu Bantuan.</p></li>
+        <li><div class="s-no">4</div><h3>Bayar, lalu sebarkan</h3><p>Setelah pembayaran lunas, hitung mundur masa aktif langsung berjalan dan link undangan baru dibuat untuk dibagikan ke tamu. Sebelum lunas, belum ada link undangan.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 05 FAQ + FORM -->
+  <section id="faq">
+    <div class="wrap duo">
+      <div class="rv">
+        <div class="sec-head" style="margin-bottom:30px">
+          <div>
+            <h2>Hal yang sering ditanyakan <em>sebelum memesan.</em></h2>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Berapa lama undangannya jadi?</summary>
+            <p>Begitu daftar dan memilih template, undangan bisa langsung kamu edit dan lihat pratinjaunya. Bila minta dibantu admin sampai jadi, waktu pengerjaannya mengikuti antrean dan kelengkapan data serta foto. Paket Emas mendapat prioritas.</p>
+          </details>
+          <details>
+            <summary>Bagaimana cara membagikan ke tamu?</summary>
+            <p>Setelah pembayaran lunas, link undangan polosan bisa dibagikan ke semua tamu. Paket Perak juga bisa membuat Link Khusus dengan nama tiap tamu di sampul. Sebelum lunas, belum ada link undangan yang dibuat.</p>
+          </details>
+          <details>
+            <summary>Bisa revisi setelah jadi?</summary>
+            <p>Bisa. Teks, foto, dan susunan acara dapat direvisi sebelum undangan dibagikan, dan kesalahan ketik tetap kami bantu perbaiki setelahnya.</p>
+          </details>
+          <details>
+            <summary>Foto kami belum ada, bagaimana?</summary>
+            <p>Tidak masalah. Pilih Koleksi Tanpa Wajah yang murni ornamen Melayu, atau aktifkan mode tanpa foto yang tersedia di semua paket mulai Perunggu dan tetap bisa dipakai di Perak dan Emas. Foto juga bisa menyusul ditambahkan kemudian.</p>
+          </details>
+          <details>
+            <summary>Bagaimana cara membayarnya?</summary>
+            <p>Kalian bisa memilih template dan mengedit dulu sampai yakin. Detail pembayaran disampaikan admin setelah template dipilih, paketnya mengikuti kategori template itu, dan link undangan baru dibuat setelah pembayaran lunas.</p>
+          </details>
+          <details>
+            <summary>Berapa lama masa aktif undangannya?</summary>
+            <p>Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundur masa aktif baru mulai berjalan setelah pembayaran ditandai lunas oleh admin, bukan saat memilih template atau mengedit isi undangan. Tanggal mulai, tanggal berakhir, dan sisa waktunya bisa dilihat di dashboard.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="order-card rv" id="pesan">
+        <span class="order-awan" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+        <h3>Mau dibantu admin? Isi form pesanan ini</h3>
+        <p>Jalan cepatnya: pilih template dari katalog, daftar, lalu edit sendiri dari dashboard. Form ini untuk kalian yang ingin dibantu admin sampai jadi. Teks pesanannya langsung tersusun dan dikirim ke WhatsApp admin TepianKasih 0815-2846-9182.</p>
+        <form id="orderForm" novalidate>
+          <div class="field">
+            <label for="fNama">Nama pemesan</label>
+            <input id="fNama" name="nama" type="text" autocomplete="name" required aria-describedby="eNama" placeholder="Aisyah">
+            <div class="err" id="eNama" role="alert">Nama pemesan perlu diisi.</div>
+          </div>
+          <div class="field">
+            <label for="fKontak">Nomor WhatsApp atau email pemesan</label>
+            <input id="fKontak" name="kontak" type="text" autocomplete="tel" required aria-describedby="eKontak" placeholder="0812-3456-7890">
+            <div class="err" id="eKontak" role="alert">Kontak pemesan perlu diisi supaya admin bisa membalas.</div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="fPria">Nama mempelai pria</label>
+              <input id="fPria" name="pria" type="text" autocomplete="off" required aria-describedby="ePria" placeholder="Rizky Pratama">
+              <div class="err" id="ePria" role="alert">Nama mempelai pria perlu diisi.</div>
+            </div>
+            <div class="field">
+              <label for="fWanita">Nama mempelai wanita</label>
+              <input id="fWanita" name="wanita" type="text" autocomplete="off" required aria-describedby="eWanita" placeholder="Aisyah Putri">
+              <div class="err" id="eWanita" role="alert">Nama mempelai wanita perlu diisi.</div>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="fTanggal">Tanggal acara</label>
+              <input id="fTanggal" name="tanggal" type="date">
+              <div class="hint">Boleh dikosongkan bila tanggal acara belum ditentukan.</div>
+            </div>
+            <div class="field">
+              <label for="fKota">Kota acara</label>
+              <input id="fKota" name="kota" type="text" placeholder="Sambas">
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label id="fPaketInfoLabel">Paket mengikuti template</label>
+              <p class="paket-ikut" id="fPaketInfo" aria-live="polite">Perak · Rp99.000</p>
+              <div class="hint">Tidak ada pilihan paket terpisah. Harga dan masa aktif mengikuti kategori template yang kamu pilih.</div>
+            </div>
+            <div class="field">
+              <label for="fTemplate">Template</label>
+              <select id="fTemplate" name="template"></select>
+              <div class="hint" id="fPaketHint">Paket selalu mengikuti kategori template yang dipilih.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fMitraId">ID mitra (boleh kosong)</label>
+            <input id="fMitraId" name="mitraId" type="text" autocomplete="off" data-mitra-id placeholder="Terisi otomatis bila datang dari link mitra">
+            <div class="hint">Kosongkan saja bila kamu memesan dari link biasa.</div>
+          </div>
+          <div class="field">
+            <label for="fCatatan">Catatan tambahan</label>
+            <textarea id="fCatatan" name="catatan" placeholder="ingin lagu latar instrumental Melayu, warna dominan sage…"></textarea>
+          </div>
+          <button class="btn terra" type="submit" style="width:100%">Buat Teks Pesanan</button>
+        </form>
+
+        <div class="result" id="result" aria-live="polite">
+          <h4>Teks pesanan kalian</h4>
+          <textarea id="resultText" readonly aria-label="Teks pesanan siap salin"></textarea>
+          <div class="result-actions">
+            <button class="btn" type="button" id="copyBtn">Salin Teks</button>
+            <button class="btn ghost" type="button" id="downloadBtn">Unduh .txt</button>
+            <button class="btn terra" type="button" id="kirimAdminBtn">Kirim ke Admin</button>
+            <span class="copy-status" id="copyStatus" role="status"></span>
+          </div>
+          <p class="hint" style="color:var(--muted);font-size:.88rem;margin-top:14px">Teks ini berubah mengikuti isian form. Kirim ke Admin membuka WhatsApp admin 0815-2846-9182 dengan teks pesanan yang sudah terisi. Admin membalas ke kontak yang kalian isi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="rebung rebung-gelap" aria-hidden="true"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="penutup rv">
+      <span class="penutup-awan kiri" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+      <span class="penutup-awan kanan" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+      <div class="orn" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="32" cy="32" r="5"/><path d="M32 8c5 7 5 13 0 19-5-6-5-12 0-19Z"/><path d="M32 56c-5-7-5-13 0-19 5 6 5 12 0 19Z"/><path d="M8 32c7-5 13-5 19 0-6 5-12 5-19 0Z"/><path d="M56 32c-7 5-13 5-19 0 6-5 12-5 19 0Z"/></svg></div>
+      <blockquote>&ldquo;Kasih yang tulus selalu menemukan jalannya pulang.&rdquo;</blockquote>
+      <p>Seperti tepian yang setia menanti ombak, semoga janji kalian dijaga doa, dirangkul keluarga, dan tumbuh hangat sepanjang perjalanan.</p>
+      <div class="tanda">TepianKasih</div>
+      <span class="penutup-rebung" aria-hidden="true"></span>
+    </div>
+    <div class="foot">
+      <div>
+        <a class="brand" href="#beranda" aria-label="TepianKasih, ke Beranda">
+          <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"><!-- Gerbang istana -->
+  <path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/>
+  <!-- Monogram TK: palang T, batang bersama, diagonal K -->
+  <line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/>
+  <line x1="360" y1="252" x2="360" y2="500" stroke="#F4ECDC" stroke-width="40" stroke-linecap="round"/>
+  <line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <!-- Bunga melur di puncak gerbang -->
+  <g fill="#F2C4A0">
+    <circle cx="400" cy="52" r="24"/>
+    <circle cx="436" cy="78" r="24"/>
+    <circle cx="422" cy="120" r="24"/>
+    <circle cx="378" cy="120" r="24"/>
+    <circle cx="364" cy="78" r="24"/>
+  </g>
+  <circle cx="400" cy="86" r="17" fill="#C9A227"/>
+  <!-- Gelombang tepian -->
+  <path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/>
+  <!-- Pucuk rebung di kaki gerbang -->
+  <polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/>
+  <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/>
+  <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
+          <span><b>TepianKasih</b><small>Undangan Digital Melayu</small></span>
+        </a>
+        <p>Studio undangan digital bernapas Melayu, dirancang perlahan, disambut hangat oleh tamu kalian.</p>
+      </div>
+      <nav aria-label="Navigasi kaki">
+        <a href="#beranda">Beranda</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#template">Katalog Template</a>
+        <a href="#template" data-goto-filter="tanpa-wajah">Tanpa Wajah</a>
+        <a href="#harga">Harga</a>
+        <a href="#cara">Cara Pesan</a>
+        <a href="#pesan">Pesan</a>
+        <a href="assets/dashboard.html">Dashboard User</a>
+        <a href="assets/mitra.html">Dashboard Mitra</a>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="year"></span> TepianKasih</span>
+      <span>Kasih yang sampai ke setiap tamu.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- UNDANGAN TAMU DARI LINK KHUSUS -->
+<div class="guest-overlay" id="guestOverlay" role="dialog" aria-modal="true" aria-labelledby="guestBarTitle" hidden>
+  <div class="guest-shell">
+    <div class="guest-bar">
+      <b id="guestBarTitle">Undangan untuk tamu</b>
+      <button class="close-btn" type="button" id="guestCloseBtn" aria-label="Tutup undangan">✕</button>
+    </div>
+    <div class="guest-banner" id="guestBanner" hidden></div>
+    <article class="guest-card" id="guestCard">
+      <div class="guest-closed" id="guestClosed" hidden>
+        <span class="guest-closed-orn" id="guestClosedOrn" aria-hidden="true"></span>
+        <h3 id="guestClosedTitle">Masa aktif undangan sudah habis</h3>
+        <p id="guestClosedBody">Terima kasih sudah berkenan membuka undangan ini. Masa aktifnya sudah berakhir, jadi isi undangan sudah ditutup. Silakan hubungi kedua mempelai untuk kabar terbaru.</p>
+        <p class="guest-closed-detail" id="guestClosedDetail"></p>
+      </div>
+      <div class="guest-cover" id="guestCover">
+        <span class="ud-cover-label" id="guestCoverLabel">Undangan pernikahan</span>
+        <span class="ud-cover-orn" id="guestOrn" aria-hidden="true"></span>
+        <div class="ud-cover-names"><span id="guestBride">Aisyah</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Rizky</span></div>
+        <div class="ud-cover-date" id="guestDate">Minggu, 14 Februari 2027</div>
+        <div class="ud-cover-guest"><span id="guestGreeting">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+          <b id="guestName">Bapak Ahmad &amp; Keluarga</b>
+          <button class="guest-open" type="button" id="guestOpenBtn">Buka Undangan</button>
+        </div>
+      </div>
+      <div class="guest-body" id="guestBody" hidden>
+        <div id="guestSections"></div>
+        <div class="guest-rsvp" id="guestRsvpBox">
+          <h3 id="guestRsvpTitle">Konfirmasi kehadiran</h3>
+          <p id="guestRsvpNote"></p>
+          <div class="guest-rsvp-actions" role="group" aria-label="Pilihan kehadiran">
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Hadir" aria-pressed="false">Hadir</button>
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Masih ragu" aria-pressed="false">Masih ragu</button>
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Tidak hadir" aria-pressed="false">Tidak hadir</button>
+          </div>
+          <div class="field"><label for="guestParty">Jumlah orang yang datang</label>
+            <select id="guestParty"><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang atau lebih</option></select></div>
+          <div class="field"><label for="guestWish">Ucapan &amp; doa</label>
+            <textarea id="guestWish" placeholder="Tulis ucapan untuk kedua mempelai"></textarea></div>
+          <button class="btn" type="button" id="guestSendBtn">Kirim Kabar Kehadiran</button>
+          <p class="guest-status" id="guestStatus" role="status"></p>
+        </div>
+        <div id="guestClosingWrap"></div>
+      </div>
+      <div class="guest-watermark" id="guestWatermark">Dibuat dengan TepianKasih</div>
+    </article>
+    <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
+  </div>
+</div>
+
+<!-- PRATINJAU TEMPLATE -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="preview-box">
+    <div class="preview-bar">
+      <b id="previewTitle">Pratinjau Undangan</b>
+      <span class="paket-tag" id="previewTag">Perak</span>
+      <button class="close-btn" type="button" id="closePreview" aria-label="Tutup pratinjau">✕</button>
+    </div>
+    <div class="preview-scroll">
+      <div class="inv" id="inv">
+        <div class="inv-cover">
+          <span class="pattern"></span>
+          <div class="kicker">Undangan Pernikahan</div>
+          <div class="names">Aisyah<br><span class="amp">&amp;</span><br>Rizky</div>
+          <div class="date" id="invDate">MINGGU · 14 FEBRUARI 2027</div>
+          <div class="guest">Kepada Yth. Bapak/Ibu/Saudara/i<b>Bapak Ahmad &amp; Keluarga</b></div>
+        </div>
+        <div class="inv-body">
+          <div class="salam">Assalamu’alaikum warahmatullahi wabarakatuh</div>
+          <p>Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:</p>
+          <div class="inv-couple">
+            <div class="who"><b>Aisyah Putri</b><span>Putri dari Bapak H. Abdullah<br>&amp; Ibu Hj. Fatimah</span></div>
+            <div class="amp">&amp;</div>
+            <div class="who"><b>Rizky Pratama</b><span>Putra dari Bapak H. Muhammad<br>&amp; Ibu Hj. Aminah</span></div>
+          </div>
+          <div class="count" aria-label="Hitung mundur menuju acara">
+            <div><b id="cdD">0</b><span>Hari</span></div>
+            <div><b id="cdH">0</b><span>Jam</span></div>
+            <div><b id="cdM">0</b><span>Menit</span></div>
+            <div><b id="cdS">0</b><span>Detik</span></div>
+          </div>
+          <div class="inv-event">
+            <h4>Akad Nikah</h4>
+            <p id="invAkad">Minggu, 14 Februari 2027 · 08.00 WIB</p>
+            <p>Masjid Jami Sambas, Sambas</p>
+          </div>
+          <div class="inv-event">
+            <h4>Resepsi</h4>
+            <p id="invResepsi">Minggu, 14 Februari 2027 · 11.00 sampai 13.00 WIB</p>
+            <p>Gedung Serbaguna Tepian Kapuas, Sambas</p>
+          </div>
+          <div class="inv-features" id="invFeatures">
+            <div class="inv-feat-head"><span>Fitur paket ini</span><b id="invPaketLabel">Paket Perak</b></div>
+
+            <div class="feat" data-level="1">
+              <div class="musik-row" id="musikRow">
+                <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div style="flex:1"><h4>Musik latar</h4><p>Instrumental Melayu lembut. Judul lagu pilihan kalian tertulis di undangan.</p></div>
+                <button class="feat-btn" type="button" id="musikBtn" aria-pressed="false">Putar</button>
+              </div>
+            </div>
+
+            <div class="feat feat-galeri" data-level="1">
+              <h4>Galeri foto</h4>
+              <p id="galeriCaption">Hingga 16 foto prewedding tampil penuh layar.</p>
+              <div class="galeri" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <div class="feat" data-level="1">
+              <h4>Kisah cinta</h4>
+              <ol class="kisah">
+                <li><b>Pertama bertemu</b>Di tepian Kapuas, sore yang biasa saja, ternyata tidak biasa.</li>
+                <li><b>Lamaran</b>Dengan restu kedua keluarga, niat baik itu disampaikan.</li>
+                <li><b>Menuju hari H</b>Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.</li>
+              </ol>
+            </div>
+
+            <div class="feat" data-level="1">
+              <h4>Kabar Kehadiran &amp; ucapan</h4>
+              <p>Konfirmasi kehadiran Bapak Ahmad &amp; Keluarga, lalu tinggalkan doa untuk kedua mempelai.</p>
+              <div class="feat-actions">
+                <button class="feat-btn rsvp-btn" type="button" data-rsvp="Hadir" aria-pressed="false">Insya Allah hadir</button>
+                <button class="feat-btn rsvp-btn" type="button" data-rsvp="Berhalangan" aria-pressed="false">Berhalangan</button>
+              </div>
+              <div class="feat-status" id="rsvpStatus" role="status"></div>
+              <div class="ucapan-bubbles" aria-hidden="true">
+                <span>Selamat ya, Aisyah &amp; Rizky</span>
+                <span>Barakallah, lancar sampai hari H</span>
+              </div>
+            </div>
+
+            <div class="feat" data-level="2">
+              <h4>Gelembung ucapan melayang</h4>
+              <p>Ucapan terbaru tamu muncul bergantian seperti ini, membuat undangan terasa ramai.</p>
+              <span class="float-bubble" aria-hidden="true">Semoga samawa, Aisyah &amp; Rizky</span>
+            </div>
+
+            <div class="feat" data-level="1">
+              <h4>Amplop digital &amp; QRIS</h4>
+              <p>Untuk tamu yang berhalangan hadir namun tetap ingin berbagi. Nomor rekening dan QRIS kalian tampil di sini, sekali salin dan siap pindai.</p>
+              <div class="amplop-card" aria-hidden="true">
+                <div class="row"><small>AMPLOP DIGITAL</small><small>QRIS</small></div>
+                <div class="num">Nomor rekening mempelai</div>
+                <small>a.n. nama mempelai</small>
+              </div>
+              <p>QRIS yang kalian unggah tampil siap pindai dari aplikasi pembayaran apa pun.</p>
+              <div class="feat-status" id="amplopStatus" role="status"></div>
+            </div>
+
+            <div class="feat" data-level="2">
+              <h4>Konfirmasi kirim hadiah</h4>
+              <p>Sudah mengirim amplop digital? Beri tahu mempelai langsung dari sini.</p>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="konfirmasiBtn" aria-pressed="false">Saya sudah mengirim</button>
+              </div>
+              <div class="feat-status" id="konfirmasiStatus" role="status"></div>
+            </div>
+
+            <div class="feat" data-level="2">
+              <h4>Daftar kado anti-dobel</h4>
+              <p>Pilih kado dari daftar mempelai. Yang sudah dipilih tamu lain langsung ditandai.</p>
+              <ul class="wishlist" id="wishlist">
+                <li><span>Set peralatan dapur</span><button class="feat-btn wish-btn" type="button" aria-pressed="false">Pilih ini</button></li>
+                <li class="sudah"><span>Seprai &amp; bed cover</span><button class="feat-btn" type="button" disabled>Sudah dipilih</button></li>
+                <li><span>Voucher menginap semalam</span><button class="feat-btn wish-btn" type="button" aria-pressed="false">Pilih ini</button></li>
+              </ul>
+              <div class="feat-status" id="wishStatusPreview" role="status"></div>
+            </div>
+
+
+            <div class="feat" data-level="2">
+              <h4>Video prewedding</h4>
+              <div class="video-panel" aria-hidden="true"><div><span class="play">▶</span><small>Video prewedding</small></div></div>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="videoBtn">Putar video</button>
+              </div>
+              <div class="feat-status" id="videoStatus" role="status"></div>
+            </div>
+
+            <div class="feat" data-level="3">
+              <h4>Siaran langsung acara</h4>
+              <p>Keluarga jauh tetap bisa menyaksikan akad dari mana pun berada.</p>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="siaranBtn">Buka siaran langsung</button>
+              </div>
+              <div class="feat-status" id="siaranStatus" role="status"></div>
+            </div>
+
+            <div class="feat" data-level="1">
+              <h4>Mode tanpa foto</h4>
+              <p>Satu sakelar menyembunyikan galeri dan video. Coba aktifkan, galeri di atas akan hilang.</p>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="tanpaFotoBtn" aria-pressed="false">Aktifkan mode tanpa foto</button>
+              </div>
+            </div>
+
+            <div class="feat" data-level="1">
+              <h4>Kalender &amp; petunjuk arah</h4>
+              <p>Simpan tanggalnya, dan temukan jalan menuju lokasi acara tanpa bertanya-tanya.</p>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="kalenderBtn">Simpan ke kalender</button>
+                <button class="feat-btn" type="button" id="petaBtn">Petunjuk arah</button>
+              </div>
+              <div class="feat-status" id="petaStatus" role="status"></div>
+            </div>
+
+            <div class="feat" data-level="3">
+              <h4>Tampilan layar lebar terbelah &amp; tanpa watermark</h4>
+              <p>Dibuka di laptop, undangan Emas menjadi dua panel dan tidak menampilkan tulisan TepianKasih di bagian bawah.</p>
+            </div>
+
+            <div class="feat" data-level="2">
+              <h4>Gulir otomatis</h4>
+              <p>Biarkan undangan berjalan sendiri dari atas sampai penutup, seperti menonton film pendek.</p>
+              <div class="feat-actions">
+                <button class="feat-btn" type="button" id="gulirBtn" aria-pressed="false">Mulai gulir otomatis</button>
+              </div>
+            </div>
+          </div>
+          <p class="guest-watermark" id="invWatermark">Dibuat dengan TepianKasih</p>
+          <p class="inv-note">Pratinjau template dengan nama dan tanggal peraga. Undangan kalian akan memakai data, foto, dan lagu pilihan sendiri.</p>
+        </div>
+      </div>
+    </div>
+    <div class="preview-foot">
+      <button class="btn ghost" type="button" id="previewBack">Kembali</button>
+      <button class="btn terra" type="button" id="previewPick">Pilih Template Ini</button>
+    </div>
+  </div>
+</div>
+<script src="assets/js/layanan.js?v=20261220-12"></script>
+<script src="assets/js/data-bersama.js?v=20261220-13"></script>
+<script src="assets/js/tamu.js?v=20261220-11"></script>
+<script src="assets/js/landing.js?v=20261220-11"></script>
+</body>
+</html>

@@ -100,7 +100,7 @@
     {title:"Data mempelai",desc:"Tulis nama kedua mempelai, nama orang tua, dan ayat atau doa pembuka."},
     {title:"Tanggal & tempat acara",desc:"Atur tanggal, jam, dan tempat akad serta resepsi. Hitung mundur pernikahan mengikuti tanggal dan jam acara yang kamu atur di sini, jadi tidak perlu diatur terpisah."},
     {title:"Sampul & foto",desc:"Atur tulisan di sampul, sapaan untuk tamu, foto mempelai, dan galeri foto. Langkah ini boleh dilewati bila belum punya foto."},
-    {title:"Cerita & teks undangan",desc:"Tulis teks pembuka, kisah cinta, keterangan Kabar Kehadiran, dan teks penutup. Isi contohnya sudah ada, tinggal disesuaikan."},
+    {title:"Cerita & teks undangan",desc:"Tulis teks pembuka, kisah cinta, keterangan Kabar Kehadiran, dan teks penutup. Isi awalnya sudah disiapkan, tinggal disesuaikan."},
     {title:"Amplop digital & kado",desc:"Isi nomor rekening atau e-wallet dan daftar kado anti-dobel. Langkah ini boleh dilewati bila tidak ingin menampilkan amplop digital."},
     {title:"Musik & tampilan",desc:"Pilih musik latar, bagian undangan yang ditampilkan, video, siaran langsung, warna, gaya huruf, dan ornamen."},
     {title:"Selesai & pratinjau",desc:"Periksa ringkasannya. Kalau sudah pas, lihat pratinjau seperti yang akan dibuka tamu, lalu lanjut ke pembayaran."}
@@ -138,7 +138,7 @@
     if(n===6) return c.bankNumber&&c.bankNumber.trim()
       ?done("Amplop digital terisi: "+(c.bankName||"rekening")+" atas nama "+(c.bankHolder||"mempelai")+".")
       :lewati("Amplop digital belum diisi. Boleh dilewati bila tidak ingin menampilkannya.");
-    if(n===7) return done("Musik, warna, huruf, dan ornamen sudah ada contohnya, bisa disesuaikan di sini.");
+    if(n===7) return done("Musik, warna, huruf, dan ornamen sudah disiapkan, bisa disesuaikan di sini.");
     var wajibLengkap=[1,2,3].every(function(k){ return editStepStatus(draft,k).done; });
     return wajibLengkap?done("Semua yang wajib sudah lengkap. Undangan siap dilihat pratinjaunya.")
       :kurang("Masih ada yang kurang di langkah sebelumnya. Kamu tetap bisa melihat pratinjau.");
@@ -372,33 +372,6 @@
       "Data mempelai sudah masuk ke template "+templateById(draft.templateId).name+
       " ✓ Nama dan tanggalnya tampil di pratinjau dan editor.");
   }
-  function renderLoginAccounts(){
-    var wrap=document.getElementById("loginAccounts");
-    wrap.innerHTML="";
-    Object.keys(ACCOUNTS).forEach(function(id){
-      var account=ACCOUNTS[id],draft=state.accounts[id],tpl=templateById(draft.templateId);
-      var button=document.createElement("button");
-      button.type="button"; button.className="login-account";
-      button.innerHTML='<span class="ud-avatar" aria-hidden="true">'+esc(account.initial)+'</span>'+
-        '<span><b>'+esc(account.name)+'</b><small>'+esc(account.email)+' · '+esc(draft.templateChosen?tpl.name:"belum pilih template")+' · '+esc(STATUS_LABEL[statusKey(draft)])+'</small></span>'+
-        '<span class="login-arrow" aria-hidden="true">›</span>';
-      button.addEventListener("click",function(){ loginAs(id,button); });
-      wrap.appendChild(button);
-    });
-  }
-  function loginAs(id,button){
-    if(!ACCOUNTS[id]) return;
-    setText("loginStatus","Menyiapkan dashboard "+ACCOUNTS[id].name+"…");
-    if(button) button.disabled=true;
-    window.setTimeout(function(){
-      state.session=id; saveState(); loginOverlay.hidden=true;
-      document.title=dashboardTitle("undangan");
-      applyPendingChoice();
-      showDashboard(true);
-      if(!maybeOnboard()) afterOnboardRouteIfChoice();
-      if(button) button.disabled=false;
-    },320);
-  }
   function showDashboard(scroll){
     if(!currentAccount()) return;
     loginOverlay.hidden=true;
@@ -411,16 +384,56 @@
       window.setTimeout(function(){ document.getElementById("udGreeting").focus({preventScroll:true}); },0);
     }
   }
+  function isiMitraIdForm(){
+    var layanan=window.TepianKasihLayanan;
+    var id=layanan?layanan.mitraIdDariUrl():"";
+    var kolom=document.getElementById("daftarMitraId");
+    if(kolom&&id&&!kolom.value) kolom.value=id;
+    if(id) setText("daftarMitraHint","ID mitra "+id+" terisi otomatis dari link mitra. Komisi mitra masuk setelah pembayaranmu lunas.");
+    return id;
+  }
   function showLogin(){
     dashboard.hidden=true;
     loginOverlay.hidden=false;
-    renderLoginAccounts();
     renderChoiceNote();
-    document.title="Login Dashboard User TepianKasih";
+    isiMitraIdForm();
+    document.title="Masuk Dashboard User TepianKasih";
   }
   function logout(){
-    stopMusic(); state.session=null; saveState();
+    stopMusic(); TK.keluarAkun();
+    var layanan=window.TepianKasihLayanan;
+    if(layanan) layanan.keluar().catch(function(){});
     window.location.href="../#beranda";
+  }
+  /* Akun asli hasil daftar/masuk formulir atau Google dibuka di sini.
+     Profil dibaca dari database, ID mitra dari link promosi disimpan
+     ke profil bila belum ada, lalu undangan dicatat ke database. */
+  function bukaAkunAsli(namaForm,mitraForm){
+    var layanan=window.TepianKasihLayanan;
+    return layanan.userSaatIni().then(function(user){
+      if(!user) throw new Error("Sesi masuk belum terbaca. Coba masuk lagi ya.");
+      return layanan.sinkronMitraProfil(user.id).then(function(){
+        return layanan.profilSaya(user.id).catch(function(){ return null; });
+      }).then(function(profil){
+        var meta=user.user_metadata||{};
+        var account=TK.daftarkanAkun({id:user.id,
+          name:(profil&&profil.full_name)||meta.full_name||meta.name||namaForm||"",
+          email:user.email||(profil&&profil.email)||"",
+          mitraId:(profil&&profil.mitra_id)||mitraForm||layanan.mitraIdDariUrl()});
+        refreshState();
+        applyPendingChoice();
+        showDashboard(true);
+        if(!maybeOnboard()) afterOnboardRouteIfChoice();
+        catatUndanganKeDatabase(user.id,account);
+        return account;
+      });
+    });
+  }
+  function catatUndanganKeDatabase(userId,account){
+    var layanan=window.TepianKasihLayanan,draft=currentDraft();
+    if(!layanan||!layanan.supabaseSiap()||!draft||!account) return;
+    layanan.simpanBaris("undangan",layanan.barisUndangan(draft,userId,account.slug),
+      {onConflict:"slug"}).catch(function(){});
   }
 
   var lockPopupState=null,lastLockFocus=null;
@@ -544,7 +557,7 @@
         '<small>Paket mengikuti kategori template ini. Masa aktif berlaku setelah melakukan pembayaran.</small>'+
         '<span class="ud-template-meta"><span class="paket-tag tag-'+tpl.package.toLowerCase()+'">'+esc(tpl.package)+'</span>'+
         (tpl.tanpaWajah?'<span class="paket-tag tag-tw">Tanpa Wajah</span>':'')+
-        (selected?'<span class="paket-tag tag-perak">'+(draft.templateChosen?'Dipilih':'Contoh awal')+'</span>':'')+'</span></span>';
+        (selected?'<span class="paket-tag tag-perak">'+(draft.templateChosen?'Dipilih':'Belum dipilih')+'</span>':'')+'</span></span>';
       button.addEventListener("click",function(){ selectTemplate(tpl.id); });
       grid.appendChild(button);
     });
@@ -580,7 +593,7 @@
       draft.paidAmount=0; draft.paidPackage="";
       draft.activeStartedAt=""; draft.activeEndsAt="";
       draft.activePackageMonths=0; draft.activePendingUpgrade=false;
-      note+=" Masa aktif paket lama sudah habis, jadi paket baru menunggu pembayaran contoh. Masa aktif berlaku setelah melakukan pembayaran; hitung mundurnya belum berjalan selama belum lunas.";
+      note+=" Masa aktif paket lama sudah habis, jadi paket baru menunggu pembayaran. Masa aktif berlaku setelah melakukan pembayaran; hitung mundurnya belum berjalan selama belum lunas.";
     }else if(draft.activePendingUpgrade&&draft.payment!=="dibayar"&&
        limits.activeMonths<=(draft.activePackageMonths||0)&&
        validDateTime(draft.activeEndsAt)&&validDateTime(draft.activeEndsAt).getTime()>Date.now()){
@@ -599,7 +612,7 @@
       draft.payment="menunggu"; draft.published=false; draft.activePendingUpgrade=true;
       /* yang sudah masuk tetap tercatat: admin hanya menunggu selisihnya */
       draft.paidAmount=PACKAGES[old].price; draft.paidPackage=old;
-      note+=" Karena paket naik, status kembali menunggu pembayaran selisih contoh dan undangan belum terbit lagi. Masa aktif "+limits.activeMonths+" bulan berlaku setelah pembayaran selisih ditandai lunas.";
+      note+=" Karena paket naik, status kembali menunggu pembayaran selisih dan undangan belum terbit lagi. Masa aktif "+limits.activeMonths+" bulan berlaku setelah pembayaran selisih ditandai lunas.";
     }else if(draft.payment!=="dibayar"){
       note+=" Masa aktif berlaku setelah melakukan pembayaran. Selama masih edit atau pembayaran belum lunas, hitung mundur masa aktif "+limits.activeMonths+" bulan belum berjalan.";
     }else{
@@ -665,7 +678,7 @@
       (draft.payment==="dibayar"&&!isActiveExpired(draft)
         ?activeInfo(draft).detail
         :draft.payment==="dibayar"
-          ?"Masa aktifnya sudah habis; admin bisa memperpanjang contoh dari panel admin."
+          ?"Masa aktifnya sudah habis; admin bisa memperpanjang dari panel admin."
           :"Masa aktif berlaku setelah melakukan pembayaran. Selama masih edit atau belum lunas, hitung mundurnya belum berjalan.")+
       " Tekan tombol Lanjut di bawah untuk ke langkah berikutnya, data mempelai.");
     setText("udColorStatus","Warna awal mengikuti template "+tpl.name+".");
@@ -729,7 +742,7 @@
     row.innerHTML='<div class="ud-choice" data-package="'+esc(tpl.package)+'">'+
       '<span><b>'+esc(tpl.package)+': '+esc(limits.priceText)+'</b>'+
       '<small>Paket ini mengikuti kategori template '+esc(tpl.name)+
-      (draft.templateChosen?' yang kamu pilih':' contoh awal')+
+      (draft.templateChosen?' yang kamu pilih':'')+
       '. Tidak ada pilihan paket terpisah: ganti template di atas, paket dan harganya ikut kategori template itu. '+
       esc(limits.desc)+' Masa aktif berlaku setelah melakukan pembayaran.</small></span></div>';
     setText("udPackageNote","Paket "+tpl.package+": masa aktif "+limits.activeMonths+" bulan, tamu "+
@@ -811,7 +824,7 @@
         /* foto dari galeri: kolom tautan dikosongkan tampilannya saja,
            foto sampulnya tetap dipakai sampai tautan baru ditempel */
         el.value="";
-        el.placeholder="Foto dari galeri sedang dipakai. Tempel tautan untuk mengganti.";
+        el.placeholder="Foto unggahan sedang dipakai. Tempel tautan untuk mengganti.";
         return;
       }
       el.value=v;
@@ -896,11 +909,11 @@
     if(!draft||!grid) return;
     var limits=PACKAGES[draft.package];
     setText("udGalleryNote","Foto terunggah "+draft.gallery.length+" dari "+limits.photoLimit+
-      " foto paket "+draft.package+". Foto hanya tersimpan di browser ini."+
+      " foto paket "+draft.package+". Foto tersimpan aman dan ikut tampil di link undangan tamu."+
       (draft.gallery.length>limits.photoLimit
         ?" Foto di atas batas terkunci dan tidak tampil ke tamu, tapi tidak dihapus. Pilih template kategori lebih tinggi untuk menampilkannya lagi."
         :""));
-    grid.innerHTML=draft.gallery.length?"":'<p class="ud-limit-note">Belum ada foto unggahan. Pratinjau memakai foto atau ornamen contoh di bawah.</p>';
+    grid.innerHTML=draft.gallery.length?"":'<p class="ud-limit-note">Belum ada foto unggahan. Pratinjau memakai ornamen template sampai kamu mengunggah foto.</p>';
     draft.gallery.forEach(function(src,i){
       var terkunci=i>=limits.photoLimit;
       var fig=document.createElement("figure");
@@ -917,7 +930,7 @@
           if(aksi==="hapus"){
             confirmDelete(btn,"foto ini",function(){
               draft.gallery.splice(i,1); saveState(); renderDynamic();
-              setText("udGalleryStatus","Foto "+(i+1)+" sudah dihapus dari galeri.");
+              setText("udGalleryStatus","Foto "+(i+1)+" sudah dihapus dari galeri undangan.");
             });
             return;
           }
@@ -1285,7 +1298,7 @@
     var account=currentAccount(),draft=currentDraft(),btn=document.getElementById("udHelpWaBtn");
     if(!account||!draft||!btn) return;
     renderHelpList(draft);
-    var number=state.settings?state.settings.adminWhatsapp:"";
+    var number=(state.settings&&state.settings.adminWhatsapp)||"6281528469182";
     var kindEl=document.querySelector('input[name="udHelpKind"]:checked');
     var kind=kindEl?kindEl.value:"tanya";
     var extra=document.getElementById("udHelpMessage").value.trim();
@@ -1320,15 +1333,15 @@
       btn.removeAttribute("aria-disabled");
       btn.style.opacity="";
       btn.textContent="Chat WhatsApp Admin";
-      setText("udHelpLabel","Nomor admin sudah diatur, tombol langsung membuka WhatsApp");
-      setText("udHelpStatus","Nomor WhatsApp admin sudah diatur ✓ Tombol di atas langsung membuka WhatsApp dengan teks sesuai kebutuhanmu yang sudah terisi.");
+      setText("udHelpLabel","Tombol langsung membuka WhatsApp admin 0815-2846-9182");
+      setText("udHelpStatus","Tombol di atas langsung membuka WhatsApp admin dengan teks sesuai kebutuhanmu yang sudah terisi.");
     }else{
       btn.href="#";
       btn.setAttribute("aria-disabled","true");
       btn.style.opacity=".65";
-      btn.textContent="Chat WhatsApp Admin (nomor belum diatur)";
-      setText("udHelpLabel","Contoh tampilan: nomor WhatsApp admin belum diatur");
-      setText("udHelpStatus","Nomor WhatsApp admin belum diatur di contoh ini, jadi chat belum bisa dibuka. Hubungi admin lewat kontak yang kamu terima saat memesan ya.");
+      btn.textContent="Chat WhatsApp Admin";
+      setText("udHelpLabel","Tombol membuka WhatsApp admin 0815-2846-9182");
+      setText("udHelpStatus","Chat WhatsApp admin bisa dibuka lewat tombol di atas, atau hubungi 0815-2846-9182.");
     }
   }
   var latestUcapan=TK.latestUcapan;
@@ -1438,12 +1451,12 @@
     setText("udInviteIntro",
       key==="habis"?"Masa aktif undanganmu sudah habis dan undangan untuk tamu sudah ditutup. Hubungi admin TepianKasih untuk memperpanjangnya.":
       key==="aktif"?"Undanganmu sudah terbit dan siap dibagikan ke tamu. Hitung mundur masa aktifnya sedang berjalan; kamu tetap bisa mengubah isi dan warnanya.":
-      key==="sembunyi"?"Undanganmu sudah dibayar contoh tapi sedang disembunyikan. Hitung mundur masa aktif tetap berjalan; nyalakan sakelar terbit bila sudah siap dibagikan.":
-      key==="menunggu"?"Pesananmu menunggu pembayaran contoh. Masa aktif berlaku setelah melakukan pembayaran; hitung mundurnya belum berjalan selama belum lunas. Setelah admin menandai lunas, masa aktif langsung mulai dan undangan bisa diterbitkan.":
-      "Undanganmu masih disusun. Lengkapi isinya, lihat pratinjau, lalu lanjut ke pembayaran contoh. Masa aktif berlaku setelah melakukan pembayaran, jadi selama masih edit hitung mundurnya belum berjalan.");
+      key==="sembunyi"?"Undanganmu sudah dibayar tapi sedang disembunyikan. Hitung mundur masa aktif tetap berjalan; nyalakan sakelar terbit bila sudah siap dibagikan.":
+      key==="menunggu"?"Pesananmu menunggu pembayaran. Masa aktif berlaku setelah melakukan pembayaran; hitung mundurnya belum berjalan selama belum lunas. Setelah admin menandai lunas, masa aktif langsung mulai dan undangan bisa diterbitkan.":
+      "Undanganmu masih disusun. Lengkapi isinya, lihat pratinjau, lalu lanjut ke pembayaran. Masa aktif berlaku setelah melakukan pembayaran, jadi selama masih edit hitung mundurnya belum berjalan.");
     setText("udDataDate",dateText);
     setText("udDataTime",formatTime(c.akadTime));
-    setText("udDataTemplate",draft.templateChosen?tpl.name+(tpl.tanpaWajah?" · Tanpa Wajah":""):"Belum dipilih (contoh awal "+tpl.name+")");
+    setText("udDataTemplate",draft.templateChosen?tpl.name+(tpl.tanpaWajah?" · Tanpa Wajah":""):"Belum dipilih");
     setText("udDataPackage",draft.package+": "+limits.priceText+" · masa aktif "+limits.activeMonths+" bulan");
     setText("udDataLocation",location);
     setText("udDataPayment",PAYMENT_LABEL[draft.payment]);
@@ -1466,9 +1479,9 @@
     setText("udPublishLabel",active.expired?"Undangan tertutup, masa aktif habis":
       draft.published?"Undangan terbit":"Undangan belum terbit");
     setText("udPublishNote",active.expired
-      ?"Masa aktif berakhir pada "+active.endText+". Tamu hanya melihat keterangan bahwa undangan sudah ditutup. Admin bisa memperpanjang masa aktif contoh dari panel admin."
+      ?"Masa aktif berakhir pada "+active.endText+". Tamu hanya melihat keterangan bahwa undangan sudah ditutup. Admin bisa memperpanjang masa aktif dari panel admin."
       :draft.payment!=="dibayar"
-      ?"Undangan baru bisa diterbitkan setelah pembayaran ditandai lunas oleh admin (contoh). Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan."
+      ?"Undangan baru bisa diterbitkan setelah pembayaran ditandai lunas oleh admin. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan."
       :draft.published?"Tamu yang membuka link undangan akan melihat undangan ini. Matikan sakelar untuk menyembunyikannya; hitung mundur masa aktif tetap berjalan."
       :"Undangan sedang disembunyikan. Tamu yang membuka link akan melihat pemberitahuan, bukan isi undangan. Hitung mundur masa aktif tetap berjalan.");
 
@@ -1480,7 +1493,7 @@
     setText("udPreviewBride",brideShort);
     setText("udPreviewGroom",groomShort);
     setText("udPreviewDate",dateText);
-    setText("udPreviewGuest",draft.package==="Perak"&&draft.links.length?draft.links[0].name:draft.package==="Perak"?"Bapak Ahmad & Keluarga (contoh Link Khusus)":"Bapak/Ibu/Saudara/i");
+    setText("udPreviewGuest",draft.package==="Perak"&&draft.links.length?draft.links[0].name:draft.package==="Perak"?"Bapak Ahmad & Keluarga":"Bapak/Ibu/Saudara/i");
     var coverPrev=document.querySelector("#udPreviewScreen .ud-cover");
     if(coverPrev){
       var cpPrev=safeImageSrc(c.coverPhoto);
@@ -1541,9 +1554,9 @@
       ?TK.rupiah(selisihBayar)+" (selisih naik kategori template, "+TK.rupiah(TK.paidAmountOf(draft))+" sudah masuk)"
       :limits.priceText);
     var payBtn=document.getElementById("udPayBtn");
-    payBtn.textContent=active.expired?"Masa aktif habis, minta admin memperpanjang contoh":
-      draft.payment==="dibayar"?"Sudah dibayar contoh ✓ masa aktif berjalan":
-      draft.payment==="menunggu"?"Menunggu pembayaran contoh, klik untuk mengingatkan":"Selesai, lanjut bayar (contoh)";
+    payBtn.textContent=active.expired?"Masa aktif habis, minta admin memperpanjang":
+      draft.payment==="dibayar"?"Sudah dibayar ✓ masa aktif berjalan":
+      draft.payment==="menunggu"?"Menunggu pembayaran, kirim bukti ke admin":"Selesai, lanjut bayar";
 
     renderTemplates(); renderPackageRow(); renderPresets(); renderLocks(); renderFeatureAccess(); refreshTemplateLock(); renderWizard();
     renderGallery(); renderLinks(); renderRsvp(); renderHelp(); renderForm();
@@ -1561,6 +1574,68 @@
 
   /* ---------- interaksi dashboard ---------- */
   document.getElementById("udLogoutBtn").addEventListener("click",logout);
+  (function(){
+    var form=document.getElementById("daftarForm");
+    if(!form) return;
+    isiMitraIdForm();
+    function ambil(){
+      return { nama:document.getElementById("daftarNamaUser").value.trim(),
+        email:document.getElementById("daftarEmailUser").value.trim(),
+        whatsapp:document.getElementById("daftarWaUser").value.trim(),
+        password:document.getElementById("daftarPasswordUser").value,
+        mitraId:window.TepianKasihLayanan.bersihMitraId(
+          document.getElementById("daftarMitraId").value) };
+    }
+    function sibuk(ya){
+      ["daftarSubmitBtn","masukFormBtn","masukGoogleBtn"].forEach(function(id){
+        var b=document.getElementById(id); if(b) b.disabled=ya;
+      });
+    }
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var d=ambil();
+      if(!d.nama||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||d.password.length<6){
+        setText("loginStatus","Lengkapi nama, email yang benar, dan kata sandi minimal 6 karakter ya.");
+        return;
+      }
+      sibuk(true);
+      setText("loginStatus","Mendaftarkan akunmu\u2026");
+      window.TepianKasihLayanan.daftarFormulir(d).then(function(hasil){
+        if(hasil&&hasil.access_token){
+          setText("loginStatus","Pendaftaran berhasil. Dashboard undanganmu sedang disiapkan."+
+            (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
+          return bukaAkunAsli(d.nama,d.mitraId).then(function(){ sibuk(false); });
+        }
+        sibuk(false);
+        setText("loginStatus","Pendaftaran diterima. Periksa emailmu untuk verifikasi, lalu masuk dengan email dan kata sandi yang sama."+
+          (d.mitraId?" ID mitra "+d.mitraId+" sudah tercatat di akunmu.":""));
+      }).catch(function(err){
+        sibuk(false);
+        setText("loginStatus",err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182"+
+          (d.mitraId?", sebutkan ID mitra "+d.mitraId+".":"."));
+      });
+    });
+    document.getElementById("masukFormBtn").addEventListener("click",function(){
+      var d=ambil();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||!d.password){
+        setText("loginStatus","Isi email dan kata sandi akunmu dulu ya.");
+        return;
+      }
+      sibuk(true);
+      window.TepianKasihLayanan.masukFormulir(d.email,d.password).then(function(){
+        setText("loginStatus","Berhasil masuk. Dashboard undanganmu sedang disiapkan.");
+        return bukaAkunAsli(d.nama,d.mitraId).then(function(){ sibuk(false); });
+      }).catch(function(err){
+        sibuk(false);
+        setText("loginStatus",err.message);
+      });
+    });
+    document.getElementById("masukGoogleBtn").addEventListener("click",function(){
+      window.TepianKasihLayanan.masukGoogle(window.location.href).catch(function(err){
+        setText("loginStatus",err.message+" Sementara itu kamu bisa daftar lewat WhatsApp admin 0815-2846-9182.");
+      });
+    });
+  })();
   document.querySelectorAll("[data-ud-menu]").forEach(function(b){
     b.addEventListener("click",function(){ showUdPage(b.getAttribute("data-ud-menu")); });
   });
@@ -1641,8 +1716,8 @@
       var draft=currentDraft();
       if(!draft||!this.checked) return;
       stopMusic(); draft.content.music=this.value;
-      markDraftSaved("Musik contoh tersimpan otomatis."); renderDynamic();
-      setText("udPreviewStatus",this.value==="tanpa"?"Pratinjau sekarang tanpa musik.":"Musik contoh bisa diputar dari pratinjau.");
+      markDraftSaved("Musik tersimpan otomatis."); renderDynamic();
+      setText("udPreviewStatus",this.value==="tanpa"?"Pratinjau sekarang tanpa musik.":"Musik bisa diputar dari pratinjau.");
     });
   });
   document.querySelectorAll('input[name="udPhoto"]').forEach(function(input){
@@ -1650,7 +1725,7 @@
       var draft=currentDraft();
       if(!draft||!this.checked) return;
       draft.content.photo=this.value;
-      markDraftSaved("Pilihan foto contoh tersimpan otomatis."); renderDynamic();
+      markDraftSaved("Pilihan foto tersimpan otomatis."); renderDynamic();
     });
   });
   document.getElementById("udContentForm").addEventListener("submit",function(e){
@@ -1677,10 +1752,10 @@
   document.getElementById("udResetContentBtn").addEventListener("click",function(){
     var account=currentAccount(),draft=currentDraft(),btn=this;
     if(!account||!draft) return;
-    confirmDelete(btn,"isi editan dan kembali ke contoh awal",function(){
+    confirmDelete(btn,"isi editan dan mengosongkan undangan",function(){
     stopMusic();
     draft.content=clone(account.defaultDraft.content);
-    markDraftSaved("Isi undangan dikembalikan ke contoh awal dan tersimpan otomatis.");
+    markDraftSaved("Isi undangan dikosongkan dan tersimpan otomatis.");
     renderForm(); renderDynamic();
     });
   });
@@ -1721,7 +1796,7 @@
       var draft=currentDraft();
       if(!draft||!this.checked) return;
       draft.paymentMethod=this.value; saveState(); renderDynamic();
-      setText("udPaymentStatus","Cara bayar contoh diganti ke "+this.value+".");
+      setText("udPaymentStatus","Cara bayar diganti ke "+this.value+".");
     });
   });
   document.getElementById("udBackEditBtn").addEventListener("click",function(){
@@ -1732,8 +1807,8 @@
     if(!draft) return;
     if(draft.payment==="dibayar"){
       setText("udPaymentStatus",isActiveExpired(draft)
-        ?"Masa aktif undanganmu sudah habis pada "+activeInfo(draft).endText+". Minta admin memperpanjang masa aktif contoh dari panel admin supaya undangan tamu terbuka lagi."
-        :"Undanganmu sudah ditandai dibayar contoh. "+activeInfo(draft).detail+" Sakelar terbit ada di halaman Undangan.");
+        ?"Masa aktif undanganmu sudah habis pada "+activeInfo(draft).endText+". Minta admin memperpanjang masa aktif supaya undangan tamu terbuka lagi."
+        :"Undanganmu sudah dibayar. "+activeInfo(draft).detail+" Sakelar terbit ada di halaman Undangan.");
       return;
     }
     var c=draft.content,missing=[];
@@ -1758,7 +1833,21 @@
     window.setTimeout(function(){
       payBtnEl.disabled=false; payBtnEl.removeAttribute("aria-busy");
     },350);
-    setText("udPaymentStatus","Ini contoh tampilan dan belum tersambung pembayaran, jadi belum ada transaksi atau uang yang berpindah. Pesananmu ditandai menunggu pembayaran contoh. Masa aktif berlaku setelah melakukan pembayaran; selama belum lunas hitung mundur "+PACKAGES[draft.package].activeMonths+" bulan belum berjalan. Begitu admin menandainya lunas dari panel admin, hitung mundurnya langsung mulai.");
+    setText("udPaymentStatus","Pesananmu tercatat menunggu pembayaran. Bayar lewat "+draft.paymentMethod+" sesuai arahan admin di WhatsApp 0815-2846-9182, lalu kirim bukti bayarnya ke sana. Masa aktif "+PACKAGES[draft.package].activeMonths+" bulan baru berjalan setelah admin menandai pembayaranmu lunas, dan link undangan dibuat setelah itu.");
+    var layananBayar=window.TepianKasihLayanan,akunBayar=currentAccount();
+    if(layananBayar&&layananBayar.supabaseSiap()&&akunBayar){
+      layananBayar.userSaatIni().then(function(user){
+        if(!user) return;
+        return layananBayar.simpanBaris("undangan",
+          layananBayar.barisUndangan(draft,user.id,akunBayar.slug),{onConflict:"slug"})
+        .then(function(rows){
+          var undanganId=rows&&rows[0]?rows[0].id:null;
+          return layananBayar.simpanBaris("pembayaran",
+            layananBayar.barisPembayaran(draft,undanganId,user.id,
+              PACKAGES[draft.package].price,draft.paymentMethod));
+        });
+      }).catch(function(){});
+    }
   });
   document.getElementById("udPublishToggle").addEventListener("click",function(){
     var draft=currentDraft();
@@ -1878,60 +1967,73 @@
     saveState();
     document.getElementById("udHelpMessage").value="";
     renderDynamic();
-    setText("udHelpStatus","Pesan bantuanmu terkirim ke admin contoh ✓ Balasannya akan tampil di daftar Pesan bantuanmu di bawah.");
+    setText("udHelpStatus","Pesan bantuanmu tercatat ✓ Untuk jawaban cepat, kirim juga lewat tombol Chat WhatsApp Admin. Balasan admin tampil di daftar Pesan bantuanmu di bawah.");
   });
   document.getElementById("udHelpWaBtn").addEventListener("click",function(e){
-    if(!(state.settings&&state.settings.adminWhatsapp)){
+    if(!TK.getAdminWhatsapp()){
       e.preventDefault();
-      setText("udHelpStatus","Nomor WhatsApp admin belum diatur di contoh ini, jadi chat belum bisa dibuka. Hubungi admin lewat kontak yang kamu terima saat memesan ya.");
+      setText("udHelpStatus","Chat WhatsApp admin bisa dibuka lewat tombol di atas, atau hubungi 0815-2846-9182.");
     }
   });
   document.getElementById("udGalleryInput").addEventListener("change",function(){
     var draft=currentDraft(),input=this;
     if(!draft||!input.files||!input.files.length) return;
     var limits=PACKAGES[draft.package];
-    var files=Array.prototype.slice.call(input.files);
-    var done=0,added=0,errors=[];
-    setText("udGalleryStatus","Mengolah foto…");
-    function finish(){
+    var semua=Array.prototype.slice.call(input.files);
+    var sisa=Math.max(0,limits.photoLimit-draft.gallery.length);
+    var files=semua.slice(0,sisa),errors=[],added=0;
+    if(semua.length>sisa)
+      errors.push("Batas "+limits.photoLimit+" foto paket "+draft.package+
+        " hanya menyisakan "+sisa+" tempat, jadi "+(semua.length-sisa)+" foto tidak diunggah.");
+    if(!files.length){
       input.value="";
+      setText("udGalleryStatus",errors.join(" "));
+      return;
+    }
+    input.disabled=true;
+    function selesai(){
+      input.value=""; input.disabled=false;
       saveState(); renderDynamic();
-      setText("udGalleryStatus",added+" foto ditambahkan ke galeri"+
-        (errors.length?". "+errors.join(" "):" ✓"));
+      setText("udGalleryStatus",added+" foto tersimpan di galeri dan siap tampil ke tamu"+
+        (errors.length?". "+errors.join(" "):" \u2713"));
     }
-    function next(){
-      if(done>=files.length){ finish(); return; }
-      var file=files[done++];
-      if(draft.gallery.length>=limits.photoLimit){
-        errors.push("Batas "+limits.photoLimit+" foto paket "+draft.package+" sudah penuh.");
-        finish(); return;
-      }
-      if(!/^image\//.test(file.type)){ errors.push(file.name+" bukan foto."); next(); return; }
-      var reader=new FileReader();
-      reader.onload=function(){
-        var img=new Image();
-        img.onload=function(){
-          var max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
-          var canvas=document.createElement("canvas");
-          canvas.width=Math.max(1,Math.round(img.width*scale));
-          canvas.height=Math.max(1,Math.round(img.height*scale));
-          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-          var dataUrl=canvas.toDataURL("image/jpeg",0.72);
-          var total=draft.gallery.reduce(function(sum,g){ return sum+g.length; },0)+dataUrl.length;
-          if(total>1800000){
-            errors.push("Penyimpanan browser ini hampir penuh, foto terakhir tidak ditambahkan.");
-          }else{
-            draft.gallery.push(dataUrl); added++;
-          }
-          next();
-        };
-        img.onerror=function(){ errors.push(file.name+" tidak bisa dibaca."); next(); };
-        img.src=reader.result;
-      };
-      reader.onerror=function(){ errors.push(file.name+" tidak bisa dibaca."); next(); };
-      reader.readAsDataURL(file);
+    function berikutnya(i){
+      if(i>=files.length){ selesai(); return; }
+      setText("udGalleryStatus","Mengunggah foto "+(i+1)+" dari "+files.length+
+        ", dirapikan supaya tetap jernih\u2026");
+      window.TepianKasihLayanan.uploadFoto(files[i]).then(function(hasil){
+        if(draft.gallery.length<limits.photoLimit){ draft.gallery.push(hasil.url); added++; }
+        saveState(); renderGallery();
+        berikutnya(i+1);
+      }).catch(function(err){
+        errors.push(files[i].name+" belum berhasil diunggah. Periksa jaringan lalu coba lagi.");
+        berikutnya(i+1);
+      });
     }
-    next();
+    berikutnya(0);
+  });
+
+  /* Foto mempelai, sampul, dan QRIS diunggah dengan cara yang sama,
+     URL hasilnya disimpan ke kolom masing masing. */
+  document.querySelectorAll("[data-upload-foto]").forEach(function(input){
+    input.addEventListener("change",function(){
+      var draft=currentDraft(),kunci=input.getAttribute("data-upload-foto");
+      var status=document.querySelector('[data-upload-status="'+kunci+'"]');
+      if(!draft||!input.files||!input.files.length) return;
+      var file=input.files[0];
+      input.disabled=true;
+      if(status) status.textContent="Mengunggah, dirapikan supaya tetap jernih\u2026";
+      window.TepianKasihLayanan.uploadFoto(file,{qris:kunci==="qrisImage"}).then(function(hasil){
+        draft.content[kunci]=hasil.url;
+        input.value=""; input.disabled=false;
+        markDraftSaved("Foto tersimpan dan langsung tampil di pratinjau.");
+        renderForm(); renderDynamic();
+        if(status) status.textContent="Foto tersimpan \u2713 Tampil di pratinjau dan undangan tamu.";
+      }).catch(function(){
+        input.value=""; input.disabled=false;
+        if(status) status.textContent="Foto belum berhasil diunggah. Periksa jaringan lalu coba lagi, atau tempel tautan foto di kolom di atas.";
+      });
+    });
   });
 
 
@@ -2083,5 +2185,12 @@
     showDashboard(false);
     if(!maybeOnboard()) afterOnboardRouteIfChoice();
   }
-  else showLogin();
+  else{
+    showLogin();
+    var layananAwal=window.TepianKasihLayanan;
+    if(layananAwal&&layananAwal.supabaseSiap()&&layananAwal.sesiTersimpan()){
+      setText("loginStatus","Menyiapkan dashboard undanganmu…");
+      bukaAkunAsli("","").catch(function(){ setText("loginStatus",""); });
+    }
+  }
 })();

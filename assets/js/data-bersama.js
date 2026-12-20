@@ -3,9 +3,10 @@
 
   /* ============================================================
      TepianKasih, satu data bersama untuk form pesanan, dashboard
-     user, Link Khusus, undangan tamu, dan panel admin contoh.
-     Semua masih contoh lokal di browser ini: login Google dan
-     pembayaran belum tersambung layanan asli.
+     user, Link Khusus, undangan tamu, dan panel admin.
+     Foto user tersimpan sebagai URL Cloudinary. Akun dibuat lewat
+     formulir daftar atau Google di layanan.js dan tercatat di
+     database Supabase; tidak ada akun atau data bawaan di web ini.
      ============================================================ */
   var STORAGE_KEY = "tepiankasih-satu-data-v2";
   var OLD_DASHBOARD_KEY = "tepiankasih-dashboard-user-contoh-v1";
@@ -14,11 +15,11 @@
 
   var PACKAGES = {
     Perunggu:{price:49000,priceText:"Rp49.000",rank:1,guestLimit:150,photoLimit:8,activeMonths:3,
-      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 8 foto, musik, kisah cinta, amplop digital."},
+      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 8 foto, musik, kisah cinta, amplop digital, mode tanpa foto."},
     Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:16,activeMonths:6,
       desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 16 foto, video, daftar kado, konfirmasi hadiah."},
     Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:30,activeMonths:12,
-      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 30 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
+      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 30 foto, siaran langsung, tanpa watermark."}
   };
   /* nama paket lama hanya dipakai untuk memigrasikan data tersimpan */
   var PACKAGE_ALIASES = {Basic:"Perunggu",Premium:"Perak",Eksklusif:"Emas"};
@@ -28,8 +29,10 @@
     if(PACKAGE_ALIASES[name]) return PACKAGE_ALIASES[name];
     return PACKAGES[fallback]?fallback:"Perunggu";
   }
-  var FEATURE_RANK = {wishlist:2,video:2,giftConfirm:2,bubble:2,autoScroll:2,rsvpRecap:2,bulkGuest:2,
-    live:3,noPhoto:3,wide:3,noWatermark:3,priority:3};
+  /* Mode tanpa foto fitur Perunggu (rank 1), jadi naik dan tetap
+     bisa dipakai di Perak dan Emas. */
+  var FEATURE_RANK = {noPhoto:1,wishlist:2,video:2,giftConfirm:2,bubble:2,autoScroll:2,rsvpRecap:2,bulkGuest:2,
+    live:3,wide:3,noWatermark:3,priority:3};
   function packageRank(name){ return PACKAGES[normalizePackageName(name,"Perunggu")].rank; }
   function packageForRank(rank){
     return Object.keys(PACKAGES).filter(function(name){ return PACKAGES[name].rank===rank; })[0]||"Emas";
@@ -98,10 +101,10 @@
     taman:{title:"Foto taman sage",note:"Hijau teduh dan menenangkan."},
     tanpa:{title:"Tanpa foto",note:"Fokus pada nama dan ornamen template."}
   };
-  var STATUS_LABEL = {draft:"Masih disusun",menunggu:"Menunggu pembayaran",dibayar:"Sudah dibayar contoh",
+  var STATUS_LABEL = {draft:"Masih disusun",menunggu:"Menunggu pembayaran",dibayar:"Sudah dibayar",
     aktif:"Aktif, sudah terbit",sembunyi:"Sudah dibayar, disembunyikan",selesai:"Selesai",
     habis:"Masa aktif habis"};
-  var PAYMENT_LABEL = {belum:"Belum dibayar (contoh)",menunggu:"Menunggu pembayaran contoh",dibayar:"Sudah dibayar contoh"};
+  var PAYMENT_LABEL = {belum:"Belum dibayar",menunggu:"Menunggu pembayaran",dibayar:"Sudah dibayar"};
 
   function baseContent(over){
     var c = {
@@ -132,59 +135,26 @@
     if(over) Object.keys(over).forEach(function(k){ c[k]=over[k]; });
     return c;
   }
-  var ACCOUNTS = {
-    aisyah:{id:"aisyah",slug:"aisyah-rizky",name:"Aisyah Putri",email:"aisyah@contoh.id",initial:"A",
-      defaultDraft:{templateId:"anyaman-songket",package:"Perak",
-        content:baseContent({bride:"Aisyah Putri",groom:"Rizky Pratama",
-          brideParents:"Putri dari Bapak H. Abdullah & Ibu Hj. Fatimah",
-          groomParents:"Putra dari Bapak H. Muhammad & Ibu Hj. Aminah",
-          akadDate:"2027-02-14",akadTime:"08:00",akadVenue:"Masjid Jami Sambas",akadCity:"Sambas",
-          resepsiDate:"2027-02-14",resepsiTime:"11:00",resepsiEnd:"13:00",
-          resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas",
-          bankName:"BCA (contoh)",bankNumber:"1234567890",bankHolder:"Aisyah Putri (contoh)"}),
-        colors:{primary:"#173d31",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[],onboarded:false,templateChosen:false,registrantRole:"",shareTextTemplate:"",
-        rsvp:[
-          {id:"rsvp-a1",name:"Bapak Ahmad & Keluarga",status:"ya",message:"Barakallah, lancar sampai hari H.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
-          {id:"rsvp-a2",name:"Kak Rina",status:"ya",message:"Selamat ya, akhirnya sampai juga di hari bahagia.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
-          {id:"rsvp-a3",name:"Bang Dodi",status:"ragu",message:"InsyaAllah diusahakan hadir, nanti kukabari lagi.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
-          {id:"rsvp-a4",name:"Ibu Sari",status:"ya",message:"Semoga sakinah, mawaddah, warahmah.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
-          {id:"rsvp-a5",name:"Raka",status:"tidak",message:"Mohon maaf belum bisa hadir, doa terbaik untuk kalian.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
-        ],
-        gallery:[],wishlistChosen:{},giftConfirmations:[],
-        helpMessages:[{id:"help-a1",kind:"tanya",
-          message:"Kak, cara membuat link khusus untuk banyak tamu sekaligus bagaimana ya?",
-          createdAt:"2026-12-19T13:00:00+07:00",reply:"",repliedAt:""}],
-        paymentMethod:"Transfer bank",payment:"belum",published:false,opens:0,paidAmount:0,paidPackage:"",rev:0,
-        activeStartedAt:"",activeEndsAt:"",activePackageMonths:0,activePendingUpgrade:false},
-      seedOrders:[]},
-    fajar:{id:"fajar",slug:"fajar-nesa",name:"Fajar Maulana",email:"fajar@contoh.id",initial:"F",
-      defaultDraft:{templateId:"nuansa-melayu",package:"Emas",
-        content:baseContent({bride:"Nesa",groom:"Fajar Maulana",
-          opening:"Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk menyaksikan dan mendoakan langkah baru kami.",
-          closing:"Kehadiran dan doa Bapak/Ibu/Saudara/i akan menjadi hadiah terindah bagi kami. Terima kasih sudah berkenan meluangkan waktu.",
-          akadDate:"2027-03-20",akadTime:"09:00",akadVenue:"Gedung Serbaguna Tepian Kapuas",akadCity:"Pontianak",
-          resepsiDate:"2027-03-20",resepsiTime:"11:00",resepsiEnd:"13:00",
-          resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Pontianak",
-          music:"piano",photo:"senja"}),
-        colors:{primary:"#0b2e25",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[],onboarded:false,templateChosen:false,registrantRole:"",shareTextTemplate:"",
-        rsvp:[
-          {id:"rsvp-f1",name:"Kak Dina",status:"ya",message:"Siap hadir, ditunggu hari bahagianya.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
-          {id:"rsvp-f2",name:"Bang Ilham",status:"ragu",message:"Masih menyesuaikan jadwal kerja.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
-        ],
-        gallery:[],wishlistChosen:{},giftConfirmations:[],helpMessages:[],
-        paymentMethod:"QRIS",payment:"belum",published:false,opens:0,paidAmount:0,paidPackage:"",rev:0,
-        activeStartedAt:"",activeEndsAt:"",activePackageMonths:0,activePendingUpgrade:false}}
-  };
-  function seedOrders(){
-    /* data lama yang sudah selesai: tanggalnya tetap, tidak mulai ulang saat halaman dibuka */
-    return [{id:"order-dewi",source:"manual",pemesan:"Dewi",pria:"Andi",wanita:"Dewi",
-      package:"Perunggu",templateId:"klasik-putih-emas",tanggal:"2026-12-27",kota:"Singkawang",catatan:"",
-      payment:"dibayar",published:true,selesai:true,links:[],rsvp:[],opens:0,wishlistChosen:{},giftConfirmations:[],
-      activeStartedAt:"2026-12-01T09:00:00+07:00",activeEndsAt:"2027-03-01T09:00:00+07:00",
-      activePackageMonths:PACKAGES.Perunggu.activeMonths,activePendingUpgrade:false,
-      paidAmount:0,paidPackage:"",rev:0,createdAt:"2026-11-28T10:00:00+07:00"}];
+  /* Akun asli yang sudah masuk di perangkat ini. Kosong saat pertama
+     dibuka; terisi setelah daftar atau masuk lewat formulir/Google. */
+  var ACCOUNTS = {};
+  function blankDraft(){
+    var tpl=templateById("anyaman-songket");
+    return {templateId:tpl.id,package:tpl.package,content:baseContent({}),
+      colors:clone(tpl.colors),links:[],mitraId:"",onboarded:false,templateChosen:false,
+      registrantRole:"",shareTextTemplate:"",rsvp:[],gallery:[],wishlistChosen:{},
+      giftConfirmations:[],helpMessages:[],paymentMethod:"Transfer bank",payment:"belum",
+      published:false,opens:0,paidAmount:0,paidPackage:"",rev:0,
+      activeStartedAt:"",activeEndsAt:"",activePackageMonths:0,activePendingUpgrade:false};
+  }
+  function buatAkun(id,info){
+    info=info||{};
+    var nama=String(info.name||"Pengguna TepianKasih").slice(0,120);
+    ACCOUNTS[id]={id:id,
+      slug:info.slug||(slugify(nama)+"-"+String(id).replace(/[^a-z0-9]/gi,"").slice(0,6).toLowerCase()),
+      name:nama,email:String(info.email||"").slice(0,160),
+      initial:(nama.trim().charAt(0)||"T").toUpperCase(),defaultDraft:blankDraft()};
+    return ACCOUNTS[id];
   }
 
   /* ---------- alat bantu umum ---------- */
@@ -329,7 +299,7 @@
       info.headline="Masa aktif sudah habis";
       info.summary=months+" bulan · masa aktif habis";
       info.remainingText="Sudah habis";
-      info.detail="Masa aktif berakhir pada "+info.endText+". Undangan untuk tamu sudah ditutup. Admin bisa memperpanjang masa aktif contoh dari panel admin.";
+      info.detail="Masa aktif berakhir pada "+info.endText+". Undangan untuk tamu sudah ditutup. Admin bisa memperpanjang masa aktif dari panel admin.";
     }else if(paid&&start&&end){
       info.state="berjalan";
       info.remainingMs=Math.max(0,end.getTime()-now.getTime());
@@ -369,7 +339,7 @@
     var pendingUpgrade=!!(saved&&saved.activePendingUpgrade&&inv.payment!=="dibayar"&&start&&end);
     if(inv.payment==="dibayar"&&!start){
       /* data lama yang sudah lunas: mulai dari tanggal pesanan tersimpan,
-         atau tanggal contoh tetap. Tidak pernah mulai ulang saat halaman dibuka. */
+         atau tanggal tetap. Tidak pernah mulai ulang saat halaman dibuka. */
       start=validDateTime(saved&&saved.createdAt)||new Date("2026-12-01T09:00:00+07:00");
       end=addMonths(start,months);
       savedMonths=months;
@@ -454,9 +424,9 @@
   function packageForMonths(months){
     return months===12?"Emas":months===6?"Perak":months===3?"Perunggu":"";
   }
-  /* Catatan pembayaran contoh: paidAmount adalah uang yang sudah masuk
+  /* Catatan pembayaran: paidAmount adalah uang yang sudah masuk
      untuk paket berjalan. Saat naik paket, yang ditunggu hanya selisihnya,
-     bukan harga penuh paket baru. Data contoh lama (manual) tidak dihitung
+     bukan harga penuh paket baru. Pesanan manual lama tidak dihitung
      sebagai pendapatan. */
   function normalizePaymentRecord(inv,saved,manual){
     inv.rev=Math.max(0,parseInt(saved&&saved.rev,10)||0);
@@ -487,7 +457,7 @@
   function paidAmountOf(inv){
     if(!inv) return 0;
     /* lunas selalu berarti harga paket sekarang sudah masuk, kecuali
-       data contoh lama yang memang tidak dihitung sebagai pendapatan */
+       pesanan manual yang memang tidak dihitung sebagai pendapatan */
     if(inv.payment==="dibayar"&&inv.source!=="manual")
       return PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
     if(typeof inv.paidAmount==="number"&&isFinite(inv.paidAmount)) return Math.max(0,inv.paidAmount);
@@ -643,19 +613,21 @@
     d.onboarded=!!saved.onboarded;
     d.templateChosen=typeof saved.templateChosen==="boolean"?saved.templateChosen:!!saved.onboarded;
     d.registrantRole=["pria","wanita"].indexOf(saved.registrantRole)>=0?saved.registrantRole:"";
-    /* data mempelai yang sudah diubah dari contoh awal dan lengkap
-       (misalnya diisi lewat menu Edit) tidak memunculkan popup lengkapi
-       data lagi di setiap login. Contoh awal yang belum disentuh tetap
-       menampilkan popup sekali setelah daftar. */
-    var isiBerubahDariContoh=d.content.bride!==account.defaultDraft.content.bride||
+    /* data mempelai yang sudah lengkap (misalnya diisi lewat menu
+       Edit) tidak memunculkan popup lengkapi data lagi di setiap
+       masuk. Undangan yang masih kosong menampilkan popup itu
+       sekali setelah daftar. */
+    var isiSudahDiisi=d.content.bride!==account.defaultDraft.content.bride||
       d.content.groom!==account.defaultDraft.content.groom||
       d.content.akadDate!==account.defaultDraft.content.akadDate;
-    if(!d.onboarded&&isiBerubahDariContoh&&d.content.bride.trim()&&d.content.groom.trim()&&d.content.akadDate){
+    if(!d.onboarded&&isiSudahDiisi&&d.content.bride.trim()&&d.content.groom.trim()&&d.content.akadDate){
       var namaAkun=shortName(account.name,"").toLowerCase();
       if(!d.registrantRole&&namaAkun===shortName(d.content.bride,"").toLowerCase()) d.registrantRole="wanita";
       if(!d.registrantRole&&namaAkun===shortName(d.content.groom,"").toLowerCase()) d.registrantRole="pria";
       if(d.registrantRole) d.onboarded=true;
     }
+    d.mitraId=(window.TepianKasihLayanan?window.TepianKasihLayanan.bersihMitraId(saved.mitraId):"")||
+      (window.TepianKasihLayanan?window.TepianKasihLayanan.mitraIdDariUrl():"");
     d.shareTextTemplate=cleanStr(saved.shareTextTemplate,1200);
     normalizeActivePeriod(d,saved);
     normalizePaymentRecord(d,saved,false);
@@ -688,6 +660,7 @@
       wishlistChosen:(saved.wishlistChosen&&typeof saved.wishlistChosen==="object"&&!Array.isArray(saved.wishlistChosen))?saved.wishlistChosen:{},
       giftConfirmations:Array.isArray(saved.giftConfirmations)?saved.giftConfirmations.filter(function(g){return g&&g.name;}):[],
       opens:Math.max(0,parseInt(saved.opens,10)||0),
+      mitraId:window.TepianKasihLayanan?window.TepianKasihLayanan.bersihMitraId(saved.mitraId):"",
       createdAt:String(saved.createdAt||new Date().toISOString())};
     normalizeActivePeriod(order,saved);
     if(saved.status==="habis"&&!isActiveExpired(order)){
@@ -700,52 +673,8 @@
     return order;
   }
   function defaultState(){
-    var accounts={};
-    Object.keys(ACCOUNTS).forEach(function(id){ accounts[id]=clone(ACCOUNTS[id].defaultDraft); });
-    return {version:2,session:null,accounts:accounts,orders:seedOrders(),settings:{adminWhatsapp:""}};
-  }
-  function migrateOld(state){
-    var oldDash=null,oldAdmin=null;
-    try{ oldDash=JSON.parse(localStorage.getItem(OLD_DASHBOARD_KEY)||"null"); }catch(e){}
-    try{ oldAdmin=JSON.parse(localStorage.getItem(OLD_ADMIN_KEY)||"null"); }catch(e){}
-    if(oldDash&&typeof oldDash==="object"){
-      if(oldDash.session&&ACCOUNTS[oldDash.session]) state.session=oldDash.session;
-      if(oldDash.accounts) Object.keys(ACCOUNTS).forEach(function(id){
-        if(oldDash.accounts[id]) state.accounts[id]=normalizeDraft(ACCOUNTS[id],oldDash.accounts[id]);
-      });
-    }
-    if(oldAdmin&&typeof oldAdmin==="object"){
-      if(Array.isArray(oldAdmin.orders)){
-        var kept=[];
-        oldAdmin.orders.forEach(function(o){
-          var order=normalizeOrder(o);
-          if(!order) return;
-          /* pesanan manual yang sama dengan akun dashboard tidak didobel */
-          var dupe=Object.keys(ACCOUNTS).some(function(id){
-            var c=state.accounts[id].content;
-            return shortName(c.bride,"").toLowerCase()===shortName(order.wanita,"").toLowerCase()&&
-                   shortName(c.groom,"").toLowerCase()===shortName(order.pria,"").toLowerCase();
-          });
-          if(!dupe) kept.push(order);
-        });
-        if(kept.length) state.orders=kept;
-      }
-      if(Array.isArray(oldAdmin.rsvp)){
-        var target=state.accounts.aisyah;
-        oldAdmin.rsvp.forEach(function(r){
-          var item=normalizeRsvp([{name:r.nama,status:r.hadir,message:r.ucapan}])[0];
-          if(item&&!target.rsvp.some(function(x){ return x.name===item.name&&x.message===item.message; }))
-            target.rsvp.push(item);
-        });
-      }
-      if(Array.isArray(oldAdmin.wish)){
-        oldAdmin.wish.forEach(function(w){
-          if(w&&w.terpilih&&w.nama) state.accounts.aisyah.wishlistChosen[String(w.nama).slice(0,120)]=String(w.oleh||"Tamu contoh").slice(0,120);
-          if(w&&w.konfirmasi&&w.oleh) state.accounts.aisyah.giftConfirmations.push({name:String(w.oleh).slice(0,120),at:""});
-        });
-      }
-    }
-    return state;
+    return {version:3,session:null,profiles:{},accounts:{},orders:[],
+      settings:{adminWhatsapp:"6281528469182"}};
   }
   function mergePendingFormOrders(state){
     var pending=[];
@@ -754,7 +683,7 @@
     pending.forEach(function(p){
       var tpl=templateByName(p.templateNama)||templateById(null);
       var order=normalizeOrder({id:uid("order"),source:"form",pemesan:p.pemesan,pria:p.pria,wanita:p.wanita,
-        package:p.paket,templateId:tpl.id,tanggal:p.tanggal,kota:p.kota,catatan:p.catatan,kontak:p.kontak||"",
+        package:p.paket,templateId:tpl.id,tanggal:p.tanggal,kota:p.kota,catatan:p.catatan,kontak:p.kontak||"",mitraId:p.mitraId||"",
         payment:"belum",published:false,createdAt:new Date().toISOString()});
       var dupe=state.orders.some(function(o){
         return o.source==="form"&&o.pemesan===order.pemesan&&o.kontak===order.kontak&&
@@ -770,19 +699,23 @@
   function loadState(){
     var saved=null;
     try{ saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null"); }catch(e){}
-    var state;
-    if(saved&&typeof saved==="object"&&saved.accounts){
-      state=defaultState();
+    var state=defaultState();
+    if(saved&&typeof saved==="object"){
+      if(saved.profiles&&typeof saved.profiles==="object"){
+        Object.keys(saved.profiles).forEach(function(id){
+          var info=saved.profiles[id];
+          if(!info||typeof info!=="object") return;
+          buatAkun(id,info);
+          state.profiles[id]={name:ACCOUNTS[id].name,email:ACCOUNTS[id].email,slug:ACCOUNTS[id].slug};
+          state.accounts[id]=normalizeDraft(ACCOUNTS[id],
+            saved.accounts?saved.accounts[id]:null);
+        });
+      }
       if(saved.session&&ACCOUNTS[saved.session]) state.session=saved.session;
-      Object.keys(ACCOUNTS).forEach(function(id){
-        state.accounts[id]=normalizeDraft(ACCOUNTS[id],saved.accounts[id]);
-      });
       if(Array.isArray(saved.orders))
         state.orders=saved.orders.map(normalizeOrder).filter(Boolean);
-      if(saved.settings&&typeof saved.settings.adminWhatsapp==="string")
-        state.settings.adminWhatsapp=normalizeWhatsapp(saved.settings.adminWhatsapp);
-    }else{
-      state=migrateOld(defaultState());
+      if(saved.settings&&typeof saved.settings.adminWhatsapp==="string"&&saved.settings.adminWhatsapp)
+        state.settings.adminWhatsapp=normalizeWhatsapp(saved.settings.adminWhatsapp)||"6281528469182";
     }
     mergePendingFormOrders(state);
     return state;
@@ -805,14 +738,35 @@
       saveFailed=false;
     }catch(e){
       saveFailed=true;
-      setText("udDraftStatus","Penyimpanan perangkat ini penuh, perubahan terakhir belum tersimpan. Hapus beberapa foto galeri lalu coba lagi.");
+      setText("udDraftStatus","Perubahan terakhir belum tersimpan di perangkat ini. Coba lagi sebentar ya.");
     }
     notifyChanged();
   }
   saveState();
 
-  function currentAccount(){ return state.session?ACCOUNTS[state.session]:null; }
-  function currentDraft(){ return state.session?state.accounts[state.session]:null; }
+  function currentAccount(){ return state.session?ACCOUNTS[state.session]||null:null; }
+  function currentDraft(){ return state.session?state.accounts[state.session]||null:null; }
+  /* Akun hasil daftar/masuk asli dibuka di dashboard. Undangan kosong
+     dibuat sekali; editan lama akun yang sama tidak ditimpa. */
+  function daftarkanAkun(info){
+    if(!info||!info.id) return null;
+    var id=String(info.id);
+    if(!ACCOUNTS[id]) buatAkun(id,info);
+    else{
+      if(info.name) ACCOUNTS[id].name=String(info.name).slice(0,120);
+      if(info.email) ACCOUNTS[id].email=String(info.email).slice(0,160);
+      ACCOUNTS[id].initial=(ACCOUNTS[id].name.trim().charAt(0)||"T").toUpperCase();
+    }
+    if(!state.accounts[id]) state.accounts[id]=clone(ACCOUNTS[id].defaultDraft);
+    if(info.mitraId&&!state.accounts[id].mitraId)
+      state.accounts[id].mitraId=window.TepianKasihLayanan?
+        window.TepianKasihLayanan.bersihMitraId(info.mitraId):"";
+    state.profiles[id]={name:ACCOUNTS[id].name,email:ACCOUNTS[id].email,slug:ACCOUNTS[id].slug};
+    state.session=id;
+    saveState();
+    return ACCOUNTS[id];
+  }
+  function keluarAkun(){ state.session=null; saveState(); }
   function invOfDraft(draft){ return draft; }
   function orderContent(order){
     return baseContent({bride:order.wanita,groom:order.pria,
@@ -848,9 +802,8 @@
     closingTitle:"clt",showCountdown:"sc",showGallery:"sg",showStory:"ss",showGift:"sgo",
     showRsvp:"sr",fontStyle:"fs",ornamentStyle:"os",ewalletName:"en",ewalletNumber:"eno",
     ewalletHolder:"eh",qrisImage:"qi",musicUrl:"murl",eventNote:"evn",coverPhoto:"cp"};
-  /* Link Khusus ringkas: hanya selisih dari contoh bawaan yang ikut terbawa,
-     jadi link tamu untuk undangan contoh sangat pendek, dan editan user
-     tetap terbawa tanpa mengulang seluruh isi undangan. */
+  /* Link Khusus ringkas: hanya isi yang sudah diisi user yang ikut
+     terbawa, jadi link tamu tetap pendek. */
   function b64urlEncode(text){
     return btoa(unescape(encodeURIComponent(text)))
       .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -868,6 +821,19 @@
     for(var id in ACCOUNTS) if(id.charAt(0)===code) return ACCOUNTS[id];
     return null;
   }
+  /* URL foto Cloudinary dipendekkan di dalam link tamu, lalu
+     dipulihkan utuh saat undangan dibuka. Foto lama berupa data
+     gambar tetap tidak ikut karena terlalu panjang. */
+  function ringkasFotoUrl(v){
+    var m=String(v||"").match(/^https:\/\/res\.cloudinary\.com\/b8dp67qx\/image\/upload\/(?:[^/]+\/)?(?:v\d+\/)?(tepiankasih\/[^\s]+)$/);
+    return m?"~"+m[1]:v;
+  }
+  function pulihkanFotoUrl(v){
+    var s=String(v||"");
+    if(s.charAt(0)==="~"&&/^~tepiankasih\/[A-Za-z0-9_\-.]+$/.test(s))
+      return "https://res.cloudinary.com/b8dp67qx/image/upload/f_auto,q_auto:good,c_limit,w_1920/"+s.slice(1);
+    return s;
+  }
   function encodePayload(draft,guestName,slug,accountSlug){
     var account=accountSlug?accountBySlug(accountSlug):null;
     var base=account?account.defaultDraft:null;
@@ -876,10 +842,10 @@
     Object.keys(CONTENT_KEYS).forEach(function(k){
       var v=draft.content[k];
       if(typeof v!=="string"||v===(baseContentObj[k]||"")) return;
-      /* foto unggahan tidak ikut di link: data gambarnya terlalu panjang
-         dan akan membuat link rusak. Tautan foto biasa tetap ikut. */
+      /* foto lama berupa data gambar tidak ikut di link karena terlalu
+         panjang. URL foto Cloudinary dan tautan foto biasa tetap ikut. */
       if(/^data:image\//i.test(v)) return;
-      diff[CONTENT_KEYS[k]]=v.slice(0,900);
+      diff[CONTENT_KEYS[k]]=ringkasFotoUrl(v).slice(0,900);
     });
     var tpl=effectiveTemplate(draft.templateId);
     var pkg=tpl.package;
@@ -891,23 +857,26 @@
     });
     var payCode=draft.payment==="dibayar"?2:draft.payment==="menunggu"?1:0;
     function epoch36(v){ var d=validDateTime(v); return d?Math.floor(d.getTime()/1000).toString(36):""; }
-    var payload=[3,guestName,account?account.id.charAt(0):(draft.id?"o"+draft.id:""),
-      tpl.id===baseTplId?"":TEMPLATES.indexOf(tpl),
-      pkg===basePkg?"":pkg.charAt(1),
+    var payload=[3,guestName,account?"u"+account.id:(draft.id?"o"+draft.id:""),
+      account?TEMPLATES.indexOf(tpl):(tpl.id===baseTplId?"":TEMPLATES.indexOf(tpl)),
+      account?pkg.charAt(1):(pkg===basePkg?"":pkg.charAt(1)),
       Object.keys(diff).length?diff:"",
-      colorsSame?"":[draft.colors.primary,draft.colors.accent,draft.colors.background],
+      account&&!colorsSame?[draft.colors.primary,draft.colors.accent,draft.colors.background]:(colorsSame?"":[draft.colors.primary,draft.colors.accent,draft.colors.background]),
       payCode||"",draft.published?1:"",
       epoch36(draft.activeStartedAt),epoch36(draft.activeEndsAt),
       draft.activePackageMonths||"",draft.activePendingUpgrade?1:"",
       draft.wishlistChosen&&Object.keys(draft.wishlistChosen).length?draft.wishlistChosen:"",
-      parseInt(draft.rev,10)||""];
+      parseInt(draft.rev,10)||"",
+      (draft.gallery||[]).filter(function(g){ return /^https?:\/\//.test(g); })
+        .slice(0,PACKAGES[pkg].photoLimit).map(ringkasFotoUrl),
+      draft.mitraId||""];
     while(payload.length>2&&(payload[payload.length-1]===""||payload[payload.length-1]===0)) payload.pop();
     return b64urlEncode(JSON.stringify(payload));
   }
-  function sharedFromParts(tpl,pkg,content,colors,payment,published,as,ae,am,ap,guestName,wishlistChosen){
+  function sharedFromParts(tpl,pkg,content,colors,payment,published,as,ae,am,ap,guestName,wishlistChosen,gallery,mitraId){
     tpl=effectiveTemplate(tpl.id);
     var shared={templateId:tpl.id,package:tpl.package,content:content,colors:colors,
-      links:[],rsvp:[],gallery:[],wishlistChosen:wishlistChosen||{},giftConfirmations:[],
+      links:[],rsvp:[],gallery:Array.isArray(gallery)?gallery:[],mitraId:mitraId||"",wishlistChosen:wishlistChosen||{},giftConfirmations:[],
       payment:payment,published:payment==="dibayar"&&published!==false,opens:0,
       activeStartedAt:validDateTime(as)?as:"",activeEndsAt:validDateTime(ae)?ae:"",
       activePackageMonths:[3,6,12].indexOf(parseInt(am,10))>=0?parseInt(am,10):0,
@@ -931,13 +900,14 @@
       if(!text||text.length>24000) return null;
       var payload=JSON.parse(b64urlDecode(text));
       if(Array.isArray(payload)&&payload[0]===3){
-        var account=payload[2]&&String(payload[2]).length===1?accountByCode(payload[2]):null;
-        var base=account?account.defaultDraft:null;
+        var kodeAkun=payload[2]&&String(payload[2]).charAt(0)==="u"?String(payload[2]).slice(1):"";
+        var account=kodeAkun?ACCOUNTS[kodeAkun]||null:null;
+        var base=null;
         var content=base?clone(base.content):baseContent({});
         var diff=(payload[5]&&typeof payload[5]==="object")?payload[5]:{};
         Object.keys(CONTENT_KEYS).forEach(function(k){
           var v=diff[CONTENT_KEYS[k]];
-          if(typeof v==="string") content[k]=tanpaPisahPanjang(v).slice(0,1200);
+          if(typeof v==="string") content[k]=pulihkanFotoUrl(tanpaPisahPanjang(v).slice(0,1200));
         });
         if(!MUSIC[content.music]) content.music="melayu";
         if(!PHOTOS[content.photo]) content.photo="ornamen";
@@ -961,8 +931,11 @@
         var shared=sharedFromParts(tpl,pkg,content,colors,
           payload[7]===2?"dibayar":payload[7]===1?"menunggu":"belum",
           !!payload[8],from36(payload[9]),from36(payload[10]),payload[11],!!payload[12],
-          payload[1],(payload[13]&&typeof payload[13]==="object"&&!Array.isArray(payload[13]))?payload[13]:{});
-        shared.accountId=account?account.id:"";
+          payload[1],(payload[13]&&typeof payload[13]==="object"&&!Array.isArray(payload[13]))?payload[13]:{},
+          Array.isArray(payload[15])?payload[15].filter(function(g){ return typeof g==="string"; })
+            .map(pulihkanFotoUrl).filter(function(g){ return !!safeImageSrc(g); }):[],
+          typeof payload[16]==="string"?payload[16]:"");
+        shared.accountId=kodeAkun||(account?account.id:"");
         shared.orderId=payload[2]&&String(payload[2]).charAt(0)==="o"?String(payload[2]).slice(1):"";
         shared.rev=Math.max(0,parseInt(payload[14],10)||0);
         return shared;
@@ -1038,9 +1011,6 @@
   }
 
   /* ---------- isi undangan: dipakai preview dashboard & undangan tamu ---------- */
-  function qrContohSVG(){
-    return '<svg viewBox="0 0 90 90" fill="#123f33" aria-hidden="true"><rect x="0" y="0" width="30" height="30"/><rect x="5" y="5" width="20" height="20" fill="#fff"/><rect x="10" y="10" width="10" height="10"/><rect x="60" y="0" width="30" height="30"/><rect x="65" y="5" width="20" height="20" fill="#fff"/><rect x="70" y="10" width="10" height="10"/><rect x="0" y="60" width="30" height="30"/><rect x="5" y="65" width="20" height="20" fill="#fff"/><rect x="10" y="70" width="10" height="10"/><rect x="30" y="0" width="10" height="10"/><rect x="40" y="0" width="10" height="10"/><rect x="30" y="10" width="10" height="10"/><rect x="50" y="10" width="10" height="10"/><rect x="30" y="20" width="10" height="10"/><rect x="50" y="20" width="10" height="10"/><rect x="10" y="30" width="10" height="10"/><rect x="20" y="30" width="10" height="10"/><rect x="50" y="30" width="10" height="10"/><rect x="60" y="30" width="10" height="10"/><rect x="10" y="40" width="10" height="10"/><rect x="30" y="40" width="10" height="10"/><rect x="50" y="40" width="10" height="10"/><rect x="60" y="40" width="10" height="10"/><rect x="70" y="40" width="10" height="10"/><rect x="80" y="40" width="10" height="10"/><rect x="10" y="50" width="10" height="10"/><rect x="40" y="50" width="10" height="10"/><rect x="60" y="50" width="10" height="10"/><rect x="70" y="50" width="10" height="10"/><rect x="80" y="50" width="10" height="10"/><rect x="50" y="60" width="10" height="10"/><rect x="80" y="60" width="10" height="10"/><rect x="50" y="70" width="10" height="10"/><rect x="40" y="80" width="10" height="10"/><rect x="60" y="80" width="10" height="10"/><rect x="70" y="80" width="10" height="10"/></svg>';
-  }
   function youtubeId(url){
     var m=String(url||"").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     return m?m[1]:"";
@@ -1055,12 +1025,19 @@
     return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft)&&
       normalizePackageName(draft.package,"Perunggu")==="Perak";
   }
+  /* Isi peraga katalog template. Hanya untuk melihat tampilan
+     template, bukan akun dan tidak pernah masuk dashboard user. */
   function exampleDraft(templateId){
     var tpl=templateById(templateId);
-    var base=clone(ACCOUNTS.aisyah.defaultDraft);
+    var base=blankDraft();
     base.templateId=tpl.id; base.package=tpl.package; base.colors=clone(tpl.colors);
+    base.content=baseContent({bride:"Aisyah Putri",groom:"Rizky Pratama",
+      brideParents:"Putri dari Bapak H. Abdullah & Ibu Hj. Fatimah",
+      groomParents:"Putra dari Bapak H. Muhammad & Ibu Hj. Aminah",
+      akadDate:"2027-02-14",akadTime:"08:00",akadVenue:"Masjid Jami Sambas",akadCity:"Sambas",
+      resepsiDate:"2027-02-14",resepsiTime:"11:00",resepsiEnd:"13:00",
+      resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas"});
     base.payment="dibayar"; base.published=true; base.links=[]; base.onboarded=true; base.templateChosen=true;
-    /* demo selalu segar dari hari dibuka, tidak pernah kedaluwarsa sendiri */
     base.activeStartedAt=new Date().toISOString();
     base.activeEndsAt=addMonths(new Date(base.activeStartedAt),PACKAGES[tpl.package].activeMonths).toISOString();
     base.activePackageMonths=PACKAGES[tpl.package].activeMonths;
@@ -1164,7 +1141,7 @@
       var music=MUSIC[c.music]||MUSIC.melayu;
       html+='<div class="ud-music-row" data-music-row>'+
         '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>'+
-        '<span class="ud-music-copy"><b>'+esc(c.musicTitle.trim()||music.title)+'</b><small>Musik contoh di undangan</small></span>'+
+        '<span class="ud-music-copy"><b>'+esc(c.musicTitle.trim()||music.title)+'</b><small>Musik latar undangan</small></span>'+
         '<button class="ud-music-btn" type="button" data-inv-action="musik" aria-pressed="false">Putar</button></div>';
     }
     var story=[[c.story1Title,c.story1Text],[c.story2Title,c.story2Text],[c.story3Title,c.story3Text]]
@@ -1174,7 +1151,7 @@
         story.map(function(x){ return '<li><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>'; }).join("")+
         '</ol></div>';
     }
-    if(c.showGift!=="tidak"&&(c.bankNumber.trim()||c.ewalletNumber.trim()||c.showQris==="ya")){
+    if(c.showGift!=="tidak"&&(c.bankNumber.trim()||c.ewalletNumber.trim()||(c.showQris==="ya"&&safeImageSrc(c.qrisImage)))){
       html+='<div class="inv-sec"><h4>'+esc(c.giftTitle||"Amplop digital")+'</h4>'+
         (c.giftNote.trim()?'<p>'+esc(c.giftNote.trim())+'</p>':'')+'<div class="inv-envelope">';
       if(c.bankNumber.trim()){
@@ -1189,14 +1166,9 @@
           (c.ewalletHolder.trim()?'<div>a.n. '+esc(c.ewalletHolder)+'</div>':'')+
           '<div class="inv-actions"><button class="inv-btn" type="button" data-inv-action="salin-ewallet">Salin nomor e-wallet</button></div>';
       }
-      if(c.showQris==="ya"){
-        if(safeImageSrc(c.qrisImage)){
-          html+='<img class="inv-qris-img" src="'+esc(safeImageSrc(c.qrisImage))+'" alt="Kode QRIS amplop digital">'+
-            '<p style="margin:0">Pindai QRIS ini dari aplikasi pembayaran apa pun.</p>';
-        }else{
-          html+='<div class="inv-qr" aria-hidden="true">'+qrContohSVG()+'</div>'+
-            '<p style="margin:0">QRIS contoh: di undangan asli tamu memindainya dari aplikasi pembayaran.</p>';
-        }
+      if(c.showQris==="ya"&&safeImageSrc(c.qrisImage)){
+        html+='<img class="inv-qris-img" src="'+esc(safeImageSrc(c.qrisImage))+'" alt="Kode QRIS amplop digital">'+
+          '<p style="margin:0">Pindai QRIS ini dari aplikasi pembayaran apa pun.</p>';
       }
       html+='</div>';
       if(hasFeature(draft,"giftConfirm")){
@@ -1335,7 +1307,7 @@
     }
     var names=shortName(c.bride,"Mempelai wanita")+" & "+shortName(c.groom,"Mempelai pria");
     var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TepianKasih//Undangan//ID",
-      "BEGIN:VEVENT","UID:"+uid("acara")+"@tepiankasih.contoh",
+      "BEGIN:VEVENT","UID:"+uid("acara")+"@tepiankasih",
       "DTSTAMP:"+stamp(c.akadDate,c.akadTime),
       "DTSTART:"+stamp(c.akadDate,c.akadTime),
       "DTEND:"+stamp(c.resepsiDate||c.akadDate,c.resepsiEnd||"13:00"),
@@ -1428,6 +1400,7 @@
     getState:function(){ return state; },
     get saveFailed(){ return saveFailed; },
     saveState:saveState,currentAccount:currentAccount,currentDraft:currentDraft,
+    daftarkanAkun:daftarkanAkun,keluarAkun:keluarAkun,blankDraft:blankDraft,
     clone:clone,esc:esc,slugify:slugify,validHex:validHex,normalizeHex:normalizeHex,
     contrastColor:contrastColor,applyColors:applyColors,ornamentSVG:ornamentSVG,
     formatDate:formatDate,formatTime:formatTime,formatDateTime:formatDateTime,
@@ -1523,14 +1496,15 @@
       return guestUrl("",orderDraftLike(order),
         order.links.length?order.links[0]:{name:"Bapak/Ibu/Saudara/i",slug:"tamu"});
     },
-    getAdminWhatsapp:function(){ return state.settings?state.settings.adminWhatsapp:""; },
+    getAdminWhatsapp:function(){ return (state.settings&&state.settings.adminWhatsapp)||"6281528469182"; },
     setAdminWhatsapp:function(value){
       var number=normalizeWhatsapp(value);
       if(value&&String(value).trim()&&!number) return null;
-      state.settings.adminWhatsapp=number;
+      /* dikosongkan berarti kembali ke nomor WhatsApp bisnis */
+      state.settings.adminWhatsapp=number||"6281528469182";
       saveState();
       if(currentAccount()) renderDashboard();
-      return number;
+      return state.settings.adminWhatsapp;
     },
     resetAll:function(){
       try{
@@ -1539,6 +1513,7 @@
         localStorage.removeItem(OLD_ADMIN_KEY);
         localStorage.removeItem(PENDING_FORM_KEY);
       }catch(e){}
+      Object.keys(ACCOUNTS).forEach(function(id){ delete ACCOUNTS[id]; });
       state=defaultState();
       saveState();
       document.dispatchEvent(new CustomEvent("tepiankasih:state-diganti"));

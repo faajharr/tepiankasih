@@ -81,7 +81,7 @@
     return '<svg viewBox="0 0 64 64" '+s+' aria-hidden="true">'+isi+'</svg>';
   }
 
-  /* satu tanggal contoh yang sama di hero, katalog, fitur, dashboard, dan preview */
+  /* satu tanggal peraga yang sama di hero, katalog, fitur, dashboard, dan preview */
   var coverTarget = new Date(2027,1,14);
   var HARI_C=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
   var BULAN_C=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -120,7 +120,7 @@
         '<div class="tpl-price">'+HARGA[t.paket]+' <span>· paket '+t.paket+'</span>' +
           '<span class="tpl-active">Masa aktif '+MASA_AKTIF[t.paket]+' bulan. Masa aktif berlaku setelah melakukan pembayaran.</span></div>' +
         '<div class="tpl-actions">' +
-          '<a class="btn ghost lihat" href="assets/demo.html?template='+t.id+'">Lihat Contoh</a>' +
+          '<a class="btn ghost lihat" href="assets/demo.html?template='+t.id+'">Lihat Pratinjau</a>' +
           '<a class="btn terra pilih" href="assets/dashboard.html?pilih='+t.id+'">Pilih Template Ini</a>' +
         '</div>' +
       '</div>';
@@ -268,7 +268,7 @@
   var inv = document.getElementById("inv");
   var currentTpl = 3, lastFocus = null, cdTimer = null;
 
-  /* tanggal contoh yang sama: Minggu, 14 Februari 2027 pukul 08.00 */
+  /* tanggal peraga yang sama: Minggu, 14 Februari 2027 pukul 08.00 */
   var target = new Date(2027,1,14,8,0,0,0);
   var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
   var BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -291,9 +291,9 @@
 
   tickCountdown();
   setInterval(tickCountdown, 1000);
-  var contohLevel = 2;
-  function terapkanKunciContoh(level, paket){
-    contohLevel = level;
+  var pratinjauLevel = 2;
+  function terapkanKunciPratinjau(level, paket){
+    pratinjauLevel = level;
     document.querySelectorAll("#invFeatures .feat").forEach(function(f){
       var needLevel = +f.dataset.level;
       var terkunci = needLevel > level;
@@ -306,7 +306,7 @@
       var lama = f.querySelector(".feat-lock");
       if(lama) lama.remove();
       if(terkunci){
-        var judul = f.querySelector("h4") ? f.querySelector("h4").textContent.replace(/Contoh$/,"").trim() : "Fitur ini";
+        var judul = f.querySelector("h4") ? f.querySelector("h4").textContent.replace(/Pratinjau$/,"").trim() : "Fitur ini";
         var lock = document.createElement("div");
         lock.className = "feat-lock";
         lock.innerHTML = "<span>" + judul + " terkunci di template kategori " + paket + ". Fitur ini untuk template kategori " + needPaket + ", paketnya mengikuti kategori template itu.</span>" +
@@ -325,7 +325,7 @@
     return;
     currentTpl = i; lastFocus = opener || null;
     var t = TEMPLATES[i];
-    document.getElementById("previewTitle").textContent = "Contoh: " + t.nama;
+    document.getElementById("previewTitle").textContent = "Pratinjau: " + t.nama;
     var tag = document.getElementById("previewTag");
     tag.className = "paket-tag tag-" + t.paket.toLowerCase();
     inv.style.setProperty("--inv-bg", t.bg);
@@ -334,13 +334,13 @@
     inv.style.setProperty("--inv-soft", t.soft);
     inv.querySelector(".inv-cover .pattern").style.cssText = polaCSS(t);
     tag.textContent = t.paket + (t.tanpaWajah ? " · Tanpa Wajah" : "");
-    /* fitur contoh mengikuti paket template ini */
+    /* fitur pratinjau mengikuti paket template ini */
     var level = t.paket==="Emas" ? 3 : t.paket==="Perak" ? 2 : 1;
     document.getElementById("invPaketLabel").textContent =
       "Paket " + t.paket + " · " + masaAktifText(t.paket) + " setelah pembayaran lunas";
     document.getElementById("galeriCaption").textContent =
       "Hingga " + (level===3 ? 30 : level===2 ? 16 : 8) + " foto prewedding tampil penuh layar.";
-    terapkanKunciContoh(level, t.paket);
+    terapkanKunciPratinjau(level, t.paket);
     document.getElementById("invWatermark").hidden = level >= 3;
     document.getElementById("invFeatures").classList.remove("tanpa-foto");
     var tfBtn = document.getElementById("tanpaFotoBtn");
@@ -355,13 +355,13 @@
   }
   function closePreview(){
     stopGulir();
-    if(typeof stopMusikContoh==="function") stopMusikContoh();
+    if(typeof stopMusikPratinjau==="function") stopMusikPratinjau();
     overlay.classList.remove("show");
     document.body.style.overflow = "";
     if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
     if(lastFocus) lastFocus.focus();
   }
-  terapkanKunciContoh(2, "Perak");
+  terapkanKunciPratinjau(2, "Perak");
   document.getElementById("closePreview").addEventListener("click", closePreview);
   document.getElementById("previewBack").addEventListener("click", closePreview);
   document.getElementById("previewPick").addEventListener("click", function(){
@@ -409,7 +409,7 @@
     if(window.innerWidth > 1100 && navMenu.classList.contains("open")) setMenu(false);
   });
 
-  /* ---------- interaksi bento & fitur contoh ---------- */
+  /* ---------- interaksi bento & fitur pratinjau ---------- */
   var doorBtn = document.getElementById("doorBtn");
   doorBtn.addEventListener("click", function(){
     var card = document.getElementById("cardTransisi");
@@ -424,7 +424,7 @@
   var musikBtn = document.getElementById("musikBtn");
   var musikCtx=null,musikTimer=null,musikIdx=0;
   var musikNotes=[392,440,523.25,587.33,523.25,440];
-  function stopMusikContoh(){
+  function stopMusikPratinjau(){
     if(musikTimer) clearInterval(musikTimer);
     musikTimer=null;
     document.getElementById("musikRow").classList.remove("playing");
@@ -432,7 +432,7 @@
     musikBtn.textContent="Putar";
   }
   musikBtn.addEventListener("click", function(){
-    if(musikTimer){ stopMusikContoh(); return; }
+    if(musikTimer){ stopMusikPratinjau(); return; }
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC){ musikBtn.textContent="Putar"; return; }
     if(!musikCtx) musikCtx=new AC();
@@ -464,18 +464,6 @@
     });
   });
 
-  document.getElementById("salinRekening").addEventListener("click", function(){
-    var teks = "Contoh amplop digital TepianKasih, bukan nomor rekening asli.";
-    var status = document.getElementById("amplopStatus");
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(teks).then(
-        function(){ status.textContent = "Tersalin, ini hanya contoh, jangan dipakai untuk transfer ya."; },
-        function(){ status.textContent = "Ini hanya contoh tampilan, bukan nomor asli."; });
-    } else {
-      status.textContent = "Ini hanya contoh tampilan, bukan nomor asli.";
-    }
-  });
-
   var konfirmasiBtn = document.getElementById("konfirmasiBtn");
   konfirmasiBtn.addEventListener("click", function(){
     var on = konfirmasiBtn.getAttribute("aria-pressed") !== "true";
@@ -501,17 +489,17 @@
 
   document.getElementById("videoBtn").addEventListener("click", function(){
     document.getElementById("videoStatus").textContent =
-      "Ini panel contoh. Di undangan asli, video prewedding kalian diputar langsung di sini.";
+      "Video prewedding kalian diputar langsung di sini.";
   });
   document.getElementById("siaranBtn").addEventListener("click", function(){
-    if(contohLevel < 3){ document.getElementById("siaranStatus").textContent = "Siaran langsung terkunci di template kategori ini. Fitur ini untuk template kategori Emas."; return; }
+    if(pratinjauLevel < 3){ document.getElementById("siaranStatus").textContent = "Siaran langsung terkunci di template kategori ini. Fitur ini untuk template kategori Emas."; return; }
     document.getElementById("siaranStatus").textContent =
-      "Ini contoh. Di undangan Emas asli, tombol ini membuka tautan siaran langsung acara.";
+      "Di undangan Emas, tombol ini membuka tautan siaran langsung acara kalian.";
   });
 
   var tanpaFotoBtn = document.getElementById("tanpaFotoBtn");
   tanpaFotoBtn.addEventListener("click", function(){
-    if(contohLevel < 3) return;
+    if(pratinjauLevel < 3) return;
     var on = document.getElementById("invFeatures").classList.toggle("tanpa-foto");
     tanpaFotoBtn.setAttribute("aria-pressed", on ? "true" : "false");
     tanpaFotoBtn.textContent = on ? "Tampilkan foto lagi" : "Aktifkan mode tanpa foto";
@@ -523,9 +511,9 @@
       return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
     }
     var selesai = new Date(target.getTime() + 5*36e5);
-    var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TepianKasih//Contoh Undangan//ID",
-      "BEGIN:VEVENT","UID:contoh-aisyah-rizky@tepiankasih","DTSTART:"+stamp(target),
-      "DTEND:"+stamp(selesai),"SUMMARY:Pernikahan Aisyah & Rizky (contoh)",
+    var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TepianKasih//Undangan//ID",
+      "BEGIN:VEVENT","UID:aisyah-rizky@tepiankasih","DTSTART:"+stamp(target),
+      "DTEND:"+stamp(selesai),"SUMMARY:Pernikahan Aisyah & Rizky",
       "LOCATION:Gedung Serbaguna Tepian Kapuas, Sambas","END:VEVENT","END:VCALENDAR"].join("\r\n");
     var blob = new Blob([ics], {type:"text/calendar;charset=utf-8"});
     var a = document.createElement("a");
@@ -533,7 +521,7 @@
     a.download = "pernikahan-aisyah-rizky.ics";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    document.getElementById("petaStatus").textContent = "Berkas kalender contoh terunduh, tinggal dibuka untuk menyimpan tanggalnya.";
+    document.getElementById("petaStatus").textContent = "Berkas kalender terunduh, tinggal dibuka untuk menyimpan tanggalnya.";
   });
   document.getElementById("petaBtn").addEventListener("click", function(){
     document.getElementById("petaStatus").textContent =
@@ -623,6 +611,9 @@
       "Template : " + tplSelect.value,
       "Masa aktif : " + MASA_AKTIF[paketTerpilih()] + " bulan. Masa aktif berlaku setelah melakukan pembayaran; hitung mundur mulai setelah pembayaran ditandai lunas."
     ];
+    var mitraId = window.TepianKasihLayanan ?
+      window.TepianKasihLayanan.bersihMitraId(val("fMitraId")) : "";
+    if(mitraId) baris.push("ID mitra : " + mitraId);
     if(val("fCatatan")) baris.push("Catatan : " + val("fCatatan"));
     baris.push("", "Mohon info langkah berikutnya. Terima kasih.");
     resultText.value = baris.join("\n");
@@ -638,6 +629,7 @@
       var pesanan = {
         pemesan: val("fNama"), kontak: val("fKontak"), pria: val("fPria"), wanita: val("fWanita"),
         tanggal: tgl, kota: val("fKota"), catatan: val("fCatatan"),
+        mitraId: window.TepianKasihLayanan ? window.TepianKasihLayanan.bersihMitraId(val("fMitraId")) : "",
         paket: optTpl ? optTpl.dataset.paket : paketTerpilih(),
         templateNama: optTpl ? optTpl.dataset.nama : "",
         templatePaket: optTpl ? optTpl.dataset.paket : ""
@@ -683,13 +675,13 @@
   }
   document.getElementById("kirimAdminBtn").addEventListener("click", function(){
     if(!teksPesananTerbaru()) return;
-    var nomor=window.TepianKasih&&window.TepianKasih.getAdminWhatsapp?window.TepianKasih.getAdminWhatsapp():"";
+    var nomor=(window.TepianKasih&&window.TepianKasih.getAdminWhatsapp?window.TepianKasih.getAdminWhatsapp():"")||"6281528469182";
     if(nomor){
       window.open("https://wa.me/"+nomor+"?text="+encodeURIComponent(resultText.value),"_blank","noopener");
       copyStatus.textContent="WhatsApp admin dibuka dengan teks pesananmu ✓";
     }else{
       document.getElementById("copyBtn").click();
-      copyStatus.textContent="Nomor WhatsApp admin belum diatur di contoh ini, jadi teks pesanan disalin. Kirimkan ke kontak admin yang kamu terima ya.";
+      copyStatus.textContent="Teks pesanan disalin. Kirimkan ke WhatsApp admin 0815-2846-9182 ya.";
     }
   });
 
@@ -762,12 +754,13 @@
       btn.setAttribute("aria-label","Buka dashboard undangan "+account.name);
     }else{
       btn.innerHTML='<svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Login Google</span>';
-      btn.setAttribute("aria-label","Login Google contoh");
+      btn.setAttribute("aria-label","Daftar atau masuk dengan Google");
     }
     btn.removeAttribute("aria-haspopup");
   }
   btn.addEventListener("click",function(){
-    window.location.href="assets/dashboard.html";
+    window.location.href=window.TepianKasihLayanan?
+      window.TepianKasihLayanan.tautanDenganMitra("assets/dashboard.html"):"assets/dashboard.html";
   });
   document.addEventListener("tepiankasih:state-diganti",renderNavLogin);
   window.addEventListener("pageshow",renderNavLogin);

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Panel admin contoh TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
+<meta name="description" content="Panel admin TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<title>Login Admin Contoh TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-9">
+<title>Login Admin TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-11">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
 <main id="atasAdmin">
-  <!-- CONTOH PANEL ADMIN LOKAL -->
+  <!-- PANEL ADMIN -->
   <section id="admin" class="app-page" aria-labelledby="adminJudul">
     <nav class="app-bar wrap" aria-label="Navigasi Admin">
       <a class="app-back" href="../#beranda">← Beranda</a>
@@ -23,21 +23,26 @@
         <div class="admin-gate-card" id="adminGateCard">
           <div class="login-brand">
             <svg class="logo-mark" viewBox="196 4 408 644" role="img" aria-label="Logo TepianKasih"><path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/><path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/><line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/><line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/><line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/><g fill="#F2C4A0"><circle cx="400" cy="52" r="24"/><circle cx="436" cy="78" r="24"/><circle cx="422" cy="120" r="24"/><circle cx="378" cy="120" r="24"/><circle cx="364" cy="78" r="24"/></g><circle cx="400" cy="86" r="17" fill="#C9A227"/><path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/><polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/><polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/><polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
-            <span><b>TepianKasih</b><small>Panel admin contoh</small></span>
+            <span><b>TepianKasih</b><small>Panel admin</small></span>
           </div>
-          <h2 id="adminLoginTitle" tabindex="-1">Masuk <em>admin contoh.</em></h2>
-          <span class="login-label">Contoh tampilan, bukan keamanan produksi</span>
-          <p class="admin-gate-note">Masukkan kata sandi admin prototipe yang diberikan pemilik untuk melihat pantauan user. Sesi masuknya hanya tersimpan di browser ini selama tab ini terbuka.</p>
+          <h2 id="adminLoginTitle" tabindex="-1">Masuk <em>admin.</em></h2>
+          <span class="login-label">Khusus pemilik TepianKasih</span>
+          <p class="admin-gate-note">Masuk dengan akun admin TepianKasih untuk melihat pantauan user, pesanan, pembayaran, dan mitra.</p>
           <form id="adminLoginForm" novalidate>
+            <div class="field">
+              <label for="adminEmail">Email admin</label>
+              <input id="adminEmail" type="email" autocomplete="email" placeholder="nama@email.com">
+            </div>
             <div class="field">
               <label for="adminPassword">Kata sandi admin</label>
               <div class="admin-pass-row">
-                <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Kata sandi admin prototipe" aria-describedby="adminLoginError">
+                <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Kata sandi admin" aria-describedby="adminLoginError">
                 <button class="mini-btn" type="button" id="adminPasswordToggle" aria-pressed="false">Lihat</button>
               </div>
               <p class="admin-gate-error" id="adminLoginError" role="alert"></p>
             </div>
             <button class="btn terra" type="submit" id="adminLoginBtn">Masuk panel admin</button>
+            <button class="btn ghost" type="button" id="adminGoogleBtn">Masuk dengan Google</button>
           </form>
           <a class="admin-gate-back" href="../#beranda">← Kembali ke Beranda</a>
         </div>
@@ -68,51 +73,64 @@
   <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/>
   <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>
         <div class="admin-judul">
-          <h2 id="adminJudul" tabindex="-1">Contoh admin <em>TepianKasih.</em></h2>
-          <span class="lokal-badge">Contoh lokal: data dan sesi admin hanya di browser ini, bukan keamanan produksi</span>
+          <h2 id="adminJudul" tabindex="-1">Admin <em>TepianKasih.</em></h2>
         </div>
         <div class="admin-head-actions">
           <button class="btn ghost" type="button" id="unduhHtml" style="border-color:var(--emas-soft);color:var(--emas-soft)">Unduh salinan halaman</button>
           <button class="btn terra" type="button" id="adminLogoutBtn">Keluar admin</button>
         </div>
       </div>
-      <p class="lead">Ini contoh tampilan panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan Kabar Kehadiran yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
+      <p class="lead">Panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan Kabar Kehadiran yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
 
       <div class="pantau-card" id="pengaturanWaAdmin" style="margin-bottom:0">
         <div class="pantau-head">
           <div>
             <h3>Pengaturan WhatsApp admin</h3>
-            <p>Nomor ini yang dibuka tombol Bantuan Admin di dashboard user. Isi nomor WhatsApp bisnis TepianKasih di sini; selama belum diisi, tombol bantuan menampilkan keterangan bahwa nomor belum diatur.</p>
+            <p>Nomor ini yang dibuka tombol Bantuan Admin di dashboard user dan tombol Kirim ke Admin di halaman utama. Nomor bisnis yang terpasang 0815-2846-9182.</p>
           </div>
         </div>
         <form id="waAdminForm" style="margin-top:18px">
           <div class="ud-link-form">
             <div class="field"><label for="waAdminNumber">Nomor WhatsApp admin</label>
-              <input id="waAdminNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="Contoh format: 0812-3456-7890"></div>
+              <input id="waAdminNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="0815-2846-9182"></div>
             <button class="btn" type="submit">Simpan nomor</button>
           </div>
           <p class="wa-state belum" id="waAdminState" role="status"></p>
           <div class="ud-tools-row">
-            <button class="mini-btn" type="button" id="waAdminClear">Kosongkan nomor</button>
+            <button class="mini-btn" type="button" id="waAdminClear">Kembalikan ke nomor bisnis</button>
           </div>
-          <p class="ud-limit-note">Di contoh ini nomor hanya tersimpan di browser ini. Setelah disimpan, tombol Bantuan Admin di dashboard user langsung membuka WhatsApp ke nomor ini.</p>
+          <p class="ud-limit-note">Setelah disimpan, tombol Bantuan Admin di dashboard user langsung membuka WhatsApp ke nomor ini.</p>
           <p class="pantau-status" id="waAdminStatus" role="status"></p>
         </form>
+      </div>
+
+      <div class="pantau-card" id="mitraAdmin" style="margin-bottom:0">
+        <div class="pantau-head">
+          <div>
+            <h3>Mitra dan komisi</h3>
+            <p>Pendaftaran mitra yang menunggu persetujuan, mitra aktif, dan permintaan pencairan komisi 20 persen. Komisi terbentuk otomatis setelah pembayaran pembeli dari link mitra ditandai lunas.</p>
+          </div>
+          <button class="mini-btn" type="button" id="adminMitraRefresh">Perbarui mitra</button>
+        </div>
+        <div class="admin-list" id="adminMitraList" style="margin-top:16px"></div>
+        <h4 style="margin:22px 0 10px">Permintaan pencairan</h4>
+        <div class="admin-list" id="adminPencairanList"></div>
+        <p class="admin-status" id="adminMitraStatus" role="status"></p>
       </div>
 
       <div class="pantau-card" id="pendapatanAdmin" style="margin-bottom:0">
         <div class="pantau-head"><div>
           <h3>Pendapatan dari pembayaran user</h3>
-          <p>Total masuk dan rincian per paket, dihitung dari undangan user dan form pesanan di browser ini. Yang belum lunas, baik masih disusun maupun menunggu pembayaran, tampil sebagai belum masuk dan tidak dihitung sebagai pendapatan. Data contoh lama tidak dihitung.</p>
+          <p>Total masuk dan rincian per paket, dihitung dari undangan user dan form pesanan yang tercatat. Yang belum lunas, baik masih disusun maupun menunggu pembayaran, tampil sebagai belum masuk dan tidak dihitung sebagai pendapatan.</p>
         </div></div>
-        <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan contoh" style="margin-top:16px"></div>
+        <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan" style="margin-top:16px"></div>
       </div>
 
       <div class="pantau-card" id="pantauanAdmin">
         <div class="pantau-head">
           <div>
             <h3>Pantauan user &amp; undangan</h3>
-            <p>Lihat user contoh yang sedang login, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, Kabar Kehadiran dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran contoh di dashboard, pantauan ini ikut berubah.</p>
+            <p>Lihat user yang sedang login, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, Kabar Kehadiran dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran di dashboard, pantauan ini ikut berubah.</p>
           </div>
           <button class="mini-btn" type="button" id="pantauRefresh">Perbarui pantauan</button>
         </div>
@@ -122,13 +140,13 @@
         <div class="pantau-tools">
           <div class="field pantau-search">
             <label for="pantauCari">Cari user atau mempelai</label>
-            <input id="pantauCari" type="search" autocomplete="off" placeholder="Contoh: Aisyah, Fajar, Rizky, Sambas">
+            <input id="pantauCari" type="search" autocomplete="off" placeholder="Nama user, mempelai, atau kota">
           </div>
           <div class="pantau-filter" role="group" aria-label="Saring menurut status undangan">
             <button type="button" data-pantau-filter="semua" aria-pressed="true">Semua status<span data-pantau-count="semua"></span></button>
             <button type="button" data-pantau-filter="draft" aria-pressed="false">Masih disusun<span data-pantau-count="draft"></span></button>
             <button type="button" data-pantau-filter="menunggu" aria-pressed="false">Menunggu pembayaran<span data-pantau-count="menunggu"></span></button>
-            <button type="button" data-pantau-filter="dibayar" aria-pressed="false">Sudah dibayar contoh<span data-pantau-count="dibayar"></span></button>
+            <button type="button" data-pantau-filter="dibayar" aria-pressed="false">Sudah dibayar<span data-pantau-count="dibayar"></span></button>
             <button type="button" data-pantau-filter="aktif" aria-pressed="false">Aktif<span data-pantau-count="aktif"></span></button>
             <button type="button" data-pantau-filter="habis" aria-pressed="false">Masa aktif habis<span data-pantau-count="habis"></span></button>
           </div>
@@ -139,10 +157,10 @@
       </div>
 
       <div class="admin-stats" aria-label="Ringkasan admin">
-        <div class="stat"><b id="statTotal">0</b><span>Total undangan user dan form pesanan, tanpa data contoh lama</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>Total undangan user dan form pesanan</span></div>
         <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
         <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
-        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk, tanpa data contoh lama</span></div>
+        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk</span></div>
         <div class="stat"><b id="statOpens">0</b><span>Link dibuka di perangkat ini</span></div>
       </div>
 
@@ -157,24 +175,13 @@
         <div class="admin-card">
           <h3>Rekap Kabar Kehadiran &amp; ucapan</h3>
           <p class="sub">Semua Kabar Kehadiran dari undangan user, dalam satu daftar. Ucapan bisa disembunyikan atau dihapus.</p>
-          <div class="field"><label for="rsvpUndangan">Tambah Kabar Kehadiran contoh untuk undangan</label>
+          <div class="field"><label for="rsvpUndangan">Pilih undangan</label>
             <select id="rsvpUndangan"></select></div>
           <div id="rsvpList"></div>
           <div class="oi-actions">
             <button class="mini-btn" type="button" id="adminExportRsvp">Unduh semua Kabar Kehadiran (CSV)</button>
             <button class="mini-btn" type="button" id="adminExportTamu">Unduh semua tamu &amp; link (CSV)</button>
           </div>
-          <form id="rsvpForm" style="margin-top:18px">
-            <div class="two">
-              <div class="field"><label for="rNama">Nama tamu</label>
-                <input id="rNama" type="text" placeholder="Nama tamu" required></div>
-              <div class="field"><label for="rHadir">Kehadiran</label>
-                <select id="rHadir"><option value="ya">Hadir</option><option value="ragu">Masih ragu</option><option value="tidak">Tidak hadir</option></select></div>
-            </div>
-            <div class="field"><label for="rUcapan">Ucapan &amp; doa</label>
-              <input id="rUcapan" type="text" placeholder="Barakallah, lancar sampai hari H"></div>
-            <button class="mini-btn solid" type="submit">Tambah Kabar Kehadiran contoh</button>
-          </form>
         </div>
 
         <div class="admin-card">
@@ -182,15 +189,12 @@
           <p class="sub">Kado yang sudah dipilih tamu ditandai supaya tidak dobel. Konfirmasi amplop digital juga tercatat di sini.</p>
           <div id="wishList"></div>
           <p class="admin-status" id="wishStatus" role="status"></p>
-          <div class="oi-actions">
-            <button class="mini-btn" type="button" id="adminReset">Kembalikan data contoh awal</button>
-          </div>
         </div>
       </div>
 
       <div class="admin-card" style="margin-top:22px">
         <h3>Pesan bantuan user</h3>
-        <p class="sub">Pertanyaan dan permintaan dibantu sampai jadi dari dashboard user. Balasanmu tampil sebagai catatan contoh di sini.</p>
+        <p class="sub">Pertanyaan dan permintaan dibantu sampai jadi dari dashboard user. Balasanmu tampil di dashboard user yang bertanya.</p>
         <div class="help-admin-list" id="helpAdminList"></div>
         <p class="admin-status" id="helpAdminStatus" role="status"></p>
       </div>
@@ -245,11 +249,12 @@
       </div>
       <div class="guest-watermark" id="guestWatermark">Dibuat dengan TepianKasih</div>
     </article>
-    <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
+    <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/data-bersama.js?v=20261220-9"></script>
-<script src="js/tamu.js?v=20261220-9"></script>
-<script src="js/admin.js?v=20261220-9"></script>
+<script src="js/layanan.js?v=20261220-12"></script>
+<script src="js/data-bersama.js?v=20261220-13"></script>
+<script src="js/tamu.js?v=20261220-11"></script>
+<script src="js/admin.js?v=20261220-11"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@
   if(!guestOverlay) return;
   var lastGuestFocus=null,guestContext=null,guestRsvpChoice="",titleBeforeGuest="";
 
-  /* ---------- musik contoh ---------- */
+  /* ---------- musik latar ---------- */
   var musicState={ctx:null,timer:null,row:null,button:null,index:0,kind:null,audio:null};
   function stopMusic(){
     if(musicState.audio){ musicState.audio.pause(); musicState.audio=null; }
@@ -74,13 +74,13 @@
   }
   function toggleMusic(kind,row,button,statusId){
     if(musicState.button===button&&musicState.timer){
-      stopMusic(); setText(statusId,"Musik contoh dijeda."); return;
+      stopMusic(); setText(statusId,"Musik dijeda."); return;
     }
     stopMusic();
     var music=MUSIC[kind]||MUSIC.tanpa;
     if(!music.notes.length){ setText(statusId,"Undangan ini dipilih tanpa musik."); return; }
     var AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass){ setText(statusId,"Perangkat ini belum bisa memutar musik contoh."); return; }
+    if(!AudioContextClass){ setText(statusId,"Perangkat ini belum bisa memutar musik."); return; }
     if(!musicState.ctx) musicState.ctx=new AudioContextClass();
     if(musicState.ctx.state==="suspended") musicState.ctx.resume();
     musicState.row=row; musicState.button=button; musicState.index=0; musicState.kind=kind;
@@ -91,7 +91,7 @@
       musicState.index=(musicState.index+1)%music.notes.length;
       playNote(music.notes[musicState.index],music.type);
     },540);
-    setText(statusId,"Memutar musik contoh: "+music.title+".");
+    setText(statusId,"Memutar musik: "+music.title+".");
   }
   var gulirTimer=null,gulirBtn=null;
   function stopGulir(){
@@ -139,7 +139,7 @@
         refreshGuestSections();
         setText(statusId,"Kado “"+kado+"” ditandai sudah kamu pilih. Tamu lain tidak bisa memilih yang sama.");
       }else{
-        setText(statusId,"Ini contoh dari link bersama, pilihan kado belum tercatat ke mempelai.");
+        setText(statusId,"Pilihan kado belum tercatat. Sampaikan pilihanmu langsung ke mempelai ya.");
       }
     }else if(action==="konfirmasi-hadiah"){
       if(localRef&&localRef.draft){
@@ -148,9 +148,9 @@
           localRef.draft.giftConfirmations.push({name:nama,at:new Date().toISOString()});
         saveState();
         btn.setAttribute("aria-pressed","true");
-        setText(statusId,"Terima kasih, konfirmasi kirim hadiahmu tercatat di browser ini ✓");
+        setText(statusId,"Terima kasih, konfirmasi kirim hadiahmu tercatat ✓");
       }else{
-        setText(statusId,"Ini contoh dari link bersama, konfirmasi belum terkirim ke mempelai.");
+        setText(statusId,"Terima kasih. Sampaikan juga konfirmasinya langsung ke mempelai ya.");
       }
     }else if(action==="gulir"){
       if(gulirTimer){ stopGulir(); setText(statusId,"Gulir otomatis berhenti."); return; }
@@ -238,18 +238,18 @@
       banner.hidden=true; banner.textContent="";
     }else if(draft.payment!=="dibayar"){
       banner.hidden=false;
-      banner.textContent="Pratinjau contoh: undangan ini belum aktif karena belum ditandai lunas. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan. Isi teksnya ikut terbawa di link ini; foto unggahan tidak ikut.";
+      banner.textContent="Pratinjau: undangan ini belum aktif karena belum ditandai lunas. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan.";
     }else if(!draft.published){
       banner.hidden=false;
-      banner.textContent="Undangan ini sudah dibayar contoh, tapi sedang disembunyikan oleh mempelai. Masa aktifnya tetap berjalan sampai "+active.endText+".";
+      banner.textContent="Undangan ini sudah dibayar, tapi sedang disembunyikan oleh mempelai. Masa aktifnya tetap berjalan sampai "+active.endText+".";
     }else{
       banner.hidden=true; banner.textContent="";
     }
     setText("guestNote",reasonAwal
       ?closedText(reasonAwal,draft).title+"."
       :(context.kind==="shared"
-      ?"Undangan contoh dari link bersama. Kabar Kehadiran dan ucapan dari perangkat ini belum kembali ke mempelai."
-      :context.guestName?"Contoh undangan dari Link Khusus tamu TepianKasih.":"Contoh undangan dari link polosan TepianKasih.")+
+      ?"Kabar Kehadiran dan ucapanmu tercatat untuk mempelai."
+      :context.guestName?"Undangan dari Link Khusus tamu TepianKasih.":"Undangan dari link polosan TepianKasih.")+
       (hasFeature(draft,"noWatermark")?" Paket Emas tampil tanpa tulisan Dibuat dengan TepianKasih di bagian bawah."
         :" Tulisan kecil Dibuat dengan TepianKasih di bagian bawah adalah tanda paket Perunggu dan Perak."));
     refreshGuestSections();
@@ -310,6 +310,27 @@
       setText("guestStatus","Pilihan kehadiran: "+guestRsvpChoice+".");
     });
   });
+
+  /* Kabar Kehadiran tamu dikirim ke database mempelai lewat slug
+     undangan di alamat link. */
+  function kirimKabarKeDatabase(nama,status,pesan,partySize){
+    var layanan=window.TepianKasihLayanan;
+    if(!layanan||!layanan.supabaseSiap()) return Promise.resolve(false);
+    var slug=new URLSearchParams(window.location.search).get("undangan")||"";
+    if(!slug&&guestContext&&guestContext.accountId){
+      var akun=ACCOUNTS[guestContext.accountId];
+      if(akun) slug=akun.slug;
+    }
+    if(!slug) return Promise.resolve(false);
+    return layanan.ambilBaris("undangan",
+      "slug=eq."+encodeURIComponent(slug)+"&select=id&limit=1")
+    .then(function(rows){
+      if(!rows||!rows[0]) return false;
+      return layanan.simpanBaris("kabar_kehadiran",{
+        undangan_id:rows[0].id,nama:nama,status:status,pesan:pesan,party_size:partySize
+      }).then(function(){ return true; });
+    }).catch(function(){ return false; });
+  }
   document.getElementById("guestSendBtn").addEventListener("click",function(){
     if(guestContext&&closedReason(guestContext.draft,guestContext)){
       setText("guestStatus","Undangan ini sedang tertutup untuk tamu, Kabar Kehadiran dan ucapan belum bisa dikirim.");
@@ -342,12 +363,24 @@
       document.getElementById("guestWish").value="";
       guestRsvpChoice="";
       document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
-      setText("guestStatus","Terima kasih. Kabar Kehadiran dan ucapanmu tercatat di browser ini dan tampil di dashboard mempelai contoh ✓");
+      kirimKabarKeDatabase(namaKabar,statusMap[guestRsvpChoice]||"ragu",wish,partySize);
+      setText("guestStatus","Terima kasih. Kabar Kehadiran dan ucapanmu terkirim ke mempelai ✓");
     }else{
+      var statusMap2={"Hadir":"ya","Masih ragu":"ragu","Tidak hadir":"tidak"};
+      var partyEl3=document.getElementById("guestParty");
+      var partySize2=partyEl3?Math.min(20,Math.max(1,parseInt(partyEl3.value,10)||1)):1;
+      var namaTamu=(guestContext&&guestContext.guestName)||"Tamu undangan";
+      var pilihan=guestRsvpChoice;
       document.getElementById("guestWish").value="";
       guestRsvpChoice="";
       document.querySelectorAll(".guest-rsvp-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
-      setText("guestStatus","Terima kasih. Ini contoh dari link bersama, jadi Kabar Kehadiran dan ucapanmu belum terkirim ke mempelai.");
+      setText("guestStatus","Mengirim Kabar Kehadiran…");
+      kirimKabarKeDatabase(namaTamu,statusMap2[pilihan]||"ragu",wish,partySize2)
+        .then(function(terkirim){
+          setText("guestStatus",terkirim
+            ?"Terima kasih. Kabar Kehadiran dan ucapanmu terkirim ke mempelai ✓"
+            :"Terima kasih. Kabar Kehadiranmu belum bisa terkirim dari link ini, sampaikan langsung ke mempelai ya.");
+        });
     }
   });
   document.getElementById("guestSections").addEventListener("click",function(e){

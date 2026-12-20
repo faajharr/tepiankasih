@@ -4,7 +4,7 @@
   if(!TK) return;
   var id=new URLSearchParams(window.location.search).get("template")||"anyaman-songket";
   var tpl=TK.templateById(id);
-  /* Demo selalu mulai bersih dari sampul: data contoh baru dibuat tiap
+  /* Pratinjau selalu mulai bersih dari sampul: data peraga dibuat tiap
      halaman dibuka, jawaban dan posisi gulir sebelumnya tidak terbawa. */
   var draft=TK.exampleDraft(tpl.id);
   draft.rsvp=[
@@ -19,11 +19,11 @@
   TK.openGuestInvitation({kind:"demo",draft:draft,localDraft:draft,
     guestName:"Bapak Ahmad & Keluarga",linkSlug:"",countOpen:false},null);
   var bar=document.getElementById("guestBarTitle");
-  if(bar) bar.textContent="Demo: "+tpl.name+" · "+tpl.package+(tpl.tanpaWajah?" · Tanpa Wajah":"");
+  if(bar) bar.textContent="Pratinjau: "+tpl.name+" · "+tpl.package+(tpl.tanpaWajah?" · Tanpa Wajah":"");
   var note=document.getElementById("guestNote");
-  if(note) note.textContent="Ini demo template "+tpl.name+" dengan nama dan tanggal contoh. "+
+  if(note) note.textContent="Pratinjau template "+tpl.name+" dengan nama dan tanggal peraga. "+
     (tpl.package==="Perak"?"Paket Perak bisa membuat Link Khusus dengan nama tamu seperti di sampul ini."
-      :"Sampul demo menampilkan nama tamu contoh; paket "+tpl.package+" memakai link polosan setelah pembayaran lunas.")+
+       :"Sampul pratinjau menampilkan nama tamu peraga; paket "+tpl.package+" memakai link polosan setelah pembayaran lunas.")+
     (TK.hasFeature(draft,"noWatermark")?" Paket Emas tampil tanpa tulisan Dibuat dengan TepianKasih."
       :" Tulisan kecil Dibuat dengan TepianKasih di bagian bawah adalah tanda paket "+tpl.package+".");
 })();

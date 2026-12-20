@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="196 4 408 644"><rect x="196" y="4" width="408" height="644" rx="70" fill="#FBF6EC"/><!-- Gerbang istana -->
+  <path d="M 244 560 L 244 300 Q 244 128 400 84 Q 556 128 556 300 L 556 560" fill="none" stroke="#C9A227" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 272 552 L 272 308 Q 272 158 400 116 Q 528 158 528 308 L 528 552" fill="none" stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"/>
+  <!-- Monogram TK: palang T, batang bersama, diagonal K -->
+  <line x1="292" y1="252" x2="508" y2="252" stroke="#C9A227" stroke-width="34" stroke-linecap="round"/>
+  <line x1="360" y1="252" x2="360" y2="500" stroke="#1E4D3F" stroke-width="40" stroke-linecap="round"/>
+  <line x1="360" y1="372" x2="496" y2="260" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <line x1="368" y1="388" x2="508" y2="500" stroke="#C96F4A" stroke-width="32" stroke-linecap="round"/>
+  <!-- Bunga melur di puncak gerbang -->
+  <g fill="#F2C4A0">
+    <circle cx="400" cy="52" r="24"/>
+    <circle cx="436" cy="78" r="24"/>
+    <circle cx="422" cy="120" r="24"/>
+    <circle cx="378" cy="120" r="24"/>
+    <circle cx="364" cy="78" r="24"/>
+  </g>
+  <circle cx="400" cy="86" r="17" fill="#C9A227"/>
+  <!-- Gelombang tepian -->
+  <path d="M 272 522 Q 314 500 356 522 T 440 522 T 524 522" fill="none" stroke="#A8C3A0" stroke-width="9" stroke-linecap="round"/>
+  <!-- Pucuk rebung di kaki gerbang -->
+  <polygon points="244,576 262,604 244,632 226,604" fill="#C9A227"/>
+  <polygon points="556,576 574,604 556,632 538,604" fill="#C9A227"/>
+  <polygon points="400,588 414,610 400,632 386,610" fill="#C96F4A"/></svg>

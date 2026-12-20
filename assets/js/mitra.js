@@ -2,44 +2,24 @@
   "use strict";
 
   var HARGA = { "Perunggu": 49000, "Perak": 99000, "Emas": 149000 };
-  var PERSEN_KOMISI = 0.2;
+  var layanan = window.TepianKasihLayanan;
 
-  /* Data contoh untuk memperlihatkan tampilan dashboard mitra.
-     Komisi dihitung dari harga paket supaya angkanya selalu cocok. */
-  var PEMBELI = [
-    { nama: "Dita & Raka", paket: "Perunggu", tanggal: "19 Desember 2026", status: "belum", statusLabel: "Belum bayar", catatan: "Masih memilih template", komisiStatus: "belum" },
-    { nama: "Sinta & Bimo", paket: "Perak", tanggal: "18 Desember 2026", status: "menunggu", statusLabel: "Menunggu pembayaran", catatan: "Sudah memilih template Perak", komisiStatus: "belum" },
-    { nama: "Lala & Nanda", paket: "Emas", tanggal: "16 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 12 bulan", komisiStatus: "siap" },
-    { nama: "Putri & Yoga", paket: "Perak", tanggal: "15 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 6 bulan", komisiStatus: "siap" },
-    { nama: "Nadia & Fikri", paket: "Perak", tanggal: "12 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 6 bulan", komisiStatus: "siap" },
-    { nama: "Rina & Dimas", paket: "Perunggu", tanggal: "10 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 3 bulan", komisiStatus: "sudah" },
-    { nama: "Maya & Arif", paket: "Emas", tanggal: "8 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 12 bulan", komisiStatus: "sudah" },
-    { nama: "Tia & Galih", paket: "Perak", tanggal: "2 Desember 2026", status: "lunas", statusLabel: "Sudah lunas", catatan: "Undangan aktif 6 bulan", komisiStatus: "sudah" }
-  ];
-
-  var RIWAYAT = [
-    { tanggal: "15 Desember 2026", jumlah: 59400, tujuan: "Transfer ke rekening mitra", status: "Selesai", rincian: "Komisi Rina & Dimas, Maya & Arif, dan Tia & Galih" }
-  ];
-
-  var mitra = {
-    nama: "Sari Wulandari",
-    jenis: "Mitra penyedia pernikahan",
-    kota: "Sambas",
-    email: "sari@contoh.id"
-  };
+  /* Data dashboard mitra dibaca dari database: baris mitra milik akun
+     yang masuk, undangan pembeli dari link promosinya, komisi, dan
+     riwayat pencairan. Tidak ada data bawaan di halaman ini. */
+  var mitra = null;        // baris tabel mitra
+  var userId = null;
+  var PEMBELI = [];
+  var RIWAYAT = [];
 
   function $(id){ return document.getElementById(id); }
   function semua(sel, akar){ return Array.prototype.slice.call((akar || document).querySelectorAll(sel)); }
-  function rupiah(n){ return "Rp" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function komisiDari(paket){ return Math.round(HARGA[paket] * PERSEN_KOMISI); }
+  function rupiah(n){ return "Rp" + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function komisiDari(paket){ return Math.round((HARGA[paket] || 0) * 0.2); }
   function escapeHtml(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-  }
-  function slugNama(nama){
-    var s = String(nama || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    return s || "mitra";
   }
   function inisial(nama){
     var kata = String(nama || "Mitra").trim().split(/\s+/).filter(Boolean);
@@ -47,32 +27,43 @@
     if (kata.length === 1) return kata[0].slice(0, 2).toUpperCase();
     return (kata[0].charAt(0) + kata[1].charAt(0)).toUpperCase();
   }
-  function linkPromosi(){ return "tepiankasih.id/?mitra=" + slugNama(mitra.nama); }
-  function kodeMitra(){
-    var kata = String(mitra.nama || "Mitra").trim().split(/\s+/)[0] || "MITRA";
-    return "TK-" + kata.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  function namaPendek(nama){
+    return String(nama || "").trim().split(/\s+/)[0] || "";
+  }
+  function tanggalId(iso){
+    var d = new Date(iso || "");
+    if (isNaN(d.getTime())) return "";
+    var bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli",
+      "Agustus","September","Oktober","November","Desember"];
+    return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+  }
+  function kodeMitra(){ return mitra ? mitra.kode : ""; }
+  function linkPromosi(){
+    var dasar = window.location.origin + window.location.pathname
+      .replace(/\/assets\/mitra\.html$/i, "/").replace(/\/mitra\.html$/i, "/");
+    return dasar + "?mitra=" + kodeMitra();
   }
 
   function hitung(){
-    var hasil = { calon: PEMBELI.length, lunas: 0, menunggu: 0, belum: 0, totalKomisi: 0, siap: 0, sudah: 0, belumMasuk: 0 };
+    var hasil = { calon: PEMBELI.length, lunas: 0, menunggu: 0, belum: 0,
+      totalKomisi: 0, siap: 0, sudah: 0, belumMasuk: 0 };
     PEMBELI.forEach(function(p){
-      var k = komisiDari(p.paket);
       if (p.status === "lunas"){
         hasil.lunas += 1;
-        hasil.totalKomisi += k;
-        if (p.komisiStatus === "siap") hasil.siap += k;
-        if (p.komisiStatus === "sudah") hasil.sudah += k;
+        hasil.totalKomisi += p.komisi;
+        if (p.komisiStatus === "siap") hasil.siap += p.komisi;
+        if (p.komisiStatus === "sudah") hasil.sudah += p.komisi;
       } else {
         if (p.status === "menunggu") hasil.menunggu += 1;
         if (p.status === "belum") hasil.belum += 1;
-        hasil.belumMasuk += k;
+        hasil.belumMasuk += p.komisi;
       }
     });
     return hasil;
   }
 
   function tagPaket(paket){
-    return '<span class="paket-tag tag-' + paket.toLowerCase() + '">' + escapeHtml(paket) + "</span>";
+    return '<span class="paket-tag tag-' + String(paket).toLowerCase() + '">' + escapeHtml(paket) + "</span>";
   }
   function tagStatus(p){
     var kelas = p.status === "lunas" ? "pantau-st-aktif" : (p.status === "menunggu" ? "pantau-st-menunggu" : "pantau-st-draft");
@@ -81,9 +72,9 @@
   function labelKomisi(p){
     if (p.status !== "lunas") return { teks: "Belum masuk", kelas: "mitra-komisi-belum" };
     if (p.komisiStatus === "siap") return { teks: "Siap dicairkan", kelas: "mitra-komisi-siap" };
+    if (p.komisiStatus === "batal") return { teks: "Dibatalkan", kelas: "mitra-komisi-belum" };
     return { teks: "Sudah dicairkan", kelas: "mitra-komisi-sudah" };
   }
-
   function itemPembeli(p){
     var k = labelKomisi(p);
     return '<article class="mitra-item">' +
@@ -93,9 +84,12 @@
       "</div>" +
       '<div class="mitra-item-angka">' +
         "<div><small>Harga paket</small><b>" + rupiah(HARGA[p.paket]) + "</b></div>" +
-        '<div><small>Komisi 20 persen</small><b>' + rupiah(komisiDari(p.paket)) + '</b><span class="mitra-komisi-label ' + k.kelas + '">' + k.teks + "</span></div>" +
+        '<div><small>Komisi 20 persen</small><b>' + rupiah(p.komisi) + '</b><span class="mitra-komisi-label ' + k.kelas + '">' + k.teks + "</span></div>" +
       "</div>" +
     "</article>";
+  }
+  function kosong(teks){
+    return '<div class="pantau-empty"><p>' + escapeHtml(teks) + "</p></div>";
   }
 
   function renderPembeli(filter, cari){
@@ -107,51 +101,14 @@
       var cocokCari = !kata || (p.nama + " " + p.paket + " " + p.statusLabel).toLowerCase().indexOf(kata) !== -1;
       return cocokFilter && cocokCari;
     });
-    if (!tampil.length){
-      list.innerHTML = '<div class="pantau-empty"><p>Tidak ada pembeli contoh yang cocok dengan pencarian atau saringan ini.</p></div>';
+    if (!PEMBELI.length){
+      list.innerHTML = kosong("Belum ada pembeli dari link promosimu. Bagikan link promosi di menu Link Promosi, pembeli yang daftar lewat link itu akan tampil di sini.");
+    } else if (!tampil.length){
+      list.innerHTML = kosong("Tidak ada pembeli yang cocok dengan pencarian atau saringan ini.");
     } else {
       list.innerHTML = tampil.map(itemPembeli).join("");
     }
-    status.textContent = "Menampilkan " + tampil.length + " dari " + PEMBELI.length + " calon pembeli contoh.";
-  }
-
-  function renderSemua(){
-    var h = hitung();
-
-    $("mitraSaldoSiap").textContent = rupiah(h.siap);
-    $("mitraSaldoDetail").textContent = "Dari " + PEMBELI.filter(function(p){ return p.komisiStatus === "siap"; }).length +
-      " pembeli yang sudah lunas dan komisinya belum dicairkan.";
-    $("mitraStatCalon").textContent = h.calon;
-    $("mitraStatLunas").textContent = h.lunas;
-    $("mitraStatKomisi").textContent = rupiah(h.totalKomisi);
-
-    $("komisiTotal").textContent = rupiah(h.totalKomisi);
-    $("komisiSiap").textContent = rupiah(h.siap);
-    $("komisiSudah").textContent = rupiah(h.sudah);
-    $("komisiBelum").textContent = rupiah(h.belumMasuk);
-
-    $("mitraLinkCalon").textContent = h.calon + " orang (contoh)";
-    $("mitraLinkLunas").textContent = h.lunas + " orang (contoh)";
-
-    semua("[data-pembeli-count]").forEach(function(el){
-      var kunci = el.getAttribute("data-pembeli-count");
-      var n = kunci === "semua" ? h.calon : h[kunci];
-      el.textContent = " (" + n + ")";
-    });
-
-    $("mitraPembeliTerbaru").innerHTML = PEMBELI.slice(0, 4).map(itemPembeli).join("");
-    $("mitraKomisiList").innerHTML = PEMBELI.map(itemPembeli).join("");
-    $("mitraRiwayatList").innerHTML = RIWAYAT.map(function(r){
-      return '<article class="mitra-riwayat-item">' +
-        '<div><b>' + rupiah(r.jumlah) + "</b><small>" + escapeHtml(r.tanggal) + " · " + escapeHtml(r.tujuan) + "</small>" +
-        "<p>" + escapeHtml(r.rincian) + "</p></div>" +
-        '<span class="pantau-chip pantau-st-aktif">' + escapeHtml(r.status) + "</span>" +
-      "</article>";
-    }).join("");
-
-    var aktif = document.querySelector("[data-pembeli-filter][aria-pressed='true']");
-    renderPembeli(aktif ? aktif.getAttribute("data-pembeli-filter") : "semua", $("mitraCariPembeli").value);
-    perbaruiProfil();
+    status.textContent = "Menampilkan " + tampil.length + " dari " + PEMBELI.length + " calon pembeli.";
   }
 
   function teksPromosi(){
@@ -162,6 +119,7 @@
   }
 
   function perbaruiProfil(){
+    if (!mitra) return;
     $("mitraGreeting").textContent = "Halo, " + mitra.nama;
     $("mitraAvatar").textContent = inisial(mitra.nama);
     $("mitraAccountName").textContent = mitra.nama;
@@ -169,11 +127,110 @@
     $("profilNama").textContent = mitra.nama;
     $("profilJenis").textContent = mitra.jenis;
     $("profilKota").textContent = mitra.kota || "Belum diisi";
-    $("profilEmail").textContent = mitra.email;
+    $("profilEmail").textContent = mitra.email || "";
     semua("[data-mitra-link]").forEach(function(el){ el.textContent = linkPromosi(); });
     semua("[data-mitra-kode]").forEach(function(el){ el.textContent = kodeMitra(); });
+    semua("[data-mitra-status]").forEach(function(el){
+      el.textContent = mitra.status === "disetujui" ? "Disetujui admin" : mitra.status;
+    });
     $("mitraTeksPromosi").value = teksPromosi();
     $("mitraWaShare").href = "https://wa.me/?text=" + encodeURIComponent(teksPromosi());
+  }
+
+  function renderSemua(){
+    var h = hitung();
+    $("mitraSaldoSiap").textContent = rupiah(h.siap);
+    $("mitraSaldoDetail").textContent = "Dari " +
+      PEMBELI.filter(function(p){ return p.status === "lunas" && p.komisiStatus === "siap"; }).length +
+      " pembeli yang sudah lunas dan komisinya belum dicairkan.";
+    $("mitraStatKlik").textContent = h.menunggu + h.belum;
+    $("mitraStatCalon").textContent = h.calon;
+    $("mitraStatLunas").textContent = h.lunas;
+    $("mitraStatKomisi").textContent = rupiah(h.totalKomisi);
+    $("komisiTotal").textContent = rupiah(h.totalKomisi);
+    $("komisiSiap").textContent = rupiah(h.siap);
+    $("komisiSudah").textContent = rupiah(h.sudah);
+    $("komisiBelum").textContent = rupiah(h.belumMasuk);
+    $("mitraLinkCalon").textContent = h.calon + " orang";
+    $("mitraLinkLunas").textContent = h.lunas + " orang";
+    semua("[data-pembeli-count]").forEach(function(el){
+      var kunci = el.getAttribute("data-pembeli-count");
+      var n = kunci === "semua" ? h.calon : h[kunci];
+      el.textContent = " (" + n + ")";
+    });
+    $("mitraPembeliTerbaru").innerHTML = PEMBELI.length
+      ? PEMBELI.slice(0, 4).map(itemPembeli).join("")
+      : kosong("Belum ada pembeli dari link promosimu.");
+    $("mitraKomisiList").innerHTML = PEMBELI.length
+      ? PEMBELI.map(itemPembeli).join("")
+      : kosong("Belum ada komisi. Komisi masuk setelah pembeli dari link promosimu lunas.");
+    $("mitraRiwayatList").innerHTML = RIWAYAT.length ? RIWAYAT.map(function(r){
+      var label = r.status === "ditransfer" ? "Sudah ditransfer" :
+        r.status === "ditolak" ? "Ditolak admin" : "Menunggu transfer admin";
+      var kelas = r.status === "ditransfer" ? "pantau-st-aktif" :
+        r.status === "ditolak" ? "pantau-st-draft" : "pantau-st-menunggu";
+      return '<article class="mitra-riwayat-item">' +
+        '<div><b>' + rupiah(r.jumlah) + "</b><small>" + escapeHtml(tanggalId(r.created_at)) +
+        " · Permintaan pencairan</small>" +
+        (r.catatan ? "<p>" + escapeHtml(r.catatan) + "</p>" : "") + "</div>" +
+        '<span class="pantau-chip ' + kelas + '">' + label + "</span>" +
+      "</article>";
+    }).join("") : kosong("Belum ada permintaan pencairan.");
+    var aktif = document.querySelector("[data-pembeli-filter][aria-pressed='true']");
+    renderPembeli(aktif ? aktif.getAttribute("data-pembeli-filter") : "semua", $("mitraCariPembeli").value);
+    perbaruiProfil();
+  }
+
+  function muatDataMitra(){
+    return Promise.all([
+      layanan.pembeliMitra(kodeMitra()).catch(function(){ return []; }),
+      layanan.komisiMitra(kodeMitra()).catch(function(){ return []; }),
+      layanan.riwayatPencairan(kodeMitra()).catch(function(){ return []; })
+    ]).then(function(hasil){
+      var undangan = hasil[0] || [], komisiRows = hasil[1] || [];
+      RIWAYAT = hasil[2] || [];
+      var komisiPerUndangan = {};
+      komisiRows.forEach(function(k){ komisiPerUndangan[k.undangan_id] = k; });
+      PEMBELI = undangan.map(function(u){
+        var c = u.content || {};
+        var nama = (namaPendek(c.bride) && namaPendek(c.groom))
+          ? namaPendek(c.bride) + " & " + namaPendek(c.groom)
+          : "Pembeli " + (u.slug || "");
+        var status = u.payment === "dibayar" ? "lunas" :
+          u.payment === "menunggu" ? "menunggu" : "belum";
+        var k = komisiPerUndangan[u.id];
+        return {
+          nama: nama, paket: u.paket, tanggal: tanggalId(u.created_at), status: status,
+          statusLabel: status === "lunas" ? "Sudah lunas" :
+            status === "menunggu" ? "Menunggu pembayaran" : "Belum bayar",
+          catatan: status === "lunas" ? "Pembayaran sudah lunas" :
+            status === "menunggu" ? "Menunggu pembayaran ditandai lunas" : "Masih menyusun undangan",
+          komisi: k ? k.jumlah : komisiDari(u.paket),
+          komisiStatus: k ? k.status : (status === "lunas" ? "siap" : "belum")
+        };
+      });
+      renderSemua();
+      muatBantuan();
+    });
+  }
+
+  function muatBantuan(){
+    if (!userId) return;
+    layanan.pesanAdminSaya(userId).then(function(rows){
+      var list = $("mitraBantuanList");
+      if (!rows || !rows.length){
+        list.innerHTML = kosong("Belum ada pertanyaan terkirim ke admin.");
+        return;
+      }
+      list.innerHTML = rows.map(function(r){
+        return '<article class="help-item"><div class="help-top">' +
+          '<span class="help-tag ' + (r.reply ? "sudah" : "belum") + '">' +
+          (r.reply ? "Sudah dibalas admin" : "Menunggu balasan admin") + "</span></div><p>" +
+          escapeHtml(r.message) + "</p>" +
+          (r.reply ? "<p><b>Balasan admin:</b> " + escapeHtml(r.reply) + "</p>" : "") +
+          "</article>";
+      }).join("");
+    }).catch(function(){});
   }
 
   function salinTeks(teks, statusEl, pesan){
@@ -182,9 +239,7 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(teks).then(function(){ selesai(true); }, function(){ cadangan(); });
-    } else {
-      cadangan();
-    }
+    } else cadangan();
     function cadangan(){
       var ta = document.createElement("textarea");
       ta.value = teks;
@@ -221,66 +276,6 @@
     this.setAttribute("aria-pressed", lihat ? "true" : "false");
   });
 
-  function masukDashboard(){
-    $("mitraGate").hidden = true;
-    $("mitraContent").hidden = false;
-    document.title = "Dashboard Mitra Contoh TepianKasih";
-    renderSemua();
-    tampilTab("ringkasan");
-    $("mitraGreeting").focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  $("mitraLoginForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var email = $("mitraEmail").value.trim();
-    var sandi = $("mitraPassword").value;
-    if (!email || email.indexOf("@") === -1 || !sandi){
-      $("mitraLoginError").textContent = "Isi email dan kata sandi akun mitra contoh dulu.";
-      return;
-    }
-    $("mitraLoginError").textContent = "";
-    mitra = { nama: "Sari Wulandari", jenis: "Mitra penyedia pernikahan", kota: "Sambas", email: email };
-    masukDashboard();
-  });
-
-  $("mitraDaftarForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var nama = $("daftarNama").value.trim();
-    var jenis = $("daftarJenis").value;
-    var wa = $("daftarWa").value.trim();
-    var kota = $("daftarKota").value.trim();
-    var email = $("daftarEmail").value.trim();
-    var sandi = $("daftarPassword").value;
-    if (!nama || !wa || !email || email.indexOf("@") === -1 || sandi.length < 6){
-      $("mitraDaftarError").textContent = "Lengkapi nama, nomor WhatsApp, email yang benar, dan kata sandi minimal 6 karakter.";
-      return;
-    }
-    $("mitraDaftarError").textContent = "";
-    mitra = { nama: nama, jenis: jenis, kota: kota, email: email };
-    $("mitraLoginForm").hidden = true;
-    $("mitraDaftarForm").hidden = true;
-    $("mitraDaftarSukses").hidden = false;
-    $("mitraDaftarSuksesText").textContent = "Pendaftaran atas nama " + nama + " sebagai " + jenis +
-      " terkirim sebagai contoh. Admin akan memeriksa pendaftaran ini. Setelah disetujui, mitra bisa masuk dari halaman ini dan mendapat link promosi sendiri.";
-  });
-
-  $("mitraLihatContohBtn").addEventListener("click", masukDashboard);
-  $("mitraCepatBtn").addEventListener("click", function(){
-    mitra = { nama: "Sari Wulandari", jenis: "Mitra penyedia pernikahan", kota: "Sambas", email: "sari@contoh.id" };
-    masukDashboard();
-  });
-  $("mitraKeDaftarLink").addEventListener("click", function(){ tampilGate("daftar"); });
-  $("mitraKembaliMasukBtn").addEventListener("click", function(){ tampilGate("masuk"); });
-  $("mitraLogoutBtn").addEventListener("click", function(){
-    $("mitraContent").hidden = true;
-    $("mitraGate").hidden = false;
-    tampilGate("masuk");
-    window.scrollTo({ top: 0, behavior: "instant" });
-    $("mitraJudul").focus({ preventScroll: true });
-  });
-
-  /* Tab dashboard */
   function tampilTab(nama){
     semua("[data-mitra-menu]").forEach(function(btn){
       if (btn.getAttribute("data-mitra-menu") === nama) btn.setAttribute("aria-current", "true");
@@ -303,6 +298,114 @@
     });
   });
 
+  function masukDashboard(){
+    $("mitraGate").hidden = true;
+    $("mitraContent").hidden = false;
+    document.title = "Dashboard Mitra TepianKasih";
+    renderSemua();
+    tampilTab("ringkasan");
+    $("mitraGreeting").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    muatDataMitra();
+  }
+
+  function tampilMenunggu(baris, perluVerifikasi){
+    $("mitraLoginForm").hidden = true;
+    $("mitraDaftarForm").hidden = true;
+    $("mitraDaftarSukses").hidden = false;
+    $("mitraDaftarSuksesText").textContent =
+      (perluVerifikasi
+        ? "Periksa emailmu untuk verifikasi akun, lalu pendaftaran mitra atas nama "
+        : "Pendaftaran mitra atas nama ") + baris.nama + " sebagai " + baris.jenis +
+      " sudah tercatat dengan kode mitra " + baris.kode +
+      ". Admin memeriksa pendaftaran ini; setelah disetujui, masuk dari halaman ini untuk membuka dashboard dan link promosimu. " +
+      "Bila ingin cepat, kabari admin di WhatsApp 0815-2846-9182.";
+  }
+
+  /* Setelah masuk formulir atau Google: akun harus punya baris mitra
+     yang sudah disetujui admin sebelum dashboard dibuka. */
+  function periksaAkunMitra(){
+    return layanan.userSaatIni().then(function(user){
+      if (!user) throw new Error("Sesi masuk belum terbaca. Coba masuk lagi ya.");
+      userId = user.id;
+      return layanan.mitraSaya(user.id).then(function(baris){
+        if (!baris){
+          var meta = user.user_metadata || {};
+          if (meta.full_name || meta.name) $("daftarNama").value = meta.full_name || meta.name;
+          if (user.email) $("daftarEmail").value = user.email;
+          tampilGate("daftar");
+          $("mitraDaftarError").textContent =
+            "Akun ini belum terdaftar sebagai mitra. Lengkapi pendaftaran di bawah ini, admin akan memeriksanya.";
+          return null;
+        }
+        mitra = baris;
+        if (baris.status === "menunggu"){ tampilMenunggu(baris, false); return baris; }
+        if (baris.status !== "disetujui"){
+          throw new Error("Akun mitra ini berstatus " + baris.status +
+            ". Hubungi admin di WhatsApp 0815-2846-9182 untuk keterangan lebih lanjut.");
+        }
+        masukDashboard();
+        return baris;
+      });
+    });
+  }
+
+  $("mitraLoginForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email = $("mitraEmail").value.trim();
+    var sandi = $("mitraPassword").value;
+    if (!email || email.indexOf("@") === -1 || !sandi){
+      $("mitraLoginError").textContent = "Isi email dan kata sandi akun mitra dulu.";
+      return;
+    }
+    $("mitraLoginError").textContent = "Memeriksa akun mitra…";
+    layanan.masukFormulir(email, sandi)
+      .then(periksaAkunMitra)
+      .then(function(){ $("mitraLoginError").textContent = ""; })
+      .catch(function(err){ $("mitraLoginError").textContent = err.message; });
+  });
+
+  var googleBtn = $("mitraGoogleBtn");
+  if (googleBtn) googleBtn.addEventListener("click", function(){
+    layanan.masukGoogle(window.location.href).catch(function(err){
+      $("mitraLoginError").textContent = err.message;
+    });
+  });
+
+  $("mitraDaftarForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var nama = $("daftarNama").value.trim();
+    var jenis = $("daftarJenis").value;
+    var wa = $("daftarWa").value.trim();
+    var kota = $("daftarKota").value.trim();
+    var email = $("daftarEmail").value.trim();
+    var sandi = $("daftarPassword").value;
+    if (!nama || !wa || !email || email.indexOf("@") === -1 || sandi.length < 6){
+      $("mitraDaftarError").textContent = "Lengkapi nama, nomor WhatsApp, email yang benar, dan kata sandi minimal 6 karakter.";
+      return;
+    }
+    $("mitraDaftarError").textContent = "Mengirim pendaftaran…";
+    layanan.daftarMitra({ nama: nama, jenis: jenis, whatsapp: wa, kota: kota,
+      email: email, password: sandi })
+    .then(function(hasil){
+      $("mitraDaftarError").textContent = "";
+      tampilMenunggu({ nama: nama, jenis: jenis, kode: hasil.kode }, hasil.perluVerifikasi);
+    })
+    .catch(function(err){ $("mitraDaftarError").textContent = err.message; });
+  });
+
+  $("mitraKeDaftarLink").addEventListener("click", function(){ tampilGate("daftar"); });
+  $("mitraKembaliMasukBtn").addEventListener("click", function(){ tampilGate("masuk"); });
+  $("mitraLogoutBtn").addEventListener("click", function(){
+    layanan.keluar().catch(function(){});
+    mitra = null; userId = null; PEMBELI = []; RIWAYAT = [];
+    $("mitraContent").hidden = true;
+    $("mitraGate").hidden = false;
+    tampilGate("masuk");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    $("mitraJudul").focus({ preventScroll: true });
+  });
+
   /* Saringan dan pencarian pembeli */
   semua("[data-pembeli-filter]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -320,16 +423,21 @@
   semua("[data-salin-link]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var kartu = btn.closest("article") || document;
-      salinTeks(linkPromosi(), kartu.querySelector("[data-salin-status]"), "Link promosi contoh tersalin.");
+      salinTeks(linkPromosi(), kartu.querySelector("[data-salin-status]"), "Link promosi tersalin.");
     });
   });
   $("mitraSalinTeksBtn").addEventListener("click", function(){
     salinTeks(teksPromosi(), $("mitraTeksStatus"), "Teks promosi tersalin. Tinggal tempel dan kirim.");
   });
 
-  /* Permintaan pencairan contoh */
+  /* Permintaan pencairan dicatat ke database untuk admin */
   $("mitraCairBtn").addEventListener("click", function(){
-    $("mitraCairConfirmText").textContent = "Kirim permintaan pencairan contoh sebesar " + rupiah(hitung().siap) + " ke admin?";
+    var siap = hitung().siap;
+    if (!siap){
+      $("mitraCairStatus").textContent = "Belum ada komisi yang siap dicairkan. Komisi siap setelah pembeli dari link promosimu lunas.";
+      return;
+    }
+    $("mitraCairConfirmText").textContent = "Kirim permintaan pencairan sebesar " + rupiah(siap) + " ke admin?";
     $("mitraCairConfirm").hidden = false;
     $("mitraCairStatus").textContent = "";
   });
@@ -337,14 +445,30 @@
     $("mitraCairConfirm").hidden = true;
   });
   $("mitraCairYa").addEventListener("click", function(){
+    var siap = hitung().siap;
     $("mitraCairConfirm").hidden = true;
     var btn = $("mitraCairBtn");
     btn.disabled = true;
-    btn.textContent = "Pencairan contoh sudah diminta";
-    $("mitraCairStatus").textContent = "Permintaan pencairan contoh terkirim ke admin. Di layanan asli, admin mentransfer lalu riwayatnya tampil di menu Komisi.";
+    layanan.mintaPencairan(kodeMitra(), userId, siap)
+      .catch(function(){
+        return layanan.kirimPesanAdmin(userId,
+          "Permintaan pencairan komisi mitra " + kodeMitra() + " sebesar " + rupiah(siap) + ".");
+      })
+      .then(function(){
+        btn.textContent = "Pencairan sudah diminta";
+        $("mitraCairStatus").textContent =
+          "Permintaan pencairan " + rupiah(siap) + " terkirim ke admin. Admin memeriksa lalu mentransfer komisinya; riwayatnya tampil di menu Komisi.";
+        return layanan.riwayatPencairan(kodeMitra()).catch(function(){ return RIWAYAT; });
+      })
+      .then(function(rows){ RIWAYAT = rows || RIWAYAT; renderSemua(); })
+      .catch(function(err){
+        btn.disabled = false;
+        $("mitraCairStatus").textContent = err.message +
+          " Kamu juga bisa meminta pencairan lewat WhatsApp admin 0815-2846-9182.";
+      });
   });
 
-  /* Bantuan contoh */
+  /* Bantuan ke admin */
   $("mitraBantuanForm").addEventListener("submit", function(ev){
     ev.preventDefault();
     var teks = $("mitraBantuanText").value.trim();
@@ -352,14 +476,20 @@
       $("mitraBantuanError").textContent = "Tulis pertanyaannya dulu.";
       return;
     }
-    $("mitraBantuanError").textContent = "";
-    var item = document.createElement("article");
-    item.className = "help-item";
-    item.innerHTML = '<div class="help-top"><span class="help-tag belum">Menunggu balasan admin (contoh)</span></div><p></p>';
-    item.querySelector("p").textContent = teks;
-    $("mitraBantuanList").prepend(item);
-    $("mitraBantuanText").value = "";
+    $("mitraBantuanError").textContent = "Mengirim pertanyaan…";
+    layanan.kirimPesanAdmin(userId, teks).then(function(){
+      $("mitraBantuanError").textContent = "";
+      $("mitraBantuanText").value = "";
+      muatBantuan();
+    }).catch(function(err){
+      $("mitraBantuanError").textContent = err.message +
+        " Kamu juga bisa bertanya lewat WhatsApp admin 0815-2846-9182.";
+    });
   });
 
-  renderSemua();
+  /* Sesi yang masih ada, misalnya baru kembali dari masuk Google,
+     langsung diperiksa sebagai akun mitra. */
+  if (layanan.supabaseSiap() && layanan.sesiTersimpan()){
+    periksaAkunMitra().catch(function(){});
+  }
 })();
