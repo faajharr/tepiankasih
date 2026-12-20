@@ -3,7 +3,9 @@
   var TK=window.TepianKasih;
   if(!TK) return;
   var layanan=window.TepianKasihLayanan;
+  var sudahMasukAdmin=false,sedangPeriksaAdmin=null;
   function setAdminLoggedIn(on){
+    sudahMasukAdmin=!!on;
     var gate=document.getElementById("adminLoginGate");
     var content=document.getElementById("adminContent");
     if(gate) gate.hidden=!!on;
@@ -32,21 +34,59 @@
     var kotak=document.getElementById("adminIngatSaya");
     if(kotak&&layanan&&layanan.aturIngatSesi) layanan.aturIngatSesi(kotak.checked);
   }
-  /* Panel hanya terbuka untuk akun yang perannya admin di database. */
-  function periksaAdmin(){
-    return layanan.userSaatIni().then(function(user){
+  /* Panel hanya terbuka untuk akun yang perannya admin di database.
+     Pemeriksaannya tidak boleh menggagalkan login yang sudah berhasil
+     hanya karena satu pembacaan ke server tersendat: user diambil
+     dari hasil login atau isi token sesi bila pembacaan user gagal,
+     dan profil dibaca ulang beberapa kali sebelum menyerah. Profil
+     akun yang baru pertama kali masuk Google juga bisa terlambat
+     terbentuk sesaat, jadi profil kosong ikut dicoba lagi. */
+  function tungguAdmin(ms){
+    return new Promise(function(selesai){ window.setTimeout(selesai,ms); });
+  }
+  function cobaProfilAdmin(userId,sisaCoba){
+    return layanan.profilSaya(userId).then(function(profil){
+      if(profil||sisaCoba<=0) return profil;
+      return tungguAdmin(700).then(function(){
+        return cobaProfilAdmin(userId,sisaCoba-1);
+      });
+    }).catch(function(err){
+      if(sisaCoba<=0) throw err;
+      return tungguAdmin(700).then(function(){
+        return cobaProfilAdmin(userId,sisaCoba-1);
+      });
+    });
+  }
+  function periksaAdmin(userDariLogin){
+    if(sudahMasukAdmin) return Promise.resolve(true);
+    if(sedangPeriksaAdmin) return sedangPeriksaAdmin;
+    var awal=userDariLogin&&userDariLogin.id
+      ?Promise.resolve(userDariLogin)
+      :layanan.userSaatIni().catch(function(){ return null; });
+    var janji=awal.then(function(user){
+      if(!user&&layanan.penggunaDariSesi) user=layanan.penggunaDariSesi();
       if(!user) throw new Error("Sesi masuk belum terbaca. Coba masuk lagi ya.");
-      return layanan.profilSaya(user.id).then(function(profil){
+      return cobaProfilAdmin(user.id,2).then(function(profil){
         if(!profil||profil.role!=="admin")
           throw new Error("Akun ini bukan akun admin TepianKasih.");
         error.textContent="";
+        error.classList.remove("info");
         setAdminLoggedIn(true);
-        TK.notifyChanged();
+        try{ TK.notifyChanged(); }catch(e){}
         window.scrollTo({top:0,behavior:"auto"});
         var h=document.getElementById("adminJudul");
         if(h) h.focus({preventScroll:true});
+        return true;
       });
     });
+    sedangPeriksaAdmin=janji.then(function(hasil){
+      sedangPeriksaAdmin=null;
+      return hasil;
+    },function(err){
+      sedangPeriksaAdmin=null;
+      throw err;
+    });
+    return sedangPeriksaAdmin;
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();
@@ -67,7 +107,9 @@
     aturIngatAdmin();
     btn.disabled=true; btn.setAttribute("aria-busy","true"); btn.textContent="Memeriksa…";
     var gb=document.getElementById("adminGoogleBtn"); if(gb) gb.disabled=true;
-    layanan.masukFormulir(email,value).then(periksaAdmin).then(function(){
+    layanan.masukFormulir(email,value).then(function(hasil){
+      return periksaAdmin(hasil&&hasil.user?hasil.user:null);
+    }).then(function(){
       input.value="";
       if(popup) popup.berhasil("Berhasil masuk admin",
         "Panel admin TepianKasih sudah dibuka. Pantauan user, pesanan, pembayaran, dan mitra siap diperiksa.",
@@ -89,7 +131,11 @@
     googleBtn.disabled=true; btn.disabled=true;
     error.classList.add("info");
     error.textContent="Membuka halaman masuk Google…";
-    layanan.masukGoogle(window.location.href).catch(function(err){
+    /* Kembali dari Google langsung ke halaman admin ini dengan alamat
+       bersih tanpa sisa isian di belakangnya, supaya pengarahannya
+       tidak jatuh ke halaman masuk. */
+    layanan.masukGoogle(window.location.origin+window.location.pathname)
+    .catch(function(err){
       googleBtn.disabled=false; btn.disabled=false;
       error.classList.remove("info");
       gagalAdmin(err.message,emailInput);
@@ -107,8 +153,27 @@
     var t=document.getElementById("adminLoginTitle");
     if(t) t.focus({preventScroll:true});
   });
-  if(layanan.supabaseSiap()&&layanan.sesiTersimpan())
-    periksaAdmin().catch(function(){});
+  /* Kembali dari Google yang gagal membawa keterangan galat di alamat.
+     Tampilkan pesannya, lalu bersihkan alamatnya. */
+  var galatGoogle=new URLSearchParams(
+    String(window.location.hash||"").replace(/^#/,""));
+  if(galatGoogle.get("error")||galatGoogle.get("error_description")){
+    try{
+      history.replaceState(null,"",
+        window.location.pathname+window.location.search);
+    }catch(e){}
+    gagalAdmin("Masuk dengan Google belum berhasil. Coba lagi, atau masuk "+
+      "dengan email dan kata sandi admin.",emailInput);
+  }
+  /* Sesi admin yang masih berlaku langsung membuka panel, termasuk
+     saat halaman ditampilkan lagi dari tombol kembali peramban. */
+  function periksaSesiAdmin(){
+    if(sudahMasukAdmin) return;
+    if(layanan.supabaseSiap()&&layanan.sesiTersimpan())
+      periksaAdmin().catch(function(){});
+  }
+  periksaSesiAdmin();
+  window.addEventListener("pageshow",periksaSesiAdmin);
 })();
 
 (function(){
