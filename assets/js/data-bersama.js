@@ -13,12 +13,12 @@
   var PENDING_FORM_KEY = "tepiankasih-pesanan-form-v1";
 
   var PACKAGES = {
-    Perunggu:{price:49000,priceText:"Rp49.000",rank:1,guestLimit:150,photoLimit:12,activeMonths:3,
-      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 12 foto, musik, kisah cinta, amplop digital."},
-    Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:30,activeMonths:6,
-      desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 30 foto, video, daftar kado, konfirmasi hadiah."},
-    Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:80,activeMonths:12,
-      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 80 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
+    Perunggu:{price:49000,priceText:"Rp49.000",rank:1,guestLimit:150,photoLimit:8,activeMonths:3,
+      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 8 foto, musik, kisah cinta, amplop digital."},
+    Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:16,activeMonths:6,
+      desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 16 foto, video, daftar kado, konfirmasi hadiah."},
+    Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:30,activeMonths:12,
+      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 30 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
   };
   /* nama paket lama hanya dipakai untuk memigrasikan data tersimpan */
   var PACKAGE_ALIASES = {Basic:"Perunggu",Premium:"Perak",Eksklusif:"Emas"};

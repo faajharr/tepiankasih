@@ -339,7 +339,7 @@
     document.getElementById("invPaketLabel").textContent =
       "Paket " + t.paket + " · " + masaAktifText(t.paket) + " setelah pembayaran lunas";
     document.getElementById("galeriCaption").textContent =
-      "Hingga " + (level===3 ? 80 : level===2 ? 30 : 12) + " foto prewedding tampil penuh layar.";
+      "Hingga " + (level===3 ? 30 : level===2 ? 16 : 8) + " foto prewedding tampil penuh layar.";
     terapkanKunciContoh(level, t.paket);
     document.getElementById("invWatermark").hidden = level >= 3;
     document.getElementById("invFeatures").classList.remove("tanpa-foto");
