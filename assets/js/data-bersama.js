@@ -43,16 +43,18 @@
     }
     return cocok[0]||TEMPLATES[0];
   }
+  /* Tidak ada pilihan paket terpisah: paket selalu mengikuti kategori
+     template yang dipilih. Template Perunggu berarti paket Perunggu
+     Rp49.000, Perak Rp99.000, Emas Rp149.000. Data lama yang paketnya
+     berbeda dari templatenya diselaraskan ke kategori templatenya. */
   function effectiveTemplate(templateId,packageName){
-    var tpl=templateById(templateId),pkg=normalizePackageName(packageName,"Perunggu");
-    return packageRank(tpl.package)>packageRank(pkg)
-      ? templateForPackage(pkg,tpl.tanpaWajah) : tpl;
+    return templateById(templateId);
   }
   function enforceTemplatePackage(inv){
     if(!inv) return null;
-    inv.package=normalizePackageName(inv.package,"Perunggu");
-    var tpl=effectiveTemplate(inv.templateId,inv.package);
+    var tpl=templateById(inv.templateId);
     inv.templateId=tpl.id;
+    inv.package=tpl.package;
     return tpl;
   }
   function linkAllowed(draft,link){
@@ -630,8 +632,8 @@
       var byName=templateByName(saved.template.split(/\s*[:\u2014(]/)[0].trim());
       if(byName) tpl=byName;
     }
-    var pkg=normalizePackageName(saved.package,normalizePackageName(saved.paket,"Perunggu"));
-    tpl=effectiveTemplate(tpl.id,pkg);
+    tpl=effectiveTemplate(tpl.id);
+    var pkg=tpl.package;
     var payment=["belum","menunggu","dibayar"].indexOf(saved.payment)>=0?saved.payment:"belum";
     var published=!!saved.published, selesai=!!saved.selesai;
     if(typeof saved.status==="string"){
@@ -753,6 +755,16 @@
   var saveFailed=false;
   function saveState(){
     try{
+      var tersimpan=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+      if(tersimpan&&tersimpan.accounts) Object.keys(ACCOUNTS).forEach(function(id){
+        var lama=tersimpan.accounts[id],kini=state.accounts[id];
+        if(lama&&kini){
+          if(lama.onboarded) kini.onboarded=true;
+          if(lama.templateChosen) kini.templateChosen=true;
+        }
+      });
+    }catch(e){}
+    try{
       localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
       saveFailed=false;
     }catch(e){
@@ -772,8 +784,8 @@
       resepsiDate:order.tanggal,resepsiVenue:order.kota?"Lokasi di "+order.kota:"",resepsiCity:order.kota});
   }
   function orderDraftLike(order){
-    var pkg=normalizePackageName(order.package,"Perunggu");
-    var tpl=effectiveTemplate(order.templateId,pkg);
+    var tpl=effectiveTemplate(order.templateId);
+    var pkg=tpl.package;
     return {id:order.id,templateId:tpl.id,package:pkg,content:orderContent(order),
       colors:clone(tpl.colors),links:order.links,rsvp:order.rsvp,gallery:[],
       wishlistChosen:order.wishlistChosen||{},giftConfirmations:order.giftConfirmations||[],
@@ -833,8 +845,8 @@
       if(/^data:image\//i.test(v)) return;
       diff[CONTENT_KEYS[k]]=v.slice(0,900);
     });
-    var pkg=normalizePackageName(draft.package,"Perunggu");
-    var tpl=effectiveTemplate(draft.templateId,pkg);
+    var tpl=effectiveTemplate(draft.templateId);
+    var pkg=tpl.package;
     var baseTplId=base?base.templateId:tpl.id;
     var basePkg=base?normalizePackageName(base.package,"Perunggu"):pkg;
     var baseColors=base?base.colors:tpl.colors;
@@ -857,8 +869,8 @@
     return b64urlEncode(JSON.stringify(payload));
   }
   function sharedFromParts(tpl,pkg,content,colors,payment,published,as,ae,am,ap,guestName,wishlistChosen){
-    tpl=effectiveTemplate(tpl.id,pkg);
-    var shared={templateId:tpl.id,package:pkg,content:content,colors:colors,
+    tpl=effectiveTemplate(tpl.id);
+    var shared={templateId:tpl.id,package:tpl.package,content:content,colors:colors,
       links:[],rsvp:[],gallery:[],wishlistChosen:wishlistChosen||{},giftConfirmations:[],
       payment:payment,published:payment==="dibayar"&&published!==false,opens:0,
       activeStartedAt:validDateTime(as)?as:"",activeEndsAt:validDateTime(ae)?ae:"",

@@ -90,7 +90,6 @@
 
   var grid = document.getElementById("tplGrid");
   var tplSelect = document.getElementById("fTemplate");
-  var paketSelect = document.getElementById("fPaket");
 
   TEMPLATES.forEach(function(t,i){
     var card = document.createElement("article");
@@ -216,70 +215,47 @@
   });
   setFilter("semua");
 
-/* ---------- pilih template / paket ---------- */
-  function paketValue(paket){
-    if(paket==="Perunggu") return "Perunggu · Rp49.000";
-    if(paket==="Emas") return "Emas · Rp149.000";
-    return "Perak · Rp99.000";
-  }
+/* ---------- pilih template, paket mengikuti kategorinya ---------- */
   function pilihTemplate(i, scroll){
     var nama=TEMPLATES[i].nama;
     for(var j=0;j<tplSelect.options.length;j++)
       if(tplSelect.options[j].dataset.nama===nama){ tplSelect.selectedIndex=j; break; }
-    selaraskanPaketTemplate("template");
+    selaraskanPaketTemplate();
     if(scroll) document.getElementById("pesan").scrollIntoView({behavior:"smooth",block:"start"});
   }
-  /* Lihat Contoh membuka demo terpisah, Pilih Template Ini membawa
-     pilihan ke dashboard: daftar, lengkapi data, template langsung terpasang */
-  document.querySelectorAll(".pilih-paket").forEach(function(btn){
+  /* tombol harga bukan memilih paket terpisah: ia membuka katalog
+     template kategori itu, lalu paket mengikuti template yang dipilih */
+  document.querySelectorAll(".lihat-template-paket").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var paket=btn.dataset.paket.split(/[\u2014·]/)[0].trim();
-      window.location.href = "assets/dashboard.html?paket=" + encodeURIComponent(paket);
+      setFilter(btn.dataset.paket);
+      document.getElementById("template").scrollIntoView({behavior:"smooth",block:"start"});
     });
   });
-  var RANK_PAKET = {Perunggu:1, Perak:2, Emas:3};
-  function paketTerpilih(){ return paketSelect.value.split(/[:\u2014·]/)[0].trim(); }
-  function selaraskanPaketTemplate(sumber){
+  /* paket tidak pernah dipilih terpisah: selalu kategori template terpilih */
+  function paketTerpilih(){
+    var opt = tplSelect.options[tplSelect.selectedIndex];
+    return opt ? opt.dataset.paket : "Perak";
+  }
+  function selaraskanPaketTemplate(){
     var opt = tplSelect.options[tplSelect.selectedIndex];
     if(!opt) return;
-    var paket = paketTerpilih();
-    Array.prototype.forEach.call(tplSelect.options,function(o){
-      var terkunci = RANK_PAKET[o.dataset.paket] > RANK_PAKET[paket];
-      o.disabled = false;
-      o.textContent = o.dataset.baseText + (terkunci ? " · 🔒 terkunci, butuh " + o.dataset.paket : "");
-    });
-    var terkunci = RANK_PAKET[opt.dataset.paket] > RANK_PAKET[paket];
+    var paket = opt.dataset.paket;
+    var info = document.getElementById("fPaketInfo");
+    if(info) info.textContent = paket + " · " + HARGA[paket] + " · " + masaAktifText(paket);
     var hint = document.getElementById("fPaketHint");
-    var naik = document.getElementById("fUpgradePaket");
-    if(hint){
-      hint.textContent = terkunci
-        ? "🔒 Template " + opt.dataset.nama + " terkunci di paket " + paket + " (" + HARGA[paket] + "). Template ini butuh paket " +
-          opt.dataset.paket + " (" + HARGA[opt.dataset.paket] + "); paket dan harga tidak berubah diam-diam. Naikkan paket dulu bila ingin memakainya. " +
-          "Masa aktif berlaku setelah melakukan pembayaran."
-        : "Paket "+paket+" ("+masaAktifText(paket)+") dengan template "+opt.dataset.nama+
-          (opt.dataset.tanpaWajah==="1"?" (Koleksi Tanpa Wajah, tanpa foto mempelai)":"")+
-          ", sudah cocok. Fitur di atas paket "+paket+" terkunci. Masa aktif berlaku setelah melakukan pembayaran; selama masih memilih atau mengedit, hitung mundurnya belum berjalan.";
-    }
-    if(naik){
-      naik.hidden = !terkunci;
-      naik.textContent = terkunci ? "Naik ke " + opt.dataset.paket + " untuk memakai template ini" : "Naik paket";
-      naik.dataset.paket = terkunci ? opt.dataset.paket : "";
-    }
-    tplSelect.setAttribute("aria-invalid", terkunci ? "true" : "false");
+    if(hint) hint.textContent = "Template " + opt.dataset.nama + " kategori " + paket +
+      (opt.dataset.tanpaWajah==="1" ? " (Koleksi Tanpa Wajah, tanpa foto mempelai)" : "") +
+      ", jadi paketnya " + paket + " (" + HARGA[paket] + ", " + masaAktifText(paket) +
+      "). Paket selalu mengikuti kategori template, tidak dipilih terpisah. " +
+      "Masa aktif berlaku setelah melakukan pembayaran; selama masih memilih atau mengedit, hitung mundurnya belum berjalan.";
+    tplSelect.setAttribute("aria-invalid", "false");
   }
-  document.getElementById("fUpgradePaket").addEventListener("click", function(){
-    if(!this.dataset.paket) return;
-    paketSelect.value = paketValue(this.dataset.paket);
-    selaraskanPaketTemplate("paket");
-  });
-  tplSelect.addEventListener("change", function(){ selaraskanPaketTemplate("template"); });
-  paketSelect.addEventListener("change", function(){ selaraskanPaketTemplate("paket"); });
-  selaraskanPaketTemplate("paket");
+  tplSelect.addEventListener("change", selaraskanPaketTemplate);
+  selaraskanPaketTemplate();
   (function(){
     var pilih=new URLSearchParams(window.location.search).get("pilih");
     if(!pilih) return;
     for(var i=0;i<TEMPLATES.length;i++) if(TEMPLATES[i].id===pilih){
-      paketSelect.value=paketValue(TEMPLATES[i].paket);
       pilihTemplate(i,false);
       try{ localStorage.setItem("tepiankasih-template-pilihan-v1",
         JSON.stringify({templateId:TEMPLATES[i].id,at:Date.now()})); }catch(e){}
@@ -333,14 +309,12 @@
         var judul = f.querySelector("h4") ? f.querySelector("h4").textContent.replace(/Contoh$/,"").trim() : "Fitur ini";
         var lock = document.createElement("div");
         lock.className = "feat-lock";
-        lock.innerHTML = "<span>" + judul + " terkunci di paket " + paket + ". Butuh paket " + needPaket + ".</span>" +
-          '<button class="feat-btn feat-upgrade" type="button">Naik ke ' + needPaket + "</button>";
+        lock.innerHTML = "<span>" + judul + " terkunci di template kategori " + paket + ". Fitur ini untuk template kategori " + needPaket + ", paketnya mengikuti kategori template itu.</span>" +
+          '<button class="feat-btn feat-upgrade" type="button">Pilih Template ' + needPaket + "</button>";
         lock.querySelector(".feat-upgrade").addEventListener("click", function(){
-          paketSelect.value = paketValue(needPaket);
-          tplSelect.selectedIndex = currentTpl;
-          selaraskanPaketTemplate("paket");
           closePreview();
-          document.getElementById("pesan").scrollIntoView({behavior:"smooth",block:"start"});
+          for(var k=0;k<TEMPLATES.length;k++)
+            if(TEMPLATES[k].paket===needPaket){ pilihTemplate(k,true); break; }
         });
         f.appendChild(lock);
       }
@@ -530,7 +504,7 @@
       "Ini panel contoh. Di undangan asli, video prewedding kalian diputar langsung di sini.";
   });
   document.getElementById("siaranBtn").addEventListener("click", function(){
-    if(contohLevel < 3){ document.getElementById("siaranStatus").textContent = "Siaran langsung terkunci di paket ini. Butuh paket Emas."; return; }
+    if(contohLevel < 3){ document.getElementById("siaranStatus").textContent = "Siaran langsung terkunci di template kategori ini. Fitur ini untuk template kategori Emas."; return; }
     document.getElementById("siaranStatus").textContent =
       "Ini contoh. Di undangan Emas asli, tombol ini membuka tautan siaran langsung acara.";
   });
@@ -623,12 +597,6 @@
   var tandaPesananTerakhir="";
   function bangunTeksPesanan(simpan){
     var e={preventDefault:function(){}};
-    var optAwal = tplSelect.options[tplSelect.selectedIndex];
-    if(optAwal && RANK_PAKET[optAwal.dataset.paket] > RANK_PAKET[paketTerpilih()]){
-      selaraskanPaketTemplate("template");
-      if(simpan) document.getElementById("fUpgradePaket").focus();
-      return false;
-    }
     var ok = [check("fNama","eNama"), check("fKontak","eKontak"), check("fPria","ePria"), check("fWanita","eWanita")];
     if(ok.indexOf(false) !== -1){
       if(!simpan) return false;
@@ -651,7 +619,7 @@
       "Mempelai wanita : " + val("fWanita"),
       "Tanggal acara : " + tglTeks,
       "Kota acara : " + (val("fKota") || "-"),
-      "Paket : " + paketSelect.value + " · " + masaAktifText(paketTerpilih()),
+      "Paket : " + paketTerpilih() + " · " + HARGA[paketTerpilih()] + " · " + masaAktifText(paketTerpilih()) + " (mengikuti kategori template)",
       "Template : " + tplSelect.value,
       "Masa aktif : " + MASA_AKTIF[paketTerpilih()] + " bulan. Masa aktif berlaku setelah melakukan pembayaran; hitung mundur mulai setelah pembayaran ditandai lunas."
     ];
@@ -670,7 +638,7 @@
       var pesanan = {
         pemesan: val("fNama"), kontak: val("fKontak"), pria: val("fPria"), wanita: val("fWanita"),
         tanggal: tgl, kota: val("fKota"), catatan: val("fCatatan"),
-        paket: paketSelect.value.split(/[:\u2014·]/)[0].trim(),
+        paket: optTpl ? optTpl.dataset.paket : paketTerpilih(),
         templateNama: optTpl ? optTpl.dataset.nama : "",
         templatePaket: optTpl ? optTpl.dataset.paket : ""
       };
@@ -697,9 +665,7 @@
     if(pesananSudahDibuat && !(val("fNama") && val("fKontak") && val("fPria") && val("fWanita")))
       resultText.value="";
     if(pesananSudahDibuat && val("fNama") && val("fKontak") && val("fPria") && val("fWanita")){
-      var optCek=tplSelect.options[tplSelect.selectedIndex];
-      if(!(optCek && RANK_PAKET[optCek.dataset.paket] > RANK_PAKET[paketTerpilih()]))
-        bangunTeksPesanan(false);
+      bangunTeksPesanan(false);
     }
   });
   form.addEventListener("change", function(){
@@ -710,7 +676,7 @@
        yang terkirim, tersalin, atau terunduh */
     if(!pesananSudahDibuat){ copyStatus.textContent="Buat teks pesanannya dulu ya."; return false; }
     if(!bangunTeksPesanan(false)){
-      copyStatus.textContent="Isian form belum lengkap atau template terkunci di paket terpilih, jadi teks lama tidak dikirim. Periksa formnya dulu ya.";
+      copyStatus.textContent="Isian form belum lengkap, jadi teks lama tidak dikirim. Periksa formnya dulu ya.";
       return false;
     }
     return true;

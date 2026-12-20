@@ -930,10 +930,9 @@ footer{overflow:hidden}
   padding:9px 16px;border:1px solid rgba(231,214,174,.45);border-radius:99px;color:#fbf7ec;
   text-decoration:none;font-weight:700;background:rgba(251,247,236,.06);white-space:nowrap}
 .app-back:hover,.app-cross:hover{background:rgba(251,247,236,.14);border-color:var(--emas-soft)}
-.app-place{margin-right:auto;font-family:var(--serif);font-size:1.15rem;color:var(--emas-soft)}
+.app-cross{margin-left:auto}
 @media (max-width:560px){
   .app-bar{gap:9px}
-  .app-place{order:3;flex-basis:100%;margin-right:0}
   .app-cross{margin-left:auto}
 }
 .nav-login{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
@@ -1527,7 +1526,8 @@ footer{overflow:hidden}
   border:0;background:rgba(8,36,29,.85);color:#fbf7ec;font-weight:700;font-size:.8rem}
 .ud-upload{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .ud-upload input[type="file"]{max-width:100%;font-size:.9rem}
-.ud-package-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:8px}
+.ud-package-row{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin-top:8px}
+.paket-ikut{margin:0;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:#fffdf6;font-weight:800;color:var(--zamrud)}
 .ud-bulk{margin-top:22px;border-top:1px dashed var(--line);padding-top:18px}
 .ud-bulk textarea{width:100%}
 .ud-tools-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
@@ -1955,7 +1955,7 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
 .harga-grid .plan{height:100%}
 .harga-grid .plan.unggul{transform:none;padding-top:32px;padding-bottom:32px}
 .harga-grid .plan ul{flex:1 1 auto;align-content:start}
-.harga-grid .plan .pilih-paket{margin-top:auto}
+.harga-grid .plan .lihat-template-paket{margin-top:auto}
 @media (hover:hover) and (pointer:fine){
   .harga-grid .plan:hover,.harga-grid .plan.unggul:hover{transform:translateY(-4px)}
 }

@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard contoh TepianKasih untuk mengatur undangan, memilih template, melihat pratinjau, dan membagikan Link Khusus tamu.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Dashboard User TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-4">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-5">
 </head>
 <body data-page="dashboard">
 <a class="skip-link" href="#atasDashboard">Lewati ke isi halaman</a>
@@ -16,7 +16,6 @@
   <section id="dashboardUser" class="app-page" hidden aria-labelledby="udGreeting">
     <nav class="app-bar wrap" aria-label="Navigasi Dashboard User">
       <a class="app-back" href="../#beranda">← Beranda</a>
-      <span class="app-place">Dashboard User</span>
     </nav>
     <span class="ud-awan kiri" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
     <span class="ud-awan kanan" aria-hidden="true"><svg viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 48c14 2 24-2 27-11 2.4-7-2-14-9-14-6 0-10 5-8 10 1.6 4 7 5 10 2M31 37c6-8 16-12 26-10M40 30c4-7 12-11 20-10M57 27c3-3 7-4 11-3M48 44c5 1 9-1 12-5-5-1-9 1-12 5Z"/><circle cx="63" cy="39" r="2.4" fill="currentColor" stroke="none"/></svg></span>
@@ -125,12 +124,12 @@
       <div class="ud-page" data-ud-page="edit" role="region" aria-label="Halaman Edit undangan" hidden>
       <article class="ud-card ud-template-card" id="udTemplateCard">
         <h3>Pilih template undanganmu</h3>
-        <p class="ud-sub">Klik template yang paling cocok. Warna awalnya akan mengikuti template, setelah itu masih bisa kamu ubah sendiri. Masa aktif mengikuti paketmu: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan. <strong>Masa aktif berlaku setelah melakukan pembayaran.</strong> Selama masih memilih template, mengedit, atau pembayaran belum lunas, hitung mundurnya belum berjalan.</p>
+        <p class="ud-sub">Klik template yang paling cocok. Warna awalnya akan mengikuti template, setelah itu masih bisa kamu ubah sendiri. Paket selalu mengikuti kategori template yang kamu pilih: template Perunggu berarti paket Perunggu Rp49.000 dengan masa aktif 3 bulan, template Perak berarti paket Perak Rp99.000 dengan masa aktif 6 bulan, dan template Emas berarti paket Emas Rp149.000 dengan masa aktif 12 bulan. Tidak ada pilihan paket terpisah. <strong>Masa aktif berlaku setelah melakukan pembayaran.</strong> Selama masih memilih template, mengedit, atau pembayaran belum lunas, hitung mundurnya belum berjalan.</p>
         <div class="ud-template-grid" id="udTemplateGrid"></div>
         <div class="ud-lock-note" id="udTemplateLock" hidden></div>
         <div class="field" style="margin-top:20px">
           <label>Paket undanganmu</label>
-          <div class="ud-package-row" id="udPackageRow" role="group" aria-label="Pilih paket"></div>
+          <div class="ud-package-row" id="udPackageRow" role="group" aria-label="Paket mengikuti template terpilih"></div>
           <p class="ud-limit-note" id="udPackageNote"></p>
         </div>
         <div class="ud-feature-access" id="udFeatureAccess" aria-live="polite"></div>
@@ -734,8 +733,8 @@
     <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/data-bersama.js?v=20261220-4"></script>
-<script src="js/tamu.js?v=20261220-4"></script>
-<script src="js/dashboard.js?v=20261220-4"></script>
+<script src="js/data-bersama.js?v=20261220-5"></script>
+<script src="js/tamu.js?v=20261220-5"></script>
+<script src="js/dashboard.js?v=20261220-5"></script>
 </body>
 </html>

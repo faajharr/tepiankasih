@@ -106,8 +106,8 @@
     var action=btn.getAttribute("data-inv-action");
     var fiturAksi={"pilih-kado":"wishlist","konfirmasi-hadiah":"giftConfirm","gulir":"autoScroll"}[action];
     if(fiturAksi&&!hasFeature(draft,fiturAksi)){
-      setText(statusId,"Fitur ini terkunci di paket "+normalizePackageName(draft.package,"Perunggu")+
-        ". Butuh paket "+packageForRank(FEATURE_RANK[fiturAksi])+".");
+      setText(statusId,"Fitur ini terkunci di template kategori "+normalizePackageName(draft.package,"Perunggu")+
+        ". Fitur ini untuk template kategori "+packageForRank(FEATURE_RANK[fiturAksi])+".");
       return;
     }
     if(action==="musik"){

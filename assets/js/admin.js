@@ -155,10 +155,10 @@
         '</span></div>';
     }).join("");
     document.getElementById("adminRevenue").innerHTML=
-      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari pembayaran user di browser ini, termasuk paket lama yang sudah lunas sebelum naik paket</span></div>'+kartuPaket+
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari pembayaran user di browser ini, termasuk pembayaran lama yang sudah lunas sebelum ganti template kategori lebih tinggi</span></div>'+kartuPaket+
       '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Belum masuk: '+waiting.length+
       ' undangan belum lunas ('+masihDisusun+' masih disusun, '+menungguBayar+
-      ' menunggu pembayaran). Yang naik paket hanya ditunggu selisihnya, bukan harga penuh paket baru.</span></div>'+
+      ' menunggu pembayaran). Yang naik kategori template hanya ditunggu selisihnya, bukan harga penuh paket baru.</span></div>'+
       '<div class="revenue-card"><b>'+paid.length+' undangan lunas</b><span>'+expired.length+
       ' di antaranya masa aktifnya habis. Cakupan angka: dashboard user dan form pesanan di browser ini, satu data yang sama. Data contoh lama tidak dihitung.</span></div>';
 

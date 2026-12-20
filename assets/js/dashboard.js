@@ -122,9 +122,9 @@
         PACKAGES[tpl.package].priceText+", masa aktif "+PACKAGES[tpl.package].activeMonths+
         " bulan setelah pembayaran lunas). Masuk di bawah, lengkapi data mempelai, template ini langsung terpasang di dashboardmu.";
     }else{
-      note.textContent="Paket pilihanmu: "+pending.package+" ("+PACKAGES[pending.package].priceText+
+      note.textContent="Kamu melihat template kategori "+pending.package+" ("+PACKAGES[pending.package].priceText+
         ", masa aktif "+PACKAGES[pending.package].activeMonths+
-        " bulan setelah pembayaran lunas). Masuk di bawah, lengkapi data mempelai, lalu pilih template untuk paket ini.";
+        " bulan setelah pembayaran lunas). Paket selalu mengikuti kategori template, jadi masuk di bawah, lengkapi data mempelai, lalu pilih template kategori "+pending.package+".";
     }
   }
   function applyPendingChoice(){
@@ -132,42 +132,46 @@
     choiceMessage="";
     if(!draft||!pending) return;
     clearPendingChoice();
-    if(pending.templateId){
-      var tpl=templateById(pending.templateId);
-      if(draft.payment==="dibayar"&&!isActiveExpired(draft)&&
-         packageRank(tpl.package)>packageRank(draft.package)){
-        /* paket aktif yang lebih rendah tidak naik diam diam */
-        pendingLockTemplate=tpl;
-        choiceMessage="Template "+tpl.name+" pilihanmu butuh paket "+tpl.package+
-          ", sedangkan paket aktifmu sekarang "+draft.package+".";
-        return;
-      }
-      if(isActiveExpired(draft)&&packageRank(tpl.package)!==packageRank(draft.package)){
-        draft.payment="menunggu"; draft.published=false;
-        draft.paidAmount=0; draft.paidPackage="";
-        draft.activeStartedAt=""; draft.activeEndsAt="";
-        draft.activePackageMonths=0; draft.activePendingUpgrade=false;
-      }else{
-        var msg=applyPackageChange(draft,tpl.package);
-        if(msg===null){
-          if(packageRank(tpl.package)>packageRank(draft.package)){ pendingLockTemplate=tpl; return; }
-        }
-      }
-      draft.templateId=tpl.id; draft.colors=clone(tpl.colors); draft.templateChosen=true;
-      TK.bumpRev(draft); saveState();
-      choiceMessage="Template "+tpl.name+" pilihanmu dari katalog sudah terpasang (paket "+
-        draft.package+", masa aktif "+PACKAGES[draft.package].activeMonths+
-        " bulan setelah pembayaran lunas).";
+    if(!pending.templateId){
+      /* tautan lama ?paket= tidak memasang paket terpisah: paket hanya
+         mengikuti template, jadi user diarahkan memilih template */
+      choiceMessage="Paket selalu mengikuti kategori template yang dipilih. Pilih template kategori "+
+        pending.package+" ("+PACKAGES[pending.package].priceText+") supaya paketmu "+pending.package+".";
       return;
     }
-    var msgPaket=applyPackageChange(draft,pending.package);
-    if(msgPaket===null){
-      choiceMessage="Paket "+pending.package+" pilihanmu belum bisa dipasang karena paket aktifmu "+
-        draft.package+" masa aktifnya masih berjalan. Paketmu tidak berubah.";
+    var tpl=templateById(pending.templateId);
+    var lunasBerjalan=draft.payment==="dibayar"&&!isActiveExpired(draft);
+    if(lunasBerjalan&&packageRank(tpl.package)!==packageRank(draft.package)){
+      /* paket yang sudah lunas dan masa aktifnya berjalan tidak berubah
+         diam diam, naik maupun turun: template pilihan belum dipasang,
+         jadi paket tetap sama dengan kategori template yang terpasang */
+      if(packageRank(tpl.package)>packageRank(draft.package)) pendingLockTemplate=tpl;
+      choiceMessage="Template "+tpl.name+" kategori "+tpl.package+" ("+PACKAGES[tpl.package].priceText+
+        ") pilihanmu belum terpasang karena paket "+draft.package+" kamu sudah lunas dan masa aktifnya masih berjalan. "+
+        "Paket selalu mengikuti kategori template, jadi template dan paketmu tidak berubah diam-diam."+
+        (packageRank(tpl.package)<packageRank(draft.package)
+          ?" Hubungi admin TepianKasih bila ingin membahas turun ke template kategori "+tpl.package+".":"");
       return;
     }
-    saveState();
-    choiceMessage="Paket "+pending.package+" pilihanmu sudah terpasang. Setelah melengkapi data mempelai, pilih template dulu sebelum mengedit.";
+    if(isActiveExpired(draft)&&packageRank(tpl.package)!==packageRank(draft.package)){
+      /* masa aktif lama habis: paket ikut kategori template pilihan,
+         pembayaran mulai lagi dari menunggu */
+      draft.payment="menunggu"; draft.published=false;
+      draft.paidAmount=0; draft.paidPackage="";
+      draft.activeStartedAt=""; draft.activeEndsAt="";
+      draft.activePackageMonths=0; draft.activePendingUpgrade=false;
+      draft.package=tpl.package;
+    }else if(applyPackageChange(draft,tpl.package)===null){
+      choiceMessage="Template "+tpl.name+" kategori "+tpl.package+" pilihanmu belum terpasang. "+
+        packageRejectReason(draft,tpl.package);
+      return;
+    }
+    draft.templateId=tpl.id; draft.colors=clone(tpl.colors); draft.templateChosen=true;
+    draft.package=tpl.package;
+    TK.bumpRev(draft); saveState();
+    choiceMessage="Template "+tpl.name+" pilihanmu dari katalog sudah terpasang. Paketmu mengikuti kategori template ini: "+
+      tpl.package+" "+PACKAGES[tpl.package].priceText+", masa aktif "+PACKAGES[tpl.package].activeMonths+
+      " bulan setelah pembayaran lunas.";
   }
   function afterOnboardRoute(){
     var draft=currentDraft();
@@ -276,6 +280,7 @@
       draft.templateId=cocok.id; draft.colors=clone(cocok.colors); syncColorInputs();
       msg+=" Template diganti ke "+cocok.name+" ("+need+"). Isi undanganmu tetap sama.";
     }
+    draft.package=templateById(draft.templateId).package;
     saveState(); renderDynamic();
     setText("udTemplateStatus",msg);
     if(after) after(msg);
@@ -292,16 +297,16 @@
       var terkunciTurun=draft.payment==="dibayar"&&!isActiveExpired(draft)&&
         !draft.activePendingUpgrade;
       showLockPopup({
-        title:featureLabel+" khusus paket "+need,
-        text:featureLabel+" hanya tersedia untuk paket "+need+". Paketmu sekarang "+draft.package+
-          " yang lebih tinggi, jadi fitur ini tetap tidak bisa dipakai di paket "+draft.package+".",
+        title:featureLabel+" khusus template "+need,
+        text:featureLabel+" hanya tersedia untuk template kategori "+need+". Templatemu sekarang kategori "+draft.package+
+          " yang lebih tinggi, jadi fitur ini tetap tidak bisa dipakai di template kategori "+draft.package+". Paket selalu mengikuti kategori template.",
         detail:terkunciTurun
-          ?"Paket "+draft.package+" yang masa aktifnya sedang berjalan tidak bisa diturunkan ke "+need+
-           " dari sini, jadi paketmu tidak berubah. Hubungi admin TepianKasih bila ingin membahas turun paket. "+
-           "Selama paketmu "+draft.package+", undangan memakai link polosan tanpa nama tamu."
-          :"Ubah Template akan menurunkan paketmu ke "+need+" ("+PACKAGES[need].priceText+
+          ?"Paket "+draft.package+" yang masa aktifnya sedang berjalan tidak bisa diturunkan ke template kategori "+need+
+           " dari sini, jadi template dan paketmu tidak berubah. Hubungi admin TepianKasih bila ingin membahas turun kategori template. "+
+           "Selama templatemu kategori "+draft.package+", undangan memakai link polosan tanpa nama tamu."
+          :"Ubah Template akan mengganti templatemu ke kategori "+need+", jadi paketmu ikut menjadi "+need+" ("+PACKAGES[need].priceText+
            ", lebih murah "+TK.rupiah(Math.abs(selisih))+", masa aktif "+PACKAGES[need].activeMonths+
-           " bulan) dan mengganti template ke paket "+need+". Fitur khusus "+draft.package+
+           " bulan). Fitur khusus template kategori "+draft.package+
            " seperti tanpa watermark dan siaran langsung akan nonaktif. Isi undangan tidak dihapus."+
            (draft.activePendingUpgrade
              ?" Paket kembali ke yang sudah lunas, jadi undangan terbit lagi tanpa membayar selisih."
@@ -313,12 +318,12 @@
     }
     showLockPopup({
       title:featureLabel+" terkunci",
-      text:featureLabel+" adalah fitur template paket "+need+". Paketmu sekarang "+draft.package+
-        ", jadi fitur ini belum bisa dipakai.",
-      detail:"Ubah Template akan menaikkan paketmu ke "+need+" ("+PACKAGES[need].priceText+
+      text:featureLabel+" adalah fitur template kategori "+need+". Templatemu sekarang kategori "+draft.package+
+        ", jadi fitur ini belum bisa dipakai. Paket selalu mengikuti kategori template.",
+      detail:"Ubah Template akan mengganti templatemu ke kategori "+need+", jadi paketmu ikut menjadi "+need+" ("+PACKAGES[need].priceText+
         (selisih>0?", selisih "+TK.rupiah(selisih):"")+", masa aktif "+PACKAGES[need].activeMonths+
-        " bulan) dan mengganti template ke paket "+need+". Isi undangan tidak dihapus."+
-        (draft.payment==="dibayar"?" Karena paket naik, status kembali menunggu pembayaran selisih dan link undangan berhenti sampai selisih lunas."
+        " bulan). Isi undangan tidak dihapus."+
+        (draft.payment==="dibayar"?" Karena kategori template naik, status kembali menunggu pembayaran selisih dan link undangan berhenti sampai selisih lunas."
           :" Masa aktif tetap baru berjalan setelah pembayaran lunas."),
       confirmLabel:"Ubah Template",
       onConfirm:function(){ upgradeToPackage(need,after); }
@@ -351,21 +356,19 @@
     grid.innerHTML="";
     TEMPLATES.forEach(function(tpl){
       var selected=draft.templateId===tpl.id;
-      var terkunci=packageRank(tpl.package)>packageRank(draft.package);
       var button=document.createElement("button");
-      button.type="button"; button.className="ud-template-option"+(terkunci?" terkunci":"");
+      button.type="button"; button.className="ud-template-option";
       button.setAttribute("aria-pressed",selected&&draft.templateChosen?"true":"false");
-      button.setAttribute("aria-label",(terkunci?"Template terkunci ":"Pilih template ")+tpl.name+", paket "+tpl.package+
-        (terkunci?", butuh paket "+tpl.package:"")+
+      button.setAttribute("aria-label","Pilih template "+tpl.name+", kategori "+tpl.package+
+        ", paket "+tpl.package+" "+PACKAGES[tpl.package].priceText+
         ", masa aktif "+PACKAGES[tpl.package].activeMonths+" bulan setelah pembayaran lunas");
       button.innerHTML='<span class="ud-template-mini" style="background:'+tpl.colors.primary+';color:'+tpl.colors.accent+'">'+ornamentSVG(tpl.ornament)+'</span>'+
         '<span><b>'+esc(tpl.name)+'</b><small>'+esc(tpl.desc)+'</small>'+
-        '<span class="ud-template-active">Paket '+esc(tpl.package)+' · masa aktif '+
-          PACKAGES[tpl.package].activeMonths+' bulan</span>'+
-        '<small>Masa aktif berlaku setelah melakukan pembayaran.</small>'+
+        '<span class="ud-template-active">Paket '+esc(tpl.package)+' · '+esc(PACKAGES[tpl.package].priceText)+
+          ' · masa aktif '+PACKAGES[tpl.package].activeMonths+' bulan</span>'+
+        '<small>Paket mengikuti kategori template ini. Masa aktif berlaku setelah melakukan pembayaran.</small>'+
         '<span class="ud-template-meta"><span class="paket-tag tag-'+tpl.package.toLowerCase()+'">'+esc(tpl.package)+'</span>'+
         (tpl.tanpaWajah?'<span class="paket-tag tag-tw">Tanpa Wajah</span>':'')+
-        (terkunci?'<span class="paket-tag tag-terkunci">Terkunci · butuh '+esc(tpl.package)+'</span>':'')+
         (selected?'<span class="paket-tag tag-perak">'+(draft.templateChosen?'Dipilih':'Contoh awal')+'</span>':'')+'</span></span>';
       button.addEventListener("click",function(){ selectTemplate(tpl.id); });
       grid.appendChild(button);
@@ -386,8 +389,8 @@
     if(PACKAGES[tpl.package].rank>limits.rank){
       var cocok=templateForPackage(newPackage,tpl.tanpaWajah);
       draft.templateId=cocok.id;
-      note=" Template "+tpl.name+" terkunci di paket "+newPackage+", jadi tampilan memakai "+cocok.name+
-        ". Isi dan warna pilihanmu tidak dihapus.";
+      note=" Template "+tpl.name+" kategori "+tpl.package+", jadi tampilan memakai "+cocok.name+
+        " kategori "+newPackage+" supaya paket tetap mengikuti template. Isi dan warna pilihanmu tidak dihapus.";
     }
     if(draft.links.length>limits.guestLimit)
       note+=" Link tamu di atas batas "+limitText(limits.guestLimit)+" tamu paket "+newPackage+
@@ -396,7 +399,7 @@
       note+=" Foto di atas batas "+limits.photoLimit+" foto paket "+newPackage+
         " menjadi terkunci dan tidak tampil ke tamu, tidak dihapus.";
     if(limits.rank<PACKAGES[old].rank)
-      note+=" Fitur paket di atas "+newPackage+" nonaktif; isinya tetap tersimpan bila nanti naik paket lagi.";
+      note+=" Fitur template kategori di atas "+newPackage+" nonaktif; isinya tetap tersimpan bila nanti memilih template kategori lebih tinggi lagi.";
     if(wasExpired&&PACKAGES[newPackage].rank<PACKAGES[old].rank){
       draft.payment="menunggu"; draft.published=false;
       draft.paidAmount=0; draft.paidPackage="";
@@ -436,15 +439,15 @@
       selectTemplate(tpl.id);
     });
     box.hidden=false;
-    box.innerHTML="<span>Template "+esc(tpl.name)+" terkunci di paket "+esc(draft.package)+
-      ". Template ini butuh paket "+esc(tpl.package)+"; paketmu tidak berubah diam-diam.</span>"+
+    box.innerHTML="<span>Template "+esc(tpl.name)+" kategori "+esc(tpl.package)+" belum terpasang. Paketmu sekarang "+
+      esc(draft.package)+" mengikuti template yang terpasang, dan tidak berubah diam-diam.</span>"+
       '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">🔒 Ubah Template ke '+esc(tpl.package)+
       " untuk memakai template ini</button>";
     box.querySelector("#udTemplateUpgrade").addEventListener("click",function(){
       featureLockPopup("Template "+tpl.name,tpl.package,function(){ selectTemplate(tpl.id); });
     });
-    setText("udTemplateStatus","Template "+tpl.name+" terkunci. Butuh paket "+tpl.package+
-      "; paketmu sekarang "+draft.package+".");
+    setText("udTemplateStatus","Template "+tpl.name+" kategori "+tpl.package+" belum terpasang. Paketmu sekarang "+
+      draft.package+" mengikuti template yang terpasang.");
   }
   function refreshTemplateLock(){
     var draft=currentDraft(),box=document.getElementById("udTemplateLock");
@@ -454,28 +457,28 @@
       pendingLockedTemplateId=null; box.hidden=true; box.innerHTML=""; return;
     }
     box.hidden=false;
-    box.innerHTML="<span>Template "+esc(tpl.name)+" terkunci di paket "+esc(draft.package)+
-      ". Template ini butuh paket "+esc(tpl.package)+"; paketmu tidak berubah diam-diam.</span>"+
+    box.innerHTML="<span>Template "+esc(tpl.name)+" kategori "+esc(tpl.package)+" belum terpasang. Paketmu sekarang "+
+      esc(draft.package)+" mengikuti template yang terpasang, dan tidak berubah diam-diam.</span>"+
       '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">🔒 Ubah Template ke '+esc(tpl.package)+
       " untuk memakai template ini</button>";
     box.querySelector("#udTemplateUpgrade").addEventListener("click",function(){
       featureLockPopup("Template "+tpl.name,tpl.package,function(){ selectTemplate(tpl.id); });
     });
   }
-  function selectTemplate(id){
-    var draft=currentDraft(),tpl=templateById(id);
+  function pasangTemplate(tpl){
+    var draft=currentDraft();
     if(!draft) return;
-    if(packageRank(tpl.package)>packageRank(draft.package)){ showTemplateLock(tpl); return; }
     pendingLockedTemplateId=null;
     var lockBox=document.getElementById("udTemplateLock");
     if(lockBox){ lockBox.hidden=true; lockBox.innerHTML=""; }
-    var note="";
     draft.templateId=tpl.id; draft.templateChosen=true;
+    draft.package=tpl.package;
     draft.colors=clone(tpl.colors);
     saveState(); syncColorInputs(); renderDynamic();
     setActiveMenu("udEditCard");
-    setText("udTemplateStatus","Template "+tpl.name+" dipilih."+note+
-      " Paketmu "+draft.package+" dengan masa aktif "+PACKAGES[draft.package].activeMonths+" bulan. "+
+    setText("udTemplateStatus","Template "+tpl.name+" dipilih. Paketmu mengikuti kategori template ini: "+
+      tpl.package+" "+PACKAGES[tpl.package].priceText+" dengan masa aktif "+
+      PACKAGES[tpl.package].activeMonths+" bulan. "+
       (draft.payment==="dibayar"&&!isActiveExpired(draft)
         ?activeInfo(draft).detail
         :draft.payment==="dibayar"
@@ -484,52 +487,75 @@
       " Lanjut edit isi dan warnanya di bawah.");
     setText("udColorStatus","Warna awal mengikuti template "+tpl.name+".");
   }
+  function selectTemplate(id){
+    var draft=currentDraft(),tpl=templateById(id);
+    if(!draft) return;
+    if(tpl.package===draft.package){ pasangTemplate(tpl); return; }
+    var lunasBerjalan=draft.payment==="dibayar"&&!isActiveExpired(draft);
+    if(lunasBerjalan&&packageRank(tpl.package)<packageRank(draft.package)){
+      /* paket lunas yang masa aktifnya berjalan tidak turun diam diam */
+      showLockPopup({
+        title:"Template "+tpl.name+" kategori "+tpl.package,
+        text:"Paket selalu mengikuti kategori template. Template ini kategori "+tpl.package+
+          " ("+PACKAGES[tpl.package].priceText+"), sedangkan paket "+draft.package+
+          " kamu sudah lunas dan masa aktifnya masih berjalan.",
+        detail:"Template dan paketmu tidak berubah. Hubungi admin TepianKasih bila ingin membahas turun ke template kategori "+
+          tpl.package+".",
+        confirmLabel:"Mengerti",
+        onConfirm:function(){}
+      });
+      return;
+    }
+    var selisih=PACKAGES[tpl.package].price-PACKAGES[draft.package].price;
+    showLockPopup({
+      title:"Pakai template "+tpl.name+"?",
+      text:"Template ini kategori "+tpl.package+", jadi paketmu menjadi "+tpl.package+" ("+
+        PACKAGES[tpl.package].priceText+", masa aktif "+PACKAGES[tpl.package].activeMonths+
+        " bulan). Paketmu sekarang "+draft.package+" ("+PACKAGES[draft.package].priceText+
+        ") mengikuti template yang terpasang. Tidak ada pilihan paket terpisah.",
+      detail:(selisih>0?"Selisih harga "+TK.rupiah(selisih)+". ":"Harga lebih murah "+TK.rupiah(Math.abs(selisih))+". ")+
+        (lunasBerjalan
+          ?"Karena kategori template naik, status kembali menunggu pembayaran selisih, undangan belum terbit lagi, dan link undangan berhenti sampai selisih ditandai lunas. Masa aktif baru berlaku setelah selisih lunas."
+          :draft.payment==="dibayar"
+            ?"Masa aktif lama sudah habis, jadi paket baru menunggu pembayaran. Masa aktif berlaku setelah pembayaran lunas."
+            :"Masa aktif tetap baru berjalan setelah pembayaran lunas; sebelum lunas belum ada link undangan.")+
+        (tpl.package==="Perak"?" Template kategori Perak bisa membuat Link Khusus nama tamu setelah lunas."
+          :" Link Khusus nama tamu hanya untuk template kategori Perak; template ini memakai link polosan setelah lunas.")+
+        " Isi undanganmu tidak dihapus.",
+      confirmLabel:"Ya, Pakai Template Ini",
+      onConfirm:function(){
+        var d=currentDraft();
+        if(!d) return;
+        if(isActiveExpired(d)){
+          d.payment="menunggu"; d.published=false;
+          d.paidAmount=0; d.paidPackage="";
+          d.activeStartedAt=""; d.activeEndsAt="";
+          d.activePackageMonths=0; d.activePendingUpgrade=false;
+          d.package=tpl.package;
+        }else if(applyPackageChange(d,tpl.package)===null){
+          setText("udTemplateStatus",packageRejectReason(d,tpl.package)); renderDynamic(); return;
+        }
+        pasangTemplate(tpl);
+      }
+    });
+  }
   function renderPackageRow(){
     var draft=currentDraft(),row=document.getElementById("udPackageRow");
     if(!draft||!row) return;
-    row.innerHTML="";
-    Object.keys(PACKAGES).forEach(function(name){
-      var pkg=PACKAGES[name],selected=draft.package===name;
-      var label=document.createElement("label");
-      label.className="ud-choice"; label.setAttribute("data-package",name);
-      label.innerHTML='<input type="radio" name="udPackage" aria-label="Paket '+esc(name)+
-        ', masa aktif '+pkg.activeMonths+' bulan setelah pembayaran lunas" value="'+esc(name)+'"'+(selected?" checked":"")+'>'+
-        '<span><b>'+esc(name)+': '+esc(pkg.priceText)+'</b><small>'+esc(pkg.desc)+
-        ' Masa aktif berlaku setelah melakukan pembayaran.</small></span>';
-      label.querySelector("input").addEventListener("change",function(){
-        if(name===draft.package) return;
-        var selisih=PACKAGES[name].price-PACKAGES[draft.package].price;
-        showLockPopup({
-          title:(selisih>0?"Naik paket ke ":"Ganti paket ke ")+name+"?",
-          text:"Paketmu sekarang "+draft.package+" ("+PACKAGES[draft.package].priceText+
-            ", masa aktif "+PACKAGES[draft.package].activeMonths+" bulan). Paket "+name+" harganya "+
-            PACKAGES[name].priceText+" dengan masa aktif "+PACKAGES[name].activeMonths+" bulan.",
-          detail:(selisih>0?"Selisih harga "+TK.rupiah(selisih)+". ":"Selisih harga "+TK.rupiah(Math.abs(selisih))+" lebih murah. ")+
-            (draft.payment==="dibayar"&&selisih>0?"Karena paket naik, status kembali menunggu pembayaran selisih, undangan belum terbit lagi, dan link undangan berhenti sampai selisih ditandai lunas. Masa aktif baru berlaku setelah selisih lunas."
-              :draft.payment==="dibayar"?"Masa aktif yang sedang berjalan tetap mengikuti pembayaran lunas sebelumnya."
-              :"Masa aktif tetap baru berjalan setelah pembayaran lunas; sebelum lunas belum ada link undangan.")+
-            (name==="Perak"?" Paket Perak bisa membuat Link Khusus nama tamu setelah lunas."
-              :" Link Khusus nama tamu hanya untuk paket Perak; paket ini memakai link polosan setelah lunas."),
-          confirmLabel:"Ya, Ganti Paket",
-          onConfirm:function(){
-            var msg=applyPackageChange(draft,name);
-            if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,name)); renderDynamic(); return; }
-            saveState(); renderDynamic(); setText("udTemplateStatus",msg);
-          },
-          onCancel:function(){ renderDynamic(); }
-        });
-        renderDynamic();
-      });
-      row.appendChild(label);
-    });
-    var limits=PACKAGES[draft.package];
-    setText("udPackageNote","Paket "+draft.package+": masa aktif "+limits.activeMonths+" bulan, tamu "+
+    var tpl=templateById(draft.templateId),limits=PACKAGES[tpl.package];
+    row.innerHTML='<div class="ud-choice" data-package="'+esc(tpl.package)+'">'+
+      '<span><b>'+esc(tpl.package)+': '+esc(limits.priceText)+'</b>'+
+      '<small>Paket ini mengikuti kategori template '+esc(tpl.name)+
+      (draft.templateChosen?' yang kamu pilih':' contoh awal')+
+      '. Tidak ada pilihan paket terpisah: ganti template di atas, paket dan harganya ikut kategori template itu. '+
+      esc(limits.desc)+' Masa aktif berlaku setelah melakukan pembayaran.</small></span></div>';
+    setText("udPackageNote","Paket "+tpl.package+": masa aktif "+limits.activeMonths+" bulan, tamu "+
       draft.links.length+" dari "+limitText(limits.guestLimit)+
       ", foto "+draft.gallery.length+" dari "+limits.photoLimit+
       ". Masa aktif berlaku setelah melakukan pembayaran. "+
       (draft.payment==="dibayar"?activeInfo(draft).detail:
         "Selama masih edit atau pembayaran belum lunas, hitung mundurnya belum berjalan.")+
-      " Template dan fitur di atas paket "+draft.package+" terkunci; naikkan paket dulu bila ingin memakainya.");
+      " Fitur template kategori di atas "+tpl.package+" terkunci; pilih template kategori itu bila ingin memakainya.");
   }
   function renderPresets(){
     var draft=currentDraft(),wrap=document.getElementById("udPresets");
@@ -630,7 +656,7 @@
         note.hidden=!locked;
         if(locked){
           var judulFitur=(fs.querySelector("legend")?fs.querySelector("legend").textContent.trim():"Fitur ini");
-          note.innerHTML="<span>🔒 "+esc(judulFitur)+" terkunci di paket "+esc(draft.package)+". Fitur ini untuk template paket "+esc(need)+
+          note.innerHTML="<span>🔒 "+esc(judulFitur)+" terkunci di template kategori "+esc(draft.package)+". Fitur ini untuk template kategori "+esc(need)+
             ". Isi yang sudah ditulis tidak dihapus.</span>"+
             '<button class="mini-btn kecil" type="button" data-upgrade="'+esc(need)+'">Ubah Template</button>';
           note.querySelector("[data-upgrade]").addEventListener("click",function(){
@@ -646,8 +672,7 @@
     if(!draft||!box) return;
     var rank=packageRank(draft.package);
     var items=[];
-    var templateAktif=Object.keys(PACKAGES).filter(function(n){ return PACKAGES[n].rank<=rank; }).join(" & ");
-    items.push({label:"Template "+templateAktif,need:null});
+    items.push({label:"Template kategori "+draft.package,need:null});
     items.push({label:PACKAGES[draft.package].photoLimit+" foto · tamu "+
       limitText(PACKAGES[draft.package].guestLimit),need:null});
     items.push({label:"Link Khusus nama tamu",need:draft.package==="Perak"?null:"Perak"});
@@ -662,13 +687,13 @@
     });
     Object.keys(PACKAGES).forEach(function(name){
       if(PACKAGES[name].rank>rank){
-        items.push({label:"Template "+name,need:name});
+        items.push({label:"Template kategori "+name,need:name});
         items.push({label:PACKAGES[name].photoLimit+" foto · tamu "+limitText(PACKAGES[name].guestLimit),need:name});
       }
     });
     box.innerHTML="<h4>Fitur paket "+esc(draft.package)+"</h4>"+
       '<p class="ud-sub" style="margin-bottom:0">Yang bertanda terkunci tidak aktif di undangan tamu, '+
-      "pratinjau, editor, maupun Link Khusus. Isinya tetap tersimpan bila nanti naik paket.</p>"+
+      "pratinjau, editor, maupun Link Khusus. Isinya tetap tersimpan bila nanti memilih template kategori lebih tinggi.</p>"+
       '<div class="ud-feature-grid">'+items.map(function(item){
         return '<div class="ud-feature-item'+(item.need?" terkunci":"")+'"><span>'+
           (item.need?"🔒 Terkunci · ":"Aktif · ")+esc(item.label)+
@@ -690,7 +715,7 @@
     setText("udGalleryNote","Foto terunggah "+draft.gallery.length+" dari "+limits.photoLimit+
       " foto paket "+draft.package+". Foto hanya tersimpan di browser ini."+
       (draft.gallery.length>limits.photoLimit
-        ?" Foto di atas batas terkunci dan tidak tampil ke tamu, tapi tidak dihapus. Naikkan paket untuk menampilkannya lagi."
+        ?" Foto di atas batas terkunci dan tidak tampil ke tamu, tapi tidak dihapus. Pilih template kategori lebih tinggi untuk menampilkannya lagi."
         :""));
     grid.innerHTML=draft.gallery.length?"":'<p class="ud-limit-note">Belum ada foto unggahan. Pratinjau memakai foto atau ornamen contoh di bawah.</p>';
     draft.gallery.forEach(function(src,i){
@@ -845,8 +870,8 @@
       return;
     }
     if(draft.package!=="Perak"){
-      list.innerHTML='<div class="ud-empty">🔒 Link Khusus nama tamu terkunci di paket '+esc(draft.package)+
-        '. Fitur ini hanya untuk paket Perak. <button class="mini-btn kecil" type="button" id="udNamedUpgrade">Ubah Template</button></div>';
+      list.innerHTML='<div class="ud-empty">🔒 Link Khusus nama tamu terkunci di template kategori '+esc(draft.package)+
+        '. Fitur ini hanya untuk template kategori Perak. <button class="mini-btn kecil" type="button" id="udNamedUpgrade">Ubah Template</button></div>';
       var up=list.querySelector("#udNamedUpgrade");
       if(up) up.addEventListener("click",function(){ featureLockPopup("Link Khusus nama tamu","Perak"); });
       return;
@@ -1089,8 +1114,8 @@
         priorityBox.innerHTML="<span>Bantuan prioritas &amp; revisi didahulukan aktif untuk paket Emasmu.</span>";
       }else{
         priorityBox.hidden=false;
-        priorityBox.innerHTML="<span>🔒 Bantuan prioritas &amp; revisi didahulukan terkunci di paket "+
-          esc(draft.package)+". Fitur ini untuk template paket Emas. Bantuan admin biasa tetap bisa dipakai.</span>"+
+        priorityBox.innerHTML="<span>🔒 Bantuan prioritas &amp; revisi didahulukan terkunci di template kategori "+
+          esc(draft.package)+". Fitur ini untuk template kategori Emas. Bantuan admin biasa tetap bisa dipakai.</span>"+
           '<button class="mini-btn kecil" type="button" data-priority-upgrade>Ubah Template</button>';
         priorityBox.querySelector("[data-priority-upgrade]").addEventListener("click",function(){
           featureLockPopup("Bantuan prioritas & revisi didahulukan","Emas");
@@ -1324,7 +1349,7 @@
     setText("udPayMethod",draft.paymentMethod);
     var selisihBayar=TK.waitingAmountOf(draft);
     setText("udPayTotal",draft.activePendingUpgrade&&draft.payment==="menunggu"
-      ?TK.rupiah(selisihBayar)+" (selisih naik paket, "+TK.rupiah(TK.paidAmountOf(draft))+" sudah masuk)"
+      ?TK.rupiah(selisihBayar)+" (selisih naik kategori template, "+TK.rupiah(TK.paidAmountOf(draft))+" sudah masuk)"
       :limits.priceText);
     var payBtn=document.getElementById("udPayBtn");
     payBtn.textContent=active.expired?"Masa aktif habis, minta admin memperpanjang contoh":
@@ -1573,7 +1598,7 @@
     var result=addGuestLinks(draft,[name]);
     if(!result.added.length){
       setText("udGuestStatus",result.skipped[0]&&result.skipped[0].indexOf("batas")>=0
-        ?"Batas tamu paket "+draft.package+" sudah penuh ("+PACKAGES[draft.package].guestLimit+" tamu). Naikkan paket untuk menambah tamu."
+        ?"Batas tamu paket "+draft.package+" sudah penuh ("+PACKAGES[draft.package].guestLimit+" tamu). Pilih template kategori lebih tinggi untuk menambah tamu."
         :"Link untuk "+name+" sudah ada, tidak dibuat dobel.");
       return;
     }
@@ -1633,7 +1658,7 @@
     if(!account||!draft) return;
     if(!hasFeature(draft,"rsvpRecap")){
       featureLockPopup("Rekap Kabar Kehadiran","Perak",function(){ showUdPage("rsvp"); });
-      setText("udRsvpStatus","🔒 Rekap Kabar Kehadiran terkunci di paket "+draft.package+". Fitur ini untuk template paket Perak.");
+      setText("udRsvpStatus","🔒 Rekap Kabar Kehadiran terkunci di template kategori "+draft.package+". Fitur ini untuk template kategori Perak.");
       return;
     }
     var names=shortName(draft.content.bride,"")+" & "+shortName(draft.content.groom,"");
@@ -1760,6 +1785,8 @@
   });
   document.addEventListener("tepiankasih:state-diganti",function(){
     refreshState();
+    var ob=document.getElementById("onboardPopup");
+    if(ob&&currentDraft()&&currentDraft().onboarded) ob.hidden=true;
     if(currentAccount()){
       loginOverlay.hidden=true;
       dashboard.hidden=false;
@@ -1824,7 +1851,8 @@
        dilengkapi kapan saja dari menu Edit */
     if(draft&&!draft.templateChosen){ afterOnboardRoute(); return; }
     if(pendingLockTemplate){ afterOnboardRoute(); return; }
-    setText("udNextText","Data mempelai bisa dilengkapi kapan saja dari menu Edit. Langkah berikutnya tetap sama seperti di bawah ini.");
+    setText("udNextText",(choiceMessage?choiceMessage+" ":"")+
+      "Data mempelai bisa dilengkapi kapan saja dari menu Edit. Langkah berikutnya tetap sama seperti di bawah ini.");
   });
   document.addEventListener("keydown",function(e){
     if(e.key!=="Escape") return;

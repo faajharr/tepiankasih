@@ -24,7 +24,7 @@
   window.addEventListener("hashchange",ruteLama);
 })();
 </script>
-<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-4">
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-5">
 </head>
 <body data-page="landing">
 <a class="skip-link" href="#atas">Lewati ke isi halaman</a>
@@ -318,7 +318,7 @@
             <li><span class="tick">✓</span><span>Peta &amp; petunjuk lokasi</span></li>
             <li><span class="tick">✓</span><span>Template paket Perunggu, termasuk Gerbang Istana Tanpa Wajah</span></li>
           </ul>
-          <button class="btn ghost pilih-paket" type="button" data-paket="Perunggu · Rp49.000">Pilih Perunggu</button>
+          <button class="btn ghost lihat-template-paket" type="button" data-paket="Perunggu">Lihat Template Perunggu</button>
         </article>
 
         <article class="plan plan-perak unggul rv">
@@ -338,9 +338,9 @@
             <li><span class="tick">✓</span><span>Gelembung ucapan melayang</span></li>
             <li><span class="tick">✓</span><span>Gulir otomatis</span></li>
             <li><span class="tick">✓</span><span>Konfirmasi kirim hadiah</span></li>
-            <li><span class="tick">✓</span><span>Template paket Perunggu dan Perak, termasuk Anyaman Songket Tanpa Wajah</span></li>
+            <li><span class="tick">✓</span><span>Template kategori Perak, termasuk Anyaman Songket Tanpa Wajah</span></li>
           </ul>
-          <button class="btn pilih-paket" type="button" data-paket="Perak · Rp99.000">Pilih Perak</button>
+          <button class="btn lihat-template-paket" type="button" data-paket="Perak">Lihat Template Perak</button>
         </article>
 
         <article class="plan plan-emas rv">
@@ -359,12 +359,12 @@
             <li><span class="tick">✓</span><span>Tampilan desktop terbelah</span></li>
             <li><span class="tick">✓</span><span>Tanpa watermark</span></li>
             <li><span class="tick">✓</span><span>Bantuan prioritas &amp; revisi didahulukan</span></li>
-            <li><span class="tick">✓</span><span>Semua template, termasuk Koleksi Tanpa Wajah</span></li>
+            <li><span class="tick">✓</span><span>Template kategori Emas, termasuk Melur &amp; Awan Larat Tanpa Wajah</span></li>
           </ul>
-          <button class="btn ghost pilih-paket" type="button" data-paket="Emas · Rp149.000">Pilih Emas</button>
+          <button class="btn ghost lihat-template-paket" type="button" data-paket="Emas">Lihat Template Emas</button>
         </article>
       </div>
-      <p class="harga-note">Masa aktif Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundurnya baru mulai berjalan setelah pembayaran ditandai lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif. Semua paket bisa diedit sendiri dari dashboard, dan admin siap membantu bila kalian minta dibantu sampai jadi. Sebelum pembayaran lunas, belum ada link undangan yang dibuat. Setelah lunas, semua paket bisa membagikan link polosan, dan paket Perak juga bisa membuat Link Khusus dengan nama tamu.</p>
+      <p class="harga-note">Paket selalu mengikuti kategori template yang dipilih: template Perunggu berarti paket Perunggu Rp49.000, template Perak berarti paket Perak Rp99.000, dan template Emas berarti paket Emas Rp149.000. Tidak ada pilihan paket terpisah. Masa aktif Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundurnya baru mulai berjalan setelah pembayaran ditandai lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif. Semua paket bisa diedit sendiri dari dashboard, dan admin siap membantu bila kalian minta dibantu sampai jadi. Sebelum pembayaran lunas, belum ada link undangan yang dibuat. Setelah lunas, semua paket bisa membagikan link polosan, dan paket Perak juga bisa membuat Link Khusus dengan nama tamu.</p>
     </div>
   </section>
 
@@ -415,7 +415,7 @@
           </details>
           <details>
             <summary>Bagaimana cara membayarnya?</summary>
-            <p>Kalian bisa memilih template dan mengedit dulu sampai yakin. Detail pembayaran disampaikan admin setelah pilihan paket disepakati, dan link undangan baru dibuat setelah pembayaran lunas.</p>
+            <p>Kalian bisa memilih template dan mengedit dulu sampai yakin. Detail pembayaran disampaikan admin setelah template dipilih, paketnya mengikuti kategori template itu, dan link undangan baru dibuat setelah pembayaran lunas.</p>
           </details>
           <details>
             <summary>Berapa lama masa aktif undangannya?</summary>
@@ -464,18 +464,14 @@
           </div>
           <div class="two">
             <div class="field">
-              <label for="fPaket">Paket</label>
-              <select id="fPaket" name="paket">
-                <option>Perunggu · Rp49.000</option>
-                <option selected>Perak · Rp99.000</option>
-                <option>Emas · Rp149.000</option>
-              </select>
+              <label id="fPaketInfoLabel">Paket mengikuti template</label>
+              <p class="paket-ikut" id="fPaketInfo" aria-live="polite">Perak · Rp99.000</p>
+              <div class="hint">Tidak ada pilihan paket terpisah. Harga dan masa aktif mengikuti kategori template yang kamu pilih.</div>
             </div>
             <div class="field">
               <label for="fTemplate">Template</label>
               <select id="fTemplate" name="template"></select>
-              <div class="hint" id="fPaketHint">Perak dipilih sebagai awal karena paling dipilih pasangan. Template yang lebih tinggi dari paketmu akan terkunci sampai paketnya dinaikkan.</div>
-              <button class="mini-btn kecil" type="button" id="fUpgradePaket" hidden>Naik paket</button>
+              <div class="hint" id="fPaketHint">Paket selalu mengikuti kategori template yang dipilih.</div>
             </div>
           </div>
           <div class="field">
@@ -798,8 +794,8 @@
     </div>
   </div>
 </div>
-<script src="assets/js/data-bersama.js?v=20261220-4"></script>
-<script src="assets/js/tamu.js?v=20261220-4"></script>
-<script src="assets/js/landing.js?v=20261220-4"></script>
+<script src="assets/js/data-bersama.js?v=20261220-5"></script>
+<script src="assets/js/tamu.js?v=20261220-5"></script>
+<script src="assets/js/landing.js?v=20261220-5"></script>
 </body>
 </html>
