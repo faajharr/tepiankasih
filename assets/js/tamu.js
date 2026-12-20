@@ -238,7 +238,7 @@
       banner.hidden=true; banner.textContent="";
     }else if(draft.payment!=="dibayar"){
       banner.hidden=false;
-      banner.textContent="Preview contoh: undangan ini belum aktif karena belum ditandai lunas. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan. Isi teksnya ikut terbawa di link ini; foto unggahan tidak ikut.";
+      banner.textContent="Pratinjau contoh: undangan ini belum aktif karena belum ditandai lunas. Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan. Isi teksnya ikut terbawa di link ini; foto unggahan tidak ikut.";
     }else if(!draft.published){
       banner.hidden=false;
       banner.textContent="Undangan ini sudah dibayar contoh, tapi sedang disembunyikan oleh mempelai. Masa aktifnya tetap berjalan sampai "+active.endText+".";

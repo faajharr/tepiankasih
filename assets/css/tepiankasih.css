@@ -352,7 +352,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(246,240,226,.94);backdro
   padding:19px 4px;font-family:var(--serif);font-size:1.14rem;min-height:52px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";font-size:1.4rem;color:var(--terra);flex:none;line-height:1}
-.faq details[open] summary::after{content:"–"}
+.faq details[open] summary::after{content:"-"}
 .faq details p{margin:0 4px 20px;color:var(--muted);font-size:.96rem}
 .order-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(24px,4vw,38px)}
 .order-card h3{font-size:1.65rem;margin-bottom:6px}
@@ -930,8 +930,7 @@ footer{overflow:hidden}
   padding:9px 16px;border:1px solid rgba(231,214,174,.45);border-radius:99px;color:#fbf7ec;
   text-decoration:none;font-weight:700;background:rgba(251,247,236,.06);white-space:nowrap}
 .app-back:hover,.app-cross:hover{background:rgba(251,247,236,.14);border-color:var(--emas-soft)}
-.app-place{margin-right:auto;font-family:var(--serif);font-size:1.05rem;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--emas-soft)}
+.app-place{margin-right:auto;font-family:var(--serif);font-size:1.15rem;color:var(--emas-soft)}
 @media (max-width:560px){
   .app-bar{gap:9px}
   .app-place{order:3;flex-basis:100%;margin-right:0}
@@ -1129,6 +1128,7 @@ footer{overflow:hidden}
 .login-label{display:inline-block;margin-top:17px;border:1.5px dashed var(--terra);color:#9c452c;
   border-radius:99px;padding:6px 14px;font-weight:800;font-size:.86rem;background:#fff7ec}
 .login-card .login-note{color:var(--muted);margin:15px 0 22px}
+.login-card #loginChoiceNote{margin:-8px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff8e8;color:var(--ink)}
 .login-accounts{display:grid;gap:12px}
 .login-account{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;text-align:left;
   border:1.5px solid var(--line);border-radius:17px;background:#fffdf6;padding:13px 16px;color:var(--ink);
@@ -1449,7 +1449,7 @@ footer{overflow:hidden}
   display:flex;align-items:center;gap:8px;list-style:none}
 .pantau-rsvp summary::-webkit-details-marker{display:none}
 .pantau-rsvp summary::after{content:"+";font-size:1.3rem;color:var(--terra);line-height:1}
-.pantau-rsvp[open] summary::after{content:"–"}
+.pantau-rsvp[open] summary::after{content:"-"}
 .pantau-rsvp-list{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;padding-bottom:6px}
 .pantau-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap;
   border-top:1px solid var(--line);padding-top:16px}

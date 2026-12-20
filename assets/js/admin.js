@@ -133,7 +133,11 @@
     });
     var paid=hitung.filter(function(r){ return r.inv.payment==="dibayar"; });
     var expired=paid.filter(function(r){ return TK.isActiveExpired(r.inv); });
-    var waiting=hitung.filter(function(r){ return r.inv.payment==="menunggu"; });
+    /* belum masuk mencakup masih disusun dan menunggu pembayaran,
+       sama dengan kartu Belum lunas di ringkasan bawah */
+    var waiting=hitung.filter(function(r){ return r.inv.payment!=="dibayar"; });
+    var masihDisusun=waiting.filter(function(r){ return r.inv.payment==="belum"; }).length;
+    var menungguBayar=waiting.length-masihDisusun;
     /* uang yang sudah masuk, termasuk pembayaran paket lama dari user
        yang sedang menunggu selisih naik paket */
     var revenue=hitung.reduce(function(sum,r){ return sum+TK.paidAmountOf(r.inv); },0);
@@ -146,24 +150,25 @@
       var w=waiting.filter(function(r){ return r.package===name&&TK.waitingAmountOf(r.inv)>0; });
       var wTotal=w.reduce(function(sum,r){ return sum+TK.waitingAmountOf(r.inv); },0);
       return '<div class="revenue-card"><b>'+esc(TK.rupiah(masuk))+'</b><span>'+
-        esc(name)+' · '+esc(TK.packages[name].priceText)+' · '+n+' lunas'+
-        (w.length?' · menunggu '+esc(TK.rupiah(wTotal))+' dari '+w.length+' undangan':'')+
+        esc(name)+' masuk · harga '+esc(TK.packages[name].priceText)+' · '+n+' undangan lunas di paket ini'+
+        (w.length?' · belum masuk '+esc(TK.rupiah(wTotal))+' dari '+w.length+' undangan':'')+
         '</span></div>';
     }).join("");
     document.getElementById("adminRevenue").innerHTML=
       '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari pembayaran user di browser ini, termasuk paket lama yang sudah lunas sebelum naik paket</span></div>'+kartuPaket+
-      '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Belum masuk: menunggu pembayaran dari '+
-      waiting.length+' undangan. Yang naik paket hanya ditunggu selisihnya, bukan harga penuh paket baru.</span></div>'+
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Belum masuk: '+waiting.length+
+      ' undangan belum lunas ('+masihDisusun+' masih disusun, '+menungguBayar+
+      ' menunggu pembayaran). Yang naik paket hanya ditunggu selisihnya, bukan harga penuh paket baru.</span></div>'+
       '<div class="revenue-card"><b>'+paid.length+' undangan lunas</b><span>'+expired.length+
       ' di antaranya masa aktifnya habis. Cakupan angka: dashboard user dan form pesanan di browser ini, satu data yang sama. Data contoh lama tidak dihitung.</span></div>';
 
-    var totalRsvp=invs.reduce(function(sum,r){ return sum+r.draft.rsvp.length; },0);
-    var totalOpens=invs.reduce(function(sum,r){
+    var totalRsvp=hitung.reduce(function(sum,r){ return sum+r.draft.rsvp.length; },0);
+    var totalOpens=hitung.reduce(function(sum,r){
       return sum+r.draft.links.reduce(function(s,l){ return s+l.opens; },0);
     },0);
-    document.getElementById("statTotal").textContent=invs.length;
-    document.getElementById("statAktif").textContent=countAktif(invs);
-    document.getElementById("statDraft").textContent=countStatus(invs,"draft")+countStatus(invs,"menunggu");
+    document.getElementById("statTotal").textContent=hitung.length;
+    document.getElementById("statAktif").textContent=countAktif(hitung);
+    document.getElementById("statDraft").textContent=waiting.length;
     document.getElementById("statRsvp").textContent=totalRsvp;
     document.getElementById("statOpens").textContent=totalOpens;
   }
@@ -273,7 +278,7 @@
     draft.rsvp.forEach(function(r){ if(counts[r.status]!==undefined) counts[r.status]++; });
     var ucapan=draft.rsvp.filter(function(r){ return r.message&&!r.hidden; });
     var active=TK.activeInfo(draft);
-    var actions='<button class="mini-btn solid" type="button" data-pantau-preview="'+esc(row.id)+'">Lihat preview undangan</button>';
+    var actions='<button class="mini-btn solid" type="button" data-pantau-preview="'+esc(row.id)+'">Lihat pratinjau undangan</button>';
     if(draft.payment!=="dibayar")
       actions+='<button class="mini-btn" type="button" data-pantau-bayar="dibayar" data-pantau-id="'+esc(row.id)+'">Tandai lunas contoh, mulai masa aktif &amp; terbitkan</button>';
     if(draft.payment==="dibayar"){
@@ -349,7 +354,7 @@
           /* jalan cadangan: buka alamat undangannya langsung */
           var url=TK.previewUrl?TK.previewUrl("account",id):"";
           if(url) window.location.href=url;
-          else pantauStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
+          else pantauStatus.textContent="Pratinjau belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
         });
       });
       pantauList.querySelectorAll("[data-pantau-bayar]").forEach(function(btn){
@@ -471,7 +476,7 @@
         /* jalan cadangan: buka alamat undangannya langsung */
         var url=TK.previewUrl?TK.previewUrl(row.kind,row.id):"";
         if(url) window.location.href=url;
-        else adminStatus.textContent="Preview belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
+        else adminStatus.textContent="Pratinjau belum bisa dibuka. Coba klik Perbarui pantauan dulu ya.";
       });
       el.querySelector('[data-aksi="tautan"]').addEventListener("click",function(){
         el.querySelector(".oi-link").classList.toggle("show");

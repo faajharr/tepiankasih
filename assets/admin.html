@@ -7,7 +7,7 @@
 <meta name="description" content="Panel admin contoh TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Admin Contoh TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-3">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-4">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
@@ -104,7 +104,7 @@
       <div class="pantau-card" id="pendapatanAdmin" style="margin-bottom:0">
         <div class="pantau-head"><div>
           <h3>Pendapatan dari pembayaran user</h3>
-          <p>Total masuk dan rincian per paket, dihitung dari undangan contoh di browser ini yang ditandai lunas. Yang masih menunggu pembayaran belum dihitung sebagai pendapatan.</p>
+          <p>Total masuk dan rincian per paket, dihitung dari undangan user dan form pesanan di browser ini. Yang belum lunas, baik masih disusun maupun menunggu pembayaran, tampil sebagai belum masuk dan tidak dihitung sebagai pendapatan. Data contoh lama tidak dihitung.</p>
         </div></div>
         <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan contoh" style="margin-top:16px"></div>
       </div>
@@ -140,10 +140,10 @@
       </div>
 
       <div class="admin-stats" aria-label="Ringkasan admin">
-        <div class="stat"><b id="statTotal">0</b><span>Total undangan contoh</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>Total undangan user dan form pesanan, tanpa data contoh lama</span></div>
         <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
         <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
-        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk (semua undangan contoh)</span></div>
+        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk, tanpa data contoh lama</span></div>
         <div class="stat"><b id="statOpens">0</b><span>Link dibuka di perangkat ini</span></div>
       </div>
 
@@ -249,8 +249,8 @@
     <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/data-bersama.js?v=20261220-3"></script>
-<script src="js/tamu.js?v=20261220-3"></script>
-<script src="js/admin.js?v=20261220-3"></script>
+<script src="js/data-bersama.js?v=20261220-4"></script>
+<script src="js/tamu.js?v=20261220-4"></script>
+<script src="js/admin.js?v=20261220-4"></script>
 </body>
 </html>

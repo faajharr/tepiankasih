@@ -122,7 +122,7 @@
           '<span class="tpl-active">Masa aktif '+MASA_AKTIF[t.paket]+' bulan. Masa aktif berlaku setelah melakukan pembayaran.</span></div>' +
         '<div class="tpl-actions">' +
           '<a class="btn ghost lihat" href="assets/demo.html?template='+t.id+'">Lihat Contoh</a>' +
-          '<button class="btn terra pilih" type="button" data-i="'+i+'">Pesan</button>' +
+          '<a class="btn terra pilih" href="assets/dashboard.html?pilih='+t.id+'">Pilih Template Ini</a>' +
         '</div>' +
       '</div>';
     grid.appendChild(card);
@@ -229,17 +229,12 @@
     selaraskanPaketTemplate("template");
     if(scroll) document.getElementById("pesan").scrollIntoView({behavior:"smooth",block:"start"});
   }
-  grid.addEventListener("click", function(e){
-    var lihat = e.target.closest(".lihat");
-    var pilih = e.target.closest(".pilih");
-    /* Lihat Contoh adalah tautan ke halaman demo terpisah */
-    if(pilih) pilihTemplate(+pilih.dataset.i, true);
-  });
+  /* Lihat Contoh membuka demo terpisah, Pilih Template Ini membawa
+     pilihan ke dashboard: daftar, lengkapi data, template langsung terpasang */
   document.querySelectorAll(".pilih-paket").forEach(function(btn){
     btn.addEventListener("click", function(){
-      paketSelect.value = btn.dataset.paket;
-      selaraskanPaketTemplate("paket");
-      document.getElementById("pesan").scrollIntoView({behavior:"smooth",block:"start"});
+      var paket=btn.dataset.paket.split(/[\u2014·]/)[0].trim();
+      window.location.href = "assets/dashboard.html?paket=" + encodeURIComponent(paket);
     });
   });
   var RANK_PAKET = {Perunggu:1, Perak:2, Emas:3};
@@ -286,6 +281,8 @@
     for(var i=0;i<TEMPLATES.length;i++) if(TEMPLATES[i].id===pilih){
       paketSelect.value=paketValue(TEMPLATES[i].paket);
       pilihTemplate(i,false);
+      try{ localStorage.setItem("tepiankasih-template-pilihan-v1",
+        JSON.stringify({templateId:TEMPLATES[i].id,at:Date.now()})); }catch(e){}
       break;
     }
   })();
@@ -303,7 +300,7 @@
   document.getElementById("invDate").textContent =
     (HARI[target.getDay()]+" · "+target.getDate()+" "+BULAN[target.getMonth()]+" "+target.getFullYear()).toUpperCase();
   document.getElementById("invAkad").textContent = tglPanjang+" · 08.00 WIB";
-  document.getElementById("invResepsi").textContent = tglPanjang+" · 11.00–13.00 WIB";
+  document.getElementById("invResepsi").textContent = tglPanjang+" · 11.00 sampai 13.00 WIB";
   function tickCountdown(){
     var diff = Math.max(0, target - new Date());
     var d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
@@ -605,7 +602,11 @@
   var resultText = document.getElementById("resultText");
   var copyStatus = document.getElementById("copyStatus");
 
-  function val(id){ return document.getElementById(id).value.trim(); }
+  function val(id){
+    var v=document.getElementById(id).value.trim();
+    return window.TepianKasih&&window.TepianKasih.tanpaPisahPanjang
+      ?window.TepianKasih.tanpaPisahPanjang(v):v;
+  }
   function check(id, errId){
     var ok = val(id).length > 0;
     document.getElementById(errId).classList.toggle("show", !ok);

@@ -141,7 +141,7 @@
           resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas",
           bankName:"BCA (contoh)",bankNumber:"1234567890",bankHolder:"Aisyah Putri (contoh)"}),
         colors:{primary:"#173d31",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[],onboarded:false,registrantRole:"",shareTextTemplate:"",
+        links:[],onboarded:false,templateChosen:false,registrantRole:"",shareTextTemplate:"",
         rsvp:[
           {id:"rsvp-a1",name:"Bapak Ahmad & Keluarga",status:"ya",message:"Barakallah, lancar sampai hari H.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
           {id:"rsvp-a2",name:"Kak Rina",status:"ya",message:"Selamat ya, akhirnya sampai juga di hari bahagia.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
@@ -166,7 +166,7 @@
           resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Pontianak",
           music:"piano",photo:"senja"}),
         colors:{primary:"#0b2e25",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[],onboarded:false,registrantRole:"",shareTextTemplate:"",
+        links:[],onboarded:false,templateChosen:false,registrantRole:"",shareTextTemplate:"",
         rsvp:[
           {id:"rsvp-f1",name:"Kak Dina",status:"ya",message:"Siap hadir, ditunggu hari bahagianya.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
           {id:"rsvp-f2",name:"Bang Ilham",status:"ragu",message:"Masih menyesuaikan jadwal kerja.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
@@ -461,7 +461,9 @@
     return 0;
   }
   function waitingAmountOf(inv){
-    if(!inv||inv.payment!=="menunggu") return 0;
+    /* belum lunas mencakup masih disusun (belum) dan menunggu pembayaran:
+       keduanya belum masuk, yang naik paket hanya ditunggu selisihnya */
+    if(!inv||inv.payment==="dibayar") return 0;
     var price=PACKAGES[normalizePackageName(inv.package,"Perunggu")].price;
     return Math.max(0,price-paidAmountOf(inv));
   }
@@ -487,7 +489,15 @@
   function notifyChanged(){ document.dispatchEvent(new CustomEvent("tepiankasih:data-berubah")); }
 
   /* ---------- normalisasi & migrasi data lama ---------- */
-  function cleanStr(v,max){ return typeof v==="string"?v.slice(0,max||600):""; }
+  /* tanda pisah panjang tidak dipakai di teks situs, termasuk isi lama
+     yang tersimpan: diganti koma atau kata sampai sesuai konteksnya */
+  function tanpaPisahPanjang(v){
+    return String(v==null?"":v)
+      .replace(/(\d)\s*\u2013\s*(\d)/g,"$1 sampai $2")
+      .replace(/\s*\u2014\s*/g,", ")
+      .replace(/\s*\u2013\s*/g,", ");
+  }
+  function cleanStr(v,max){ return typeof v==="string"?tanpaPisahPanjang(v).slice(0,max||600):""; }
   function normalizeContent(saved,defaults){
     var c=clone(defaults);
     if(!saved||typeof saved!=="object") return c;
@@ -508,7 +518,7 @@
          dipotong, nanti foto sampul rusak setelah halaman dimuat ulang */
       var isImageField=["coverPhoto","bridePhoto","groomPhoto","qrisImage"].indexOf(k)>=0;
       c[k]=isImageField&&saved[k].length<900000&&safeImageSrc(saved[k])
-        ?saved[k]:saved[k].slice(0,1200);
+        ?saved[k]:tanpaPisahPanjang(saved[k]).slice(0,1200);
     });
     if(!MUSIC[c.music]) c.music="melayu";
     if(!PHOTOS[c.photo]) c.photo="ornamen";
@@ -593,7 +603,21 @@
     d.published=d.payment==="dibayar"&&saved.published!==false;
     d.opens=Math.max(0,parseInt(saved.opens,10)||0);
     d.onboarded=!!saved.onboarded;
+    d.templateChosen=typeof saved.templateChosen==="boolean"?saved.templateChosen:!!saved.onboarded;
     d.registrantRole=["pria","wanita"].indexOf(saved.registrantRole)>=0?saved.registrantRole:"";
+    /* data mempelai yang sudah diubah dari contoh awal dan lengkap
+       (misalnya diisi lewat menu Edit) tidak memunculkan popup lengkapi
+       data lagi di setiap login. Contoh awal yang belum disentuh tetap
+       menampilkan popup sekali setelah daftar. */
+    var isiBerubahDariContoh=d.content.bride!==account.defaultDraft.content.bride||
+      d.content.groom!==account.defaultDraft.content.groom||
+      d.content.akadDate!==account.defaultDraft.content.akadDate;
+    if(!d.onboarded&&isiBerubahDariContoh&&d.content.bride.trim()&&d.content.groom.trim()&&d.content.akadDate){
+      var namaAkun=shortName(account.name,"").toLowerCase();
+      if(!d.registrantRole&&namaAkun===shortName(d.content.bride,"").toLowerCase()) d.registrantRole="wanita";
+      if(!d.registrantRole&&namaAkun===shortName(d.content.groom,"").toLowerCase()) d.registrantRole="pria";
+      if(d.registrantRole) d.onboarded=true;
+    }
     d.shareTextTemplate=cleanStr(saved.shareTextTemplate,1200);
     normalizeActivePeriod(d,saved);
     normalizePaymentRecord(d,saved,false);
@@ -865,7 +889,7 @@
         var diff=(payload[5]&&typeof payload[5]==="object")?payload[5]:{};
         Object.keys(CONTENT_KEYS).forEach(function(k){
           var v=diff[CONTENT_KEYS[k]];
-          if(typeof v==="string") content[k]=v.slice(0,1200);
+          if(typeof v==="string") content[k]=tanpaPisahPanjang(v).slice(0,1200);
         });
         if(!MUSIC[content.music]) content.music="melayu";
         if(!PHOTOS[content.photo]) content.photo="ornamen";
@@ -900,7 +924,7 @@
       var content2=baseContent({});
       Object.keys(CONTENT_KEYS).forEach(function(k){
         var v=payload.c[CONTENT_KEYS[k]];
-        if(typeof v==="string") content2[k]=v.slice(0,1200);
+        if(typeof v==="string") content2[k]=tanpaPisahPanjang(v).slice(0,1200);
       });
       if(!MUSIC[content2.music]) content2.music="melayu";
       if(!PHOTOS[content2.photo]) content2.photo="ornamen";
@@ -987,8 +1011,9 @@
     var tpl=templateById(templateId);
     var base=clone(ACCOUNTS.aisyah.defaultDraft);
     base.templateId=tpl.id; base.package=tpl.package; base.colors=clone(tpl.colors);
-    base.payment="dibayar"; base.published=true; base.links=[]; base.onboarded=true;
-    base.activeStartedAt="2026-12-20T09:00:00+07:00";
+    base.payment="dibayar"; base.published=true; base.links=[]; base.onboarded=true; base.templateChosen=true;
+    /* demo selalu segar dari hari dibuka, tidak pernah kedaluwarsa sendiri */
+    base.activeStartedAt=new Date().toISOString();
     base.activeEndsAt=addMonths(new Date(base.activeStartedAt),PACKAGES[tpl.package].activeMonths).toISOString();
     base.activePackageMonths=PACKAGES[tpl.package].activeMonths;
     return base;
@@ -999,7 +1024,7 @@
   }
   function eventBlock(title,date,time,endTime,venue,city){
     var loc=[venue,city].filter(Boolean).join(", ")||"Lokasi menyusul";
-    var timeText=formatTime(time)+(endTime?" – "+formatTime(endTime).replace(" WIB","")+" WIB":"");
+    var timeText=formatTime(time)+(endTime?" sampai "+formatTime(endTime).replace(" WIB","")+" WIB":"");
     return '<div class="inv-event2"><h4>'+esc(title)+'</h4>'+
       '<p>'+esc(formatDate(date,true))+' · '+esc(timeText)+'</p><p>'+esc(loc)+'</p></div>';
   }
@@ -1356,7 +1381,7 @@
     templateForPackage:templateForPackage,effectiveTemplate:effectiveTemplate,
     normalizePackageName:normalizePackageName,packageRank:packageRank,packageForRank:packageForRank,
     rupiah:rupiah,limitText:limitText,activeInfo:activeInfo,isActiveExpired:isActiveExpired,
-    paidAmountOf:paidAmountOf,waitingAmountOf:waitingAmountOf,bumpRev:bumpRev,
+    paidAmountOf:paidAmountOf,waitingAmountOf:waitingAmountOf,bumpRev:bumpRev,tanpaPisahPanjang:tanpaPisahPanjang,
     validDateTime:validDateTime,tickCountdowns:tickCountdowns,
     statusKey:statusKey,safeUrl:safeUrl,safeImageSrc:safeImageSrc,uid:uid,
     normalizeWhatsapp:normalizeWhatsapp,setText:setText,notifyChanged:notifyChanged,

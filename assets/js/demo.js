@@ -13,7 +13,7 @@
   ];
   document.title="Demo "+tpl.name+" TepianKasih";
   var pick=document.getElementById("demoPickBtn");
-  if(pick) pick.href="../?pilih="+encodeURIComponent(tpl.id)+"#pesan";
+  if(pick) pick.href="dashboard.html?pilih="+encodeURIComponent(tpl.id);
   var loading=document.getElementById("demoLoading");
   if(loading) loading.textContent="Demo "+tpl.name+" · paket "+tpl.package;
   TK.openGuestInvitation({kind:"demo",draft:draft,localDraft:draft,
