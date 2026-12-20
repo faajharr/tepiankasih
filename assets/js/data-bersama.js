@@ -13,12 +13,12 @@
   var PENDING_FORM_KEY = "tepiankasih-pesanan-form-v1";
 
   var PACKAGES = {
-    Perunggu:{price:79000,priceText:"Rp79.000",rank:1,guestLimit:150,photoLimit:12,activeMonths:3,
-      desc:"Masa aktif 3 bulan. Hingga 150 tamu, 12 foto, musik, kisah cinta, amplop digital."},
-    Perak:{price:129000,priceText:"Rp129.000",rank:2,guestLimit:600,photoLimit:30,activeMonths:6,
-      desc:"Masa aktif 6 bulan. Hingga 600 tamu, 30 foto, video, wishlist, konfirmasi hadiah."},
-    Emas:{price:210000,priceText:"Rp210.000",rank:3,guestLimit:Infinity,photoLimit:80,activeMonths:12,
-      desc:"Masa aktif 12 bulan. Tamu tanpa batas, 80 foto, siaran langsung, mode tanpa foto."}
+    Perunggu:{price:49000,priceText:"Rp49.000",rank:1,guestLimit:150,photoLimit:12,activeMonths:3,
+      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 12 foto, musik, kisah cinta, amplop digital."},
+    Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:30,activeMonths:6,
+      desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 30 foto, video, daftar kado, konfirmasi hadiah."},
+    Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:80,activeMonths:12,
+      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, tamu tanpa batas, 80 foto, siaran langsung, mode tanpa foto, tanpa watermark."}
   };
   /* nama paket lama hanya dipakai untuk memigrasikan data tersimpan */
   var PACKAGE_ALIASES = {Basic:"Perunggu",Premium:"Perak",Eksklusif:"Emas"};
@@ -121,11 +121,11 @@
       salam:"Assalamu’alaikum warahmatullahi wabarakatuh",verseSource:"",
       countdownTitle:"Menghitung hari",galleryTitle:"Galeri kami",storyTitle:"Kisah cinta kami",
       giftTitle:"Amplop digital",giftNote:"Untuk tamu yang berhalangan hadir namun tetap ingin berbagi.",
-      wishlistTitle:"Wishlist kado",videoTitle:"Video prewedding",liveTitle:"Siaran langsung acara",
-      rsvpTitle:"Konfirmasi kehadiran",rsvpNote:"",closingTitle:"",
+      wishlistTitle:"Daftar kado",videoTitle:"Video prewedding",liveTitle:"Siaran langsung acara",
+      rsvpTitle:"Kabar Kehadiran",rsvpNote:"",closingTitle:"",
       showCountdown:"ya",showGallery:"ya",showStory:"ya",showGift:"ya",showRsvp:"ya",
       fontStyle:"klasik",ornamentStyle:"template",
-      ewalletName:"",ewalletNumber:"",ewalletHolder:"",qrisImage:"",musicUrl:"",eventNote:""
+      ewalletName:"",ewalletNumber:"",ewalletHolder:"",qrisImage:"",musicUrl:"",eventNote:"",coverPhoto:""
     };
     if(over) Object.keys(over).forEach(function(k){ c[k]=over[k]; });
     return c;
@@ -141,13 +141,13 @@
           resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Sambas",
           bankName:"BCA (contoh)",bankNumber:"1234567890",bankHolder:"Aisyah Putri (contoh)"}),
         colors:{primary:"#173d31",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[{id:"link-aisyah-1",name:"Bapak Ahmad & Keluarga",slug:"bapak-ahmad-keluarga",createdAt:"2026-12-19T10:00:00+07:00",opens:0,lastOpenedAt:""}],
+        links:[],onboarded:false,registrantRole:"",shareTextTemplate:"",
         rsvp:[
-          {id:"rsvp-a1",name:"Bapak Ahmad & Keluarga",status:"ya",message:"Barakallah, lancar sampai hari H.",hidden:false},
-          {id:"rsvp-a2",name:"Kak Rina",status:"ya",message:"Selamat ya, akhirnya sampai juga di hari bahagia.",hidden:false},
-          {id:"rsvp-a3",name:"Bang Dodi",status:"ragu",message:"InsyaAllah diusahakan hadir, nanti kukabari lagi.",hidden:false},
-          {id:"rsvp-a4",name:"Ibu Sari",status:"ya",message:"Semoga sakinah, mawaddah, warahmah.",hidden:false},
-          {id:"rsvp-a5",name:"Raka",status:"tidak",message:"Mohon maaf belum bisa hadir, doa terbaik untuk kalian.",hidden:false}
+          {id:"rsvp-a1",name:"Bapak Ahmad & Keluarga",status:"ya",message:"Barakallah, lancar sampai hari H.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
+          {id:"rsvp-a2",name:"Kak Rina",status:"ya",message:"Selamat ya, akhirnya sampai juga di hari bahagia.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
+          {id:"rsvp-a3",name:"Bang Dodi",status:"ragu",message:"InsyaAllah diusahakan hadir, nanti kukabari lagi.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
+          {id:"rsvp-a4",name:"Ibu Sari",status:"ya",message:"Semoga sakinah, mawaddah, warahmah.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
+          {id:"rsvp-a5",name:"Raka",status:"tidak",message:"Mohon maaf belum bisa hadir, doa terbaik untuk kalian.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
         ],
         gallery:[],wishlistChosen:{},giftConfirmations:[],
         helpMessages:[{id:"help-a1",kind:"tanya",
@@ -166,10 +166,10 @@
           resepsiVenue:"Gedung Serbaguna Tepian Kapuas",resepsiCity:"Pontianak",
           music:"piano",photo:"senja"}),
         colors:{primary:"#0b2e25",accent:"#c9a95c",background:"#fbf7ec"},
-        links:[{id:"link-fajar-1",name:"Keluarga Besar Sambas",slug:"keluarga-besar-sambas",createdAt:"2026-12-19T11:00:00+07:00",opens:0,lastOpenedAt:""}],
+        links:[],onboarded:false,registrantRole:"",shareTextTemplate:"",
         rsvp:[
-          {id:"rsvp-f1",name:"Kak Dina",status:"ya",message:"Siap hadir, ditunggu hari bahagianya.",hidden:false},
-          {id:"rsvp-f2",name:"Bang Ilham",status:"ragu",message:"Masih menyesuaikan jadwal kerja.",hidden:false}
+          {id:"rsvp-f1",name:"Kak Dina",status:"ya",message:"Siap hadir, ditunggu hari bahagianya.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"},
+          {id:"rsvp-f2",name:"Bang Ilham",status:"ragu",message:"Masih menyesuaikan jadwal kerja.",hidden:false,partySize:2,createdAt:"2026-12-19T12:00:00+07:00"}
         ],
         gallery:[],wishlistChosen:{},giftConfirmations:[],helpMessages:[],
         paymentMethod:"QRIS",payment:"belum",published:false,opens:0,
@@ -487,7 +487,9 @@
       .map(function(r){
         return {id:String(r.id||uid("rsvp")),name:r.name.slice(0,120),
           status:["ya","ragu","tidak"].indexOf(r.status)>=0?r.status:"ragu",
-          message:cleanStr(r.message,600),hidden:!!r.hidden};
+          message:cleanStr(r.message,600),hidden:!!r.hidden,
+          partySize:Math.min(20,Math.max(1,parseInt(r.partySize,10)||1)),
+          createdAt:String(r.createdAt||"")};
       });
   }
   function paymentFromText(text){
@@ -543,6 +545,9 @@
     /* undangan tidak pernah terbit sebelum dibayar */
     d.published=d.payment==="dibayar"&&saved.published!==false;
     d.opens=Math.max(0,parseInt(saved.opens,10)||0);
+    d.onboarded=!!saved.onboarded;
+    d.registrantRole=["pria","wanita"].indexOf(saved.registrantRole)>=0?saved.registrantRole:"";
+    d.shareTextTemplate=cleanStr(saved.shareTextTemplate,1200);
     normalizeActivePeriod(d,saved);
     return d;
   }
@@ -566,7 +571,7 @@
     }
     if(payment!=="dibayar") published=false;
     var order={id:String(saved.id||uid("order")),source:saved.source==="form"?"form":"manual",
-      pemesan:cleanStr(saved.pemesan,120),pria:cleanStr(saved.pria,120),wanita:cleanStr(saved.wanita,120),
+      pemesan:cleanStr(saved.pemesan,120),kontak:cleanStr(saved.kontak,120),pria:cleanStr(saved.pria,120),wanita:cleanStr(saved.wanita,120),
       package:pkg,templateId:tpl.id,tanggal:cleanStr(saved.tanggal,20),kota:cleanStr(saved.kota,120),
       catatan:cleanStr(saved.catatan,600),payment:payment,published:published,selesai:selesai,
       links:normalizeLinks(saved.links),rsvp:normalizeRsvp(saved.rsvp),
@@ -638,7 +643,7 @@
     pending.forEach(function(p){
       var tpl=templateByName(p.templateNama)||templateById(null);
       var order=normalizeOrder({id:uid("order"),source:"form",pemesan:p.pemesan,pria:p.pria,wanita:p.wanita,
-        package:p.paket,templateId:tpl.id,tanggal:p.tanggal,kota:p.kota,catatan:p.catatan,
+        package:p.paket,templateId:tpl.id,tanggal:p.tanggal,kota:p.kota,catatan:p.catatan,kontak:p.kontak||"",
         payment:"belum",published:false,createdAt:new Date().toISOString()});
       var dupe=state.orders.some(function(o){
         return o.source==="form"&&o.pemesan===order.pemesan&&o.pria===order.pria&&
@@ -717,7 +722,7 @@
     wishlistTitle:"wt",videoTitle:"vt",liveTitle:"lt",rsvpTitle:"rt2",rsvpNote:"rn",
     closingTitle:"clt",showCountdown:"sc",showGallery:"sg",showStory:"ss",showGift:"sgo",
     showRsvp:"sr",fontStyle:"fs",ornamentStyle:"os",ewalletName:"en",ewalletNumber:"eno",
-    ewalletHolder:"eh",qrisImage:"qi",musicUrl:"murl",eventNote:"evn"};
+    ewalletHolder:"eh",qrisImage:"qi",musicUrl:"murl",eventNote:"evn",coverPhoto:"cp"};
   /* Link Khusus ringkas: hanya selisih dari contoh bawaan yang ikut terbawa,
      jadi link tamu untuk undangan contoh sangat pendek, dan editan user
      tetap terbawa tanpa mengulang seluruh isi undangan. */
@@ -874,15 +879,24 @@
        cadangan: kalau isi terbawa (?u=) gagal dibaca di perangkat tamu,
        undangan tetap terbuka dengan nama tamu yang benar, bukan landing
        polos tanpa nama. */
-    var url=pageBaseUrl()+"?u="+encodePayload(draft,link.name,link.slug,slugUndangan)+
-      "&nama="+encodeURIComponent(link.name);
+    var plain=!link||link.plain||!link.name;
+    var url=pageBaseUrl()+"?u="+encodePayload(draft,plain?"":link.name,plain?"":link.slug,slugUndangan);
+    if(!plain) url+="&nama="+encodeURIComponent(link.name);
     if(slugUndangan) url+="&undangan="+encodeURIComponent(slugUndangan);
-    if(link.slug) url+="&tamu="+encodeURIComponent(link.slug);
+    if(!plain&&link.slug) url+="&tamu="+encodeURIComponent(link.slug);
     return url;
   }
   function waText(draft,link,url){
     var bride=shortName(draft.content.bride,"Mempelai wanita");
     var groom=shortName(draft.content.groom,"Mempelai pria");
+    if(!link||link.plain||!link.name){
+      return "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n"+
+        "Kepada Yth. Bapak/Ibu/Saudara/i\n\n"+
+        "Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di pernikahan kami, "+
+        bride+" & "+groom+", pada "+formatDate(draft.content.akadDate,true)+".\n\n"+
+        "Undangan kami bisa dibuka di sini:\n"+url+"\n\n"+
+        "Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Terima kasih.";
+    }
     return "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n"+
       "Kepada Yth. "+link.name+"\n\n"+
       "Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di pernikahan kami, "+
@@ -901,6 +915,23 @@
   }
   function hasFeature(draft,feature){
     return packageRank(draft&&draft.package)>=(FEATURE_RANK[feature]||1);
+  }
+  /* Aturan link: sebelum lunas belum ada link apa pun. Setelah lunas semua
+     paket bisa link polosan. Link Khusus nama tamu hanya paket Perak. */
+  function canPlainLink(draft){ return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft); }
+  function canNamedLink(draft){
+    return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft)&&
+      normalizePackageName(draft.package,"Perunggu")==="Perak";
+  }
+  function exampleDraft(templateId){
+    var tpl=templateById(templateId);
+    var base=clone(ACCOUNTS.aisyah.defaultDraft);
+    base.templateId=tpl.id; base.package=tpl.package; base.colors=clone(tpl.colors);
+    base.payment="dibayar"; base.published=true; base.links=[]; base.onboarded=true;
+    base.activeStartedAt="2026-12-20T09:00:00+07:00";
+    base.activeEndsAt=addMonths(new Date(base.activeStartedAt),PACKAGES[tpl.package].activeMonths).toISOString();
+    base.activePackageMonths=PACKAGES[tpl.package].activeMonths;
+    return base;
   }
   function wishlistItems(draft){
     return String(draft.content.wishlistText||"").split(/\n+/)
@@ -954,7 +985,8 @@
     var c=draft.content;
     var brideShort=displayShort(draft,"bride");
     var groomShort=displayShort(draft,"groom");
-    var noPhoto=hasFeature(draft,"noPhoto")&&c.noPhoto==="ya";
+    var tplNow=templateById(draft.templateId);
+    var noPhoto=!!tplNow.tanpaWajah||(hasFeature(draft,"noPhoto")&&c.noPhoto==="ya");
     var html="";
     if(c.salam.trim()) html+='<div class="ud-salam">'+esc(c.salam.trim())+'</div>';
     if(c.verse.trim()) html+='<p class="inv-verse">“'+esc(c.verse.trim())+'”</p>'+
@@ -1036,7 +1068,7 @@
     if(hasFeature(draft,"wishlist")){
       var items=wishlistItems(draft);
       if(items.length){
-        html+='<div class="inv-sec"><h4>'+esc(c.wishlistTitle||"Wishlist kado")+'</h4>'+
+        html+='<div class="inv-sec"><h4>'+esc(c.wishlistTitle||"Daftar kado")+'</h4>'+
           '<p>Pilih kado dari daftar kami. Yang sudah dipilih tamu lain langsung ditandai.</p>'+
           '<ul class="inv-wish">'+items.map(function(item){
             var oleh=draft.wishlistChosen&&draft.wishlistChosen[item];
@@ -1177,6 +1209,12 @@
 
   /* ---------- bantuan bersama dashboard dan admin ---------- */
   function addGuestLinks(draft,names){
+    if(!draft||draft.payment!=="dibayar")
+      return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
+        .map(function(x){ return String(x).trim()+" (link belum dibuat, pembayaran belum lunas)"; })};
+    if(normalizePackageName(draft.package,"Perunggu")!=="Perak")
+      return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
+        .map(function(x){ return String(x).trim()+" (Link Khusus nama tamu hanya untuk paket Perak)"; })};
     var limits=PACKAGES[draft.package];
     var added=[],skipped=[];
     var existing={};
@@ -1203,16 +1241,18 @@
       var terkunci=!linkAllowed(draft,link);
       var url=guestUrl(account.slug,draft,link);
       rows.push([link.name,
+        draft.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
+        normalizePackageName(draft.package,"Perunggu")!=="Perak"?"Terkunci: Link Khusus nama tamu hanya untuk paket Perak":
         terkunci?"Terkunci: di atas batas tamu paket "+draft.package:url,
         link.opens,link.lastOpenedAt?formatDate(link.lastOpenedAt.slice(0,10),false):"",
-        terkunci?"":waText(draft,link,url),active.summary,active.startText,active.endText,active.remainingText]);
+        (terkunci||draft.payment!=="dibayar"||normalizePackageName(draft.package,"Perunggu")!=="Perak")?"":waText(draft,link,url),active.summary,active.startText,active.endText,active.remainingText]);
     });
     return rows;
   }
   function rsvpRows(namaUndangan,draft){
     var labels={ya:"Hadir",ragu:"Masih ragu",tidak:"Tidak hadir"};
     return draft.rsvp.map(function(r){
-      return [namaUndangan,r.name,labels[r.status]||r.status,r.message,r.hidden?"Disembunyikan":"Tampil"];
+      return [namaUndangan,r.name,labels[r.status]||r.status,r.partySize||1,r.createdAt?formatDateTime(r.createdAt):"",r.message,r.hidden?"Disembunyikan":"Tampil"];
     });
   }
 
@@ -1252,7 +1292,7 @@
     statusKey:statusKey,safeUrl:safeUrl,safeImageSrc:safeImageSrc,uid:uid,
     normalizeWhatsapp:normalizeWhatsapp,setText:setText,notifyChanged:notifyChanged,
     orderDraftLike:orderDraftLike,decodePayload:decodePayload,accountBySlug:accountBySlug,
-    guestUrl:guestUrl,waText:waText,hasFeature:hasFeature,displayShort:displayShort,
+    guestUrl:guestUrl,waText:waText,hasFeature:hasFeature,canPlainLink:canPlainLink,canNamedLink:canNamedLink,exampleDraft:exampleDraft,displayShort:displayShort,
     fullNames:fullNames,locationSummary:locationSummary,latestUcapan:latestUcapan,
     fontFamilyOf:fontFamilyOf,ornamentOf:ornamentOf,invitationHTML:invitationHTML,
     closingHTML:closingHTML,copyText:copyText,downloadFile:downloadFile,toCSV:toCSV,
@@ -1316,6 +1356,8 @@
     /* alamat undangan untuk tombol preview admin: jalan cadangan kalau
        tampilan undangan di halaman yang sama gagal dibuka */
     previewUrl:function(kind,id){
+      var invCek=kind==="account"?state.accounts[id]:state.orders.filter(function(o){return o.id===id;})[0];
+      if(!invCek||invCek.payment!=="dibayar") return "";
       if(kind==="account"){
         var account=ACCOUNTS[id],draft=state.accounts[id];
         if(!account||!draft) return "";

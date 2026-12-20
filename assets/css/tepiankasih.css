@@ -1386,7 +1386,7 @@ footer{overflow:hidden}
   .ud-music-btn{padding-inline:12px}
 }
 
-/* ---------- pantauan admin: user login, undangan, status, link, RSVP ---------- */
+/* ---------- pantauan admin: user login, undangan, status, link, Kabar Kehadiran ---------- */
 .pantau-card{background:var(--paper);color:var(--ink);border:1px solid rgba(231,214,174,.55);
   border-radius:22px;padding:clamp(22px,3vw,32px);margin:26px 0 22px;box-shadow:var(--sh-card)}
 .pantau-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
@@ -1991,3 +1991,47 @@ button[aria-busy="true"]{opacity:.75;pointer-events:none}
   #dashboardUser .ud-menu{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px + var(--ud-keyboard-offset,0px))}
   #dashboardUser [id],#dashboardUser .ud-page{scroll-margin-top:20px}
 }
+
+/* ---------- revisi prototipe 20 Des: popup, kabar teratas, link ---------- */
+.tk-popup{position:fixed;inset:0;z-index:120;background:rgba(11,46,37,.68);display:grid;place-items:center;padding:18px}
+.tk-popup[hidden]{display:none}
+.tk-popup-card{background:var(--paper,#fbf7ec);color:var(--ink,#20261f);border-radius:22px;width:min(480px,100%);max-height:92dvh;overflow:auto;padding:26px;box-shadow:0 34px 80px -28px rgba(0,0,0,.55)}
+.tk-popup-card h3{font-family:var(--serif);font-weight:400;font-size:1.55rem;margin:8px 0 10px}
+.tk-popup-lock{font-size:1.7rem}
+.tk-popup-detail{background:rgba(201,169,92,.16);border:1px solid rgba(201,169,92,.5);border-radius:14px;padding:12px 14px}
+.tk-popup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tk-popup-actions .btn{flex:1;min-width:140px}
+.tk-check{display:flex;gap:9px;align-items:center;margin:6px 0 14px;font-weight:600}
+.ud-top-kabar{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+.ud-top-card{background:var(--zamrud,#123f33);color:#fbf7ec;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px;box-shadow:0 20px 40px -24px rgba(18,63,51,.7)}
+.ud-top-card b{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1}
+.ud-top-card span{font-weight:700}
+.ud-top-card small{opacity:.85;margin-bottom:12px}
+.ud-top-card .btn{align-self:flex-start;margin-top:auto}
+@media(max-width:560px){.ud-top-kabar{grid-template-columns:1fr 1fr;gap:10px}.ud-top-card{padding:16px}.ud-top-card b{font-size:2rem}}
+.ud-plain-link{border:1.5px dashed rgba(185,146,76,.75);border-radius:16px;padding:16px;margin:14px 0 20px;background:rgba(251,247,236,.65)}
+.ud-plain-link code{display:block;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin:10px 0}
+.ud-subjudul{font-family:var(--serif);font-weight:400;font-size:1.25rem;margin:18px 0 8px}
+.ud-link-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:640px){.ud-link-tools{grid-template-columns:1fr}}
+.ud-share-preview{background:rgba(18,63,51,.06);border-radius:14px;padding:14px;margin:10px 0 16px}
+.ud-share-preview pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
+.ud-kabar-filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ud-kabar-filter button[aria-pressed="true"]{background:var(--zamrud,#123f33);color:#fbf7ec}
+.ud-belum-kabar{margin-top:16px}
+.ud-panduan details{border:1px solid rgba(18,63,51,.18);border-radius:14px;padding:12px 16px;margin:10px 0;background:rgba(251,247,236,.7)}
+.ud-panduan summary{cursor:pointer;font-weight:700}
+.ud-saved-note{color:var(--zamrud,#123f33);font-weight:700}
+.ud-missing-note{color:#9a3d1e;font-weight:600}
+.ud-missing-note:empty{display:none}
+.demo-page{min-height:100dvh;display:grid;place-items:center;background:var(--zamrud,#123f33);color:#fbf7ec;padding:24px}
+.guest-cover.ada-foto-sampul{background-size:cover;background-position:center}
+.ud-cover.ada-foto-sampul{background-size:cover;background-position:center}
+.filter[aria-pressed="true"]{outline:2px solid var(--emas,#c9a95c);outline-offset:2px}
+.ud-template-option.terkunci .ud-template-mini::after{content:"🔒";position:absolute;inset:auto 6px 6px auto;font-size:1rem}
+.ud-template-mini{position:relative}
+.ud-feature-item.terkunci{border-style:dashed}
+body[data-page="demo"] .guest-bar{flex-wrap:wrap;gap:8px}
+body[data-page="demo"] .guest-bar b{flex:1 1 150px}
+body[data-page="demo"] .guest-bar .mini-btn{background:#fbf7ec;color:var(--zamrud,#123f33);text-decoration:none}
+body[data-page="demo"] .guest-bar .mini-btn.solid{background:var(--terra,#b85c38);color:#fff}

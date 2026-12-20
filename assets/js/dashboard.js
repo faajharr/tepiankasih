@@ -32,8 +32,8 @@
   var UD_PAGE_OF={udSummaryCard:"undangan",udTemplateCard:"edit",udEditCard:"edit",
     udColorCard:"edit",udPreviewCard:"preview",udPaymentCard:"preview",
     udGuestCard:"link",udRsvpCard:"rsvp",udHelpCard:"bantuan"};
-  var UD_PAGE_TITLES={undangan:"Undangan",edit:"Edit",preview:"Preview",
-    link:"Link",rsvp:"RSVP",bantuan:"Bantuan"};
+  var UD_PAGE_TITLES={undangan:"Undangan",edit:"Edit",preview:"Pratinjau",
+    link:"Link",rsvp:"Kabar Kehadiran",bantuan:"Bantuan"};
   function dashboardTitle(page){
     return "Dashboard User TepianKasih: "+(UD_PAGE_TITLES[page]||UD_PAGE_TITLES.undangan);
   }
@@ -57,10 +57,11 @@
     placePreviewCard();
     var fab=document.getElementById("udPreviewFab");
     var panel=document.getElementById("udPreviewPanel");
-    if(fab){ fab.classList.add("tersembunyi"); fab.setAttribute("aria-expanded","false"); }
+    if(fab){ fab.classList.toggle("tersembunyi",page!=="edit"); fab.setAttribute("aria-expanded","false"); }
     if(panel) panel.hidden=true;
     if(currentAccount())
       document.title=dashboardTitle(page);
+    ["udTemplateStatus","udColorStatus","udGuestStatus","udBulkStatus","udRsvpStatus","udHelpStatus","udPaymentStatus","udPreviewStatus","udGalleryStatus"].forEach(function(id){ setText(id,""); });
     if(page==="edit"&&typeof autoGrowAll==="function")
       window.requestAnimationFrame(autoGrowAll);
     if(options.scroll!==false) window.scrollTo({top:0,behavior:"instant"});
@@ -99,6 +100,7 @@
       state.session=id; saveState(); loginOverlay.hidden=true;
       document.title=dashboardTitle("undangan");
       showDashboard(true);
+      maybeOnboard();
       if(button) button.disabled=false;
     },320);
   }
@@ -125,6 +127,72 @@
     window.location.href="../#beranda";
   }
 
+  var lockPopupState=null,lastLockFocus=null;
+  function showLockPopup(opts){
+    var popup=document.getElementById("lockPopup");
+    if(!popup) return;
+    lockPopupState=opts; lastLockFocus=document.activeElement;
+    setText("lockPopupTitle",opts.title||"Fitur terkunci");
+    setText("lockPopupText",opts.text||"");
+    setText("lockPopupDetail",opts.detail||"");
+    document.getElementById("lockPopupUpgrade").textContent=opts.confirmLabel||"Ubah Template";
+    popup.hidden=false;
+    document.getElementById("lockPopupUpgrade").focus();
+  }
+  function hideLockPopup(){
+    var popup=document.getElementById("lockPopup");
+    if(popup) popup.hidden=true;
+    lockPopupState=null;
+    if(lastLockFocus&&document.contains(lastLockFocus)) lastLockFocus.focus();
+  }
+  function upgradeToPackage(need,after){
+    var draft=currentDraft();
+    if(!draft) return false;
+    var msg=applyPackageChange(draft,need);
+    if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,need)); renderDynamic(); return false; }
+    /* Ubah Template: template ikut pindah ke paket tujuan bila template
+       sekarang di bawah paket itu, supaya fitur langsung bisa dipakai. */
+    var tpl=templateById(draft.templateId);
+    if(packageRank(tpl.package)<packageRank(need)){
+      var cocok=templateForPackage(need,tpl.tanpaWajah);
+      draft.templateId=cocok.id; draft.colors=clone(cocok.colors); syncColorInputs();
+      msg+=" Template diganti ke "+cocok.name+" ("+need+"). Isi undanganmu tetap sama.";
+    }
+    saveState(); renderDynamic();
+    setText("udTemplateStatus",msg);
+    if(after) after(msg);
+    return true;
+  }
+  function featureLockPopup(featureLabel,need,after){
+    var draft=currentDraft();
+    if(!draft) return;
+    var selisih=PACKAGES[need].price-PACKAGES[draft.package].price;
+    showLockPopup({
+      title:featureLabel+" terkunci",
+      text:featureLabel+" adalah fitur template paket "+need+". Paketmu sekarang "+draft.package+
+        ", jadi fitur ini belum bisa dipakai.",
+      detail:"Ubah Template akan menaikkan paketmu ke "+need+" ("+PACKAGES[need].priceText+
+        (selisih>0?", selisih "+TK.rupiah(selisih):"")+", masa aktif "+PACKAGES[need].activeMonths+
+        " bulan) dan mengganti template ke paket "+need+". Isi undangan tidak dihapus."+
+        (draft.payment==="dibayar"?" Karena paket naik, status kembali menunggu pembayaran selisih dan link undangan berhenti sampai selisih lunas."
+          :" Masa aktif tetap baru berjalan setelah pembayaran lunas."),
+      confirmLabel:"Ubah Template",
+      onConfirm:function(){ upgradeToPackage(need,after); }
+    });
+  }
+  function maybeOnboard(){
+    var draft=currentDraft(),popup=document.getElementById("onboardPopup");
+    if(!draft||!popup||draft.onboarded) return;
+    document.getElementById("obGroom").value=draft.content.groom||"";
+    document.getElementById("obBride").value=draft.content.bride||"";
+    document.getElementById("obDate").value=draft.content.akadDate||"";
+    document.getElementById("obNoDate").checked=!draft.content.akadDate;
+    document.getElementById("obDate").disabled=!draft.content.akadDate;
+    document.querySelectorAll('input[name="obRole"]').forEach(function(r){ r.checked=r.value===draft.registrantRole; });
+    setText("onboardStatus","");
+    popup.hidden=false;
+    document.getElementById("obGroom").focus();
+  }
   function renderTemplates(){
     var draft=currentDraft(),grid=document.getElementById("udTemplateGrid");
     if(!draft||!grid) return;
@@ -207,17 +275,16 @@
     var draft=currentDraft(),box=document.getElementById("udTemplateLock");
     if(!draft||!box) return;
     pendingLockedTemplateId=tpl.id;
+    featureLockPopup("Template "+tpl.name,tpl.package,function(){
+      selectTemplate(tpl.id);
+    });
     box.hidden=false;
     box.innerHTML="<span>Template "+esc(tpl.name)+" terkunci di paket "+esc(draft.package)+
       ". Template ini butuh paket "+esc(tpl.package)+"; paketmu tidak berubah diam-diam.</span>"+
-      '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">Naik ke '+esc(tpl.package)+
+      '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">🔒 Ubah Template ke '+esc(tpl.package)+
       " untuk memakai template ini</button>";
     box.querySelector("#udTemplateUpgrade").addEventListener("click",function(){
-      var msg=applyPackageChange(draft,tpl.package);
-      if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,tpl.package)); renderDynamic(); return; }
-      saveState();
-      selectTemplate(tpl.id);
-      setText("udTemplateStatus",msg+" Template "+tpl.name+" sekarang dipakai.");
+      featureLockPopup("Template "+tpl.name,tpl.package,function(){ selectTemplate(tpl.id); });
     });
     setText("udTemplateStatus","Template "+tpl.name+" terkunci. Butuh paket "+tpl.package+
       "; paketmu sekarang "+draft.package+".");
@@ -232,13 +299,10 @@
     box.hidden=false;
     box.innerHTML="<span>Template "+esc(tpl.name)+" terkunci di paket "+esc(draft.package)+
       ". Template ini butuh paket "+esc(tpl.package)+"; paketmu tidak berubah diam-diam.</span>"+
-      '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">Naik ke '+esc(tpl.package)+
+      '<button class="mini-btn kecil" type="button" id="udTemplateUpgrade">🔒 Ubah Template ke '+esc(tpl.package)+
       " untuk memakai template ini</button>";
     box.querySelector("#udTemplateUpgrade").addEventListener("click",function(){
-      var msg=applyPackageChange(draft,tpl.package);
-      if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,tpl.package)); renderDynamic(); return; }
-      saveState(); selectTemplate(tpl.id);
-      setText("udTemplateStatus",msg+" Template "+tpl.name+" sekarang dipakai.");
+      featureLockPopup("Template "+tpl.name,tpl.package,function(){ selectTemplate(tpl.id); });
     });
   }
   function selectTemplate(id){
@@ -276,13 +340,28 @@
         '<span><b>'+esc(name)+': '+esc(pkg.priceText)+'</b><small>'+esc(pkg.desc)+
         ' Masa aktif berlaku setelah melakukan pembayaran.</small></span>';
       label.querySelector("input").addEventListener("change",function(){
-        var msg=applyPackageChange(draft,name);
-        if(msg===null){
-          setText("udTemplateStatus",packageRejectReason(draft,name));
-          renderDynamic(); return;
-        }
-        saveState(); renderDynamic();
-        setText("udTemplateStatus",msg);
+        if(name===draft.package) return;
+        var selisih=PACKAGES[name].price-PACKAGES[draft.package].price;
+        showLockPopup({
+          title:(selisih>0?"Naik paket ke ":"Ganti paket ke ")+name+"?",
+          text:"Paketmu sekarang "+draft.package+" ("+PACKAGES[draft.package].priceText+
+            ", masa aktif "+PACKAGES[draft.package].activeMonths+" bulan). Paket "+name+" harganya "+
+            PACKAGES[name].priceText+" dengan masa aktif "+PACKAGES[name].activeMonths+" bulan.",
+          detail:(selisih>0?"Selisih harga "+TK.rupiah(selisih)+". ":"Selisih harga "+TK.rupiah(Math.abs(selisih))+" lebih murah. ")+
+            (draft.payment==="dibayar"&&selisih>0?"Karena paket naik, status kembali menunggu pembayaran selisih, undangan belum terbit lagi, dan link undangan berhenti sampai selisih ditandai lunas. Masa aktif baru berlaku setelah selisih lunas."
+              :draft.payment==="dibayar"?"Masa aktif yang sedang berjalan tetap mengikuti pembayaran lunas sebelumnya."
+              :"Masa aktif tetap baru berjalan setelah pembayaran lunas; sebelum lunas belum ada link undangan.")+
+            (name==="Perak"?" Paket Perak bisa membuat Link Khusus nama tamu setelah lunas."
+              :" Link Khusus nama tamu hanya untuk paket Perak; paket ini memakai link polosan setelah lunas."),
+          confirmLabel:"Ya, Ganti Paket",
+          onConfirm:function(){
+            var msg=applyPackageChange(draft,name);
+            if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,name)); renderDynamic(); return; }
+            saveState(); renderDynamic(); setText("udTemplateStatus",msg);
+          },
+          onCancel:function(){ renderDynamic(); }
+        });
+        renderDynamic();
       });
       row.appendChild(label);
     });
@@ -346,7 +425,7 @@
     udEwalletNumber:"ewalletNumber",udEwalletHolder:"ewalletHolder",udQrisImage:"qrisImage",
     udWishlistTitle:"wishlistTitle",udVideoTitle:"videoTitle",udLiveTitle:"liveTitle",
     udRsvpTitle:"rsvpTitle",udRsvpNote:"rsvpNote",udClosingTitle:"closingTitle",
-    udMusicUrl:"musicUrl",udFontStyle:"fontStyle",udOrnamentStyle:"ornamentStyle"};
+    udMusicUrl:"musicUrl",udFontStyle:"fontStyle",udOrnamentStyle:"ornamentStyle",udCoverPhoto:"coverPhoto"};
   function autoGrow(el){
     if(!el||el.tagName!=="TEXTAREA") return;
     el.style.height="auto";
@@ -384,14 +463,12 @@
       if(note){
         note.hidden=!locked;
         if(locked){
-          note.innerHTML="<span>Fitur ini terkunci di paket "+esc(draft.package)+". Butuh paket "+esc(need)+
+          var judulFitur=(fs.querySelector("legend")?fs.querySelector("legend").textContent.trim():"Fitur ini");
+          note.innerHTML="<span>🔒 "+esc(judulFitur)+" terkunci di paket "+esc(draft.package)+". Fitur ini untuk template paket "+esc(need)+
             ". Isi yang sudah ditulis tidak dihapus.</span>"+
-            '<button class="mini-btn kecil" type="button" data-upgrade="'+esc(need)+'">Naik ke '+esc(need)+"</button>";
+            '<button class="mini-btn kecil" type="button" data-upgrade="'+esc(need)+'">Ubah Template</button>';
           note.querySelector("[data-upgrade]").addEventListener("click",function(){
-            var msg=applyPackageChange(draft,need);
-            if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,need)); renderDynamic(); return; }
-            saveState(); renderDynamic(); setText("udTemplateStatus",msg);
-            scrollToPart("udEditCard");
+            featureLockPopup(judulFitur,need,function(){ scrollToPart("udEditCard"); });
           });
         }
       }
@@ -407,7 +484,9 @@
     items.push({label:"Template "+templateAktif,need:null});
     items.push({label:PACKAGES[draft.package].photoLimit+" foto · tamu "+
       limitText(PACKAGES[draft.package].guestLimit),need:null});
-    [["video","Video prewedding"],["wishlist","Wishlist kado"],["giftConfirm","Konfirmasi kirim hadiah"],
+    items.push({label:"Link Khusus nama tamu",need:draft.package==="Perak"?null:"Perak"});
+    items.push({label:"Link undangan polosan setelah lunas",need:null});
+    [["video","Video prewedding"],["wishlist","Daftar kado anti-dobel"],["giftConfirm","Konfirmasi kirim hadiah"],
      ["bubble","Gelembung ucapan melayang"],["autoScroll","Gulir otomatis"],
      ["bulkGuest","Impor tamu massal & rekap CSV"],["live","Siaran langsung acara"],
      ["noPhoto","Mode tanpa foto"],["wide","Tampilan layar lebar terbelah"],
@@ -423,20 +502,18 @@
     });
     box.innerHTML="<h4>Fitur paket "+esc(draft.package)+"</h4>"+
       '<p class="ud-sub" style="margin-bottom:0">Yang bertanda terkunci tidak aktif di undangan tamu, '+
-      "preview, editor, maupun Link Khusus. Isinya tetap tersimpan bila nanti naik paket.</p>"+
+      "pratinjau, editor, maupun Link Khusus. Isinya tetap tersimpan bila nanti naik paket.</p>"+
       '<div class="ud-feature-grid">'+items.map(function(item){
         return '<div class="ud-feature-item'+(item.need?" terkunci":"")+'"><span>'+
-          (item.need?"Terkunci · ":"Aktif · ")+esc(item.label)+
+          (item.need?"🔒 Terkunci · ":"Aktif · ")+esc(item.label)+
           (item.need?" · butuh "+esc(item.need):"")+"</span>"+
           (item.need?'<button class="mini-btn kecil" type="button" data-feature-upgrade="'+esc(item.need)+
-            '">Naik ke '+esc(item.need)+"</button>":"")+"</div>";
+            '" data-feature-label="'+esc(item.label)+'">Ubah Template</button>':"")+"</div>";
       }).join("")+"</div>";
     box.querySelectorAll("[data-feature-upgrade]").forEach(function(btn){
       btn.addEventListener("click",function(){
-        var need=btn.getAttribute("data-feature-upgrade");
-        var msg=applyPackageChange(draft,need);
-        if(msg===null){ setText("udTemplateStatus",packageRejectReason(draft,need)); renderDynamic(); return; }
-        saveState(); renderDynamic(); setText("udTemplateStatus",msg);
+        featureLockPopup(btn.getAttribute("data-feature-label")||"Fitur ini",
+          btn.getAttribute("data-feature-upgrade"));
       });
     });
   }
@@ -449,19 +526,39 @@
       (draft.gallery.length>limits.photoLimit
         ?" Foto di atas batas terkunci dan tidak tampil ke tamu, tapi tidak dihapus. Naikkan paket untuk menampilkannya lagi."
         :""));
-    grid.innerHTML=draft.gallery.length?"":'<p class="ud-limit-note">Belum ada foto unggahan. Preview memakai foto atau ornamen contoh di bawah.</p>';
+    grid.innerHTML=draft.gallery.length?"":'<p class="ud-limit-note">Belum ada foto unggahan. Pratinjau memakai foto atau ornamen contoh di bawah.</p>';
     draft.gallery.forEach(function(src,i){
       var terkunci=i>=limits.photoLimit;
       var fig=document.createElement("figure");
       if(terkunci) fig.className="terkunci";
       fig.innerHTML='<img src="'+esc(safeImageSrc(src))+'" alt="Foto galeri unggahan '+(i+1)+(terkunci?" (terkunci, di atas batas paket)":"")+'">'+
         (terkunci?'<span class="foto-terkunci">Terkunci</span>':"")+
-        '<button type="button">Hapus</button>';
-      fig.querySelector("button").addEventListener("click",function(){
-        var btn=this;
-        confirmDelete(btn,"foto ini",function(){
-          draft.gallery.splice(i,1); saveState(); renderDynamic();
-          setText("udGalleryStatus","Foto "+(i+1)+" sudah dihapus dari galeri.");
+        '<span class="ud-gallery-actions"><button type="button" data-gal="kiri" aria-label="Geser foto ke kiri">←</button>'+
+        '<button type="button" data-gal="kanan" aria-label="Geser foto ke kanan">→</button>'+
+        '<button type="button" data-gal="sampul">Jadikan sampul</button>'+
+        '<button type="button" data-gal="hapus">Hapus</button></span>';
+      fig.querySelectorAll("[data-gal]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var aksi=btn.getAttribute("data-gal");
+          if(aksi==="hapus"){
+            confirmDelete(btn,"foto ini",function(){
+              draft.gallery.splice(i,1); saveState(); renderDynamic();
+              setText("udGalleryStatus","Foto "+(i+1)+" sudah dihapus dari galeri.");
+            });
+            return;
+          }
+          if(aksi==="sampul"){
+            draft.content.coverPhoto=src; saveState(); renderForm(); renderDynamic();
+            setText("udGalleryStatus","Foto "+(i+1)+" jadi foto sampul ✓ Template Tanpa Wajah tetap tanpa foto sampul.");
+            return;
+          }
+          var tujuan=aksi==="kiri"?i-1:i+1;
+          if(tujuan<0||tujuan>=draft.gallery.length){
+            setText("udGalleryStatus","Foto sudah di ujung urutan galeri."); return;
+          }
+          var tmp=draft.gallery[i]; draft.gallery[i]=draft.gallery[tujuan]; draft.gallery[tujuan]=tmp;
+          saveState(); renderDynamic();
+          setText("udGalleryStatus","Urutan foto galeri diubah ✓");
         });
       });
       grid.appendChild(fig);
@@ -492,35 +589,120 @@
         :"Perangkat ini belum mendukung tombol bagikan langsung. Salin link di atas secara manual ya.");
     });
   }
+
+  function shareTextFor(account,draft,link,url){
+    var tplText=(draft.shareTextTemplate||"").trim();
+    if(!tplText) return waText(draft,link,url);
+    return tplText.replace(/\{nama\}/g,link.name)
+      .replace(/\{link\}/g,url)
+      .replace(/\{mempelai\}/g,shortName(draft.content.bride,"")+" & "+shortName(draft.content.groom,""))
+      .replace(/\{tanggal\}/g,formatDate(draft.content.akadDate,true));
+  }
+  function renderPlainLink(account,draft){
+    var box=document.getElementById("udPlainLinkBox");
+    if(!box) return;
+    if(draft.payment!=="dibayar"){
+      box.innerHTML="<b>🔒 Link undangan belum dibuat</b><p class=\"ud-sub\" style=\"margin:6px 0 0\">"+
+        "Kamu belum membayar, jadi belum ada link undangan apa pun untuk dibagikan. "+
+        "Selesaikan pembayaran dulu; setelah admin menandai lunas, link polosan langsung bisa dibuat di sini dan masa aktif mulai berjalan.</p>"+
+        '<div class="ud-tools-row"><button class="btn terra" type="button" id="udPlainPayBtn">Ke Pembayaran</button></div>';
+      box.querySelector("#udPlainPayBtn").addEventListener("click",function(){ scrollToPart("udPaymentCard"); });
+      return;
+    }
+    if(isActiveExpired(draft)){
+      box.innerHTML="<b>Masa aktif sudah habis</b><p class=\"ud-sub\" style=\"margin:6px 0 0\">Link undangan ditutup untuk tamu. Minta admin memperpanjang masa aktif supaya link bisa dibagikan lagi.</p>";
+      return;
+    }
+    var plain={name:"",slug:"",plain:true};
+    var url=guestUrl(account.slug,draft,plain);
+    box.innerHTML="<b>Link undangan polosan</b><p class=\"ud-sub\" style=\"margin:6px 0 0\">"+
+      "Link ini untuk semua tamu, tanpa nama tamu di sampul. Paket "+esc(draft.package)+
+      " sudah lunas, masa aktif "+esc(activeInfo(draft).summary)+".</p>"+
+      '<code>'+esc(url)+'</code>'+
+      '<div class="ud-link-actions">'+
+      '<a class="mini-btn solid" href="'+esc(url)+'" id="udPlainOpen">Buka undangan</a>'+
+      '<button class="mini-btn" type="button" id="udPlainShare">Bagikan</button>'+
+      '<button class="mini-btn" type="button" id="udPlainCopy">Salin link</button>'+
+      '<button class="mini-btn" type="button" id="udPlainWa">Salin teks WhatsApp</button></div>';
+    box.querySelector("#udPlainOpen").addEventListener("click",function(event){
+      var terbuka=openGuestInvitation({kind:"account",id:account.id,draft:draft,localDraft:draft,guestName:"",linkSlug:"",countOpen:false},this);
+      if(terbuka) event.preventDefault();
+    });
+    box.querySelector("#udPlainShare").addEventListener("click",function(){
+      shareGuestLink(account,draft,{name:"Bapak/Ibu/Saudara/i",plain:true},url);
+    });
+    box.querySelector("#udPlainCopy").addEventListener("click",function(){
+      copyText(url).then(function(ok){ setText("udGuestStatus",ok?"Link polosan tersalin ✓":"Link belum bisa disalin otomatis."); });
+    });
+    box.querySelector("#udPlainWa").addEventListener("click",function(){
+      copyText(waText(draft,plain,url)).then(function(ok){ setText("udGuestStatus",ok?"Teks WhatsApp link polosan tersalin ✓":"Teks belum bisa disalin otomatis."); });
+    });
+  }
   function renderLinks(){
     var account=currentAccount(),draft=currentDraft(),list=document.getElementById("udGuestList");
     if(!account||!draft||!list) return;
     var limits=PACKAGES[draft.package];
-    setText("udGuestCount",draft.links.length+" Link Khusus dibuat");
-    setText("udStatLinks",draft.links.length);
-    setText("udGuestLimitNote","Link tamu "+draft.links.length+" dari "+limitText(limits.guestLimit)+
-      " tamu paket "+draft.package+". Status undangan: "+STATUS_LABEL[statusKey(draft)]+
-      ". Masa aktif: "+activeInfo(draft).summary+
-      (draft.payment==="dibayar"?".":". Masa aktif berlaku setelah melakukan pembayaran."));
+    renderPlainLink(account,draft);
+    var form=document.getElementById("udGuestForm");
+    var bisaKhusus=TK.canNamedLink(draft);
+    if(form){
+      form.querySelectorAll("input,button").forEach(function(el){ el.disabled=false; });
+    }
+    setText("udGuestCount",draft.payment!=="dibayar"?"Belum ada link, pembayaran belum lunas":
+      draft.package!=="Perak"?"Link Khusus hanya untuk paket Perak":
+      draft.links.length+" Link Khusus dibuat");
+    setText("udStatLinks",bisaKhusus?draft.links.length:0);
+    setText("udGuestLimitNote",
+      draft.payment!=="dibayar"?"Sebelum pembayaran lunas, belum ada link undangan apa pun. Nama tamu yang sudah tersimpan tidak menjadi link sampai pembayaran lunas dan paketmu Perak."
+      :draft.package!=="Perak"?"🔒 Link Khusus nama tamu hanya untuk paket Perak. Paket "+draft.package+" memakai link polosan di atas. Ubah Template ke Perak bila ingin nama tiap tamu tertulis di sampul."
+      :"Link Khusus "+draft.links.length+" dari "+limitText(limits.guestLimit)+
+      " tamu paket Perak. Status undangan: "+STATUS_LABEL[statusKey(draft)]+
+      ". Masa aktif: "+activeInfo(draft).summary+".");
+    var shareEl=document.getElementById("udShareText");
+    if(shareEl&&document.activeElement!==shareEl) shareEl.value=draft.shareTextTemplate||"";
+    var contohLink=draft.links[0]||{name:"Bapak Ahmad & Keluarga",slug:"bapak-ahmad-keluarga"};
+    var contohUrl=bisaKhusus?guestUrl(account.slug,draft,contohLink):"(link muncul setelah pembayaran lunas dan paket Perak)";
+    setText("udSharePreview",shareTextFor(account,draft,contohLink,contohUrl));
     list.innerHTML="";
-    if(!draft.links.length){
-      list.innerHTML='<div class="ud-empty">Belum ada link khusus. Tulis nama tamu di atas, lalu klik Buat link.</div>';
+    if(draft.payment!=="dibayar"){
+      list.innerHTML='<div class="ud-empty">🔒 Belum ada link undangan. Selesaikan pembayaran dulu, baru link dibuat dan bisa dibagikan.</div>';
       return;
     }
+    if(draft.package!=="Perak"){
+      list.innerHTML='<div class="ud-empty">🔒 Link Khusus nama tamu terkunci di paket '+esc(draft.package)+
+        '. Fitur ini hanya untuk paket Perak. <button class="mini-btn kecil" type="button" id="udNamedUpgrade">Ubah Template</button></div>';
+      var up=list.querySelector("#udNamedUpgrade");
+      if(up) up.addEventListener("click",function(){ featureLockPopup("Link Khusus nama tamu","Perak"); });
+      return;
+    }
+    if(!draft.links.length){
+      list.innerHTML='<div class="ud-empty">Belum ada Link Khusus. Tulis nama tamu di atas, lalu klik Buat link.</div>';
+      return;
+    }
+    var cari=(document.getElementById("udGuestSearch")||{}).value||"";
+    var saring=(document.getElementById("udGuestFilter")||{}).value||"semua";
+    var labelsKabar={ya:"Sudah kabar hadir",ragu:"Masih ragu",tidak:"Tidak hadir"};
+    var tampil=0;
     draft.links.forEach(function(link){
+      var kabar=draft.rsvp.filter(function(r){ return r.name===link.name; })[0];
+      var statusKabar=kabar?kabar.status:"belum";
+      if(cari&&link.name.toLowerCase().indexOf(cari.trim().toLowerCase())<0) return;
+      if(saring!=="semua"&&statusKabar!==saring) return;
+      tampil++;
       var terkunci=!linkAllowed(draft,link);
       var url=guestUrl(account.slug,draft,link);
       var created=new Date(link.createdAt);
       var createdText=isNaN(created.getTime())?"":created.getDate()+" "+MONTHS[created.getMonth()]+" "+created.getFullYear();
       var item=document.createElement("article");
       item.className="ud-link-item"+(terkunci?" terkunci":"");
-      item.innerHTML='<div class="ud-link-top"><h4>'+esc(link.name)+'</h4><small>'+(createdText?"Dibuat "+esc(createdText):"Link khusus tamu")+'</small></div>'+
-        '<div class="ud-link-meta">'+(terkunci?'<span>Terkunci · di atas batas '+limitText(limits.guestLimit)+
-          ' tamu paket '+esc(draft.package)+'</span>':"")+
+      item.innerHTML='<div class="ud-link-top"><h4>'+esc(link.name)+'</h4><small>'+(createdText?"Dibuat "+esc(createdText):"Link Khusus tamu")+'</small></div>'+
+        '<div class="ud-link-meta">'+(terkunci?'<span>🔒 Terkunci · di atas batas '+limitText(limits.guestLimit)+
+          ' tamu paket Perak</span>':"")+
+        '<span>Kabar Kehadiran: '+esc(kabar?labelsKabar[kabar.status]:"Belum memberi kabar")+'</span>'+
         '<span>Dibuka '+link.opens+' kali di perangkat ini</span>'+
-        (link.lastOpenedAt?'<span>Terakhir dibuka '+esc(formatDate(link.lastOpenedAt.slice(0,10),false))+'</span>':'')+'</div>'+
+        (link.lastOpenedAt?'<span>Terakhir dibuka '+esc(TK.formatDateTime(link.lastOpenedAt))+'</span>':'<span>Belum pernah dibuka di perangkat ini</span>')+'</div>'+
         '<code class="ud-link-url">'+esc(terkunci
-          ?"Link terkunci karena di atas batas tamu paket "+draft.package+". Naikkan paket untuk membukanya lagi; link tidak dihapus."
+          ?"Link terkunci karena di atas batas tamu paket Perak. Link tidak dihapus."
           :url)+'</code>'+
         '<div class="ud-link-actions">'+
         '<a class="mini-btn solid" href="'+esc(terkunci?"#":url)+'" data-link-action="open"'+
@@ -528,20 +710,14 @@
         '<button class="mini-btn" type="button" data-link-action="share"'+(terkunci?" disabled":"")+'>Bagikan</button>'+
         '<button class="mini-btn" type="button" data-link-action="copy"'+(terkunci?" disabled":"")+'>Salin link</button>'+
         '<button class="mini-btn" type="button" data-link-action="wa"'+(terkunci?" disabled":"")+'>Salin teks WhatsApp</button>'+
-        (terkunci?'<button class="mini-btn" type="button" data-link-action="upgrade">Naik ke '+
-          (draft.package==="Perunggu"?"Perak":"Emas")+"</button>":"")+
-        '<button class="mini-btn bahaya" type="button" data-link-action="delete">Hapus</button></div>';
-      var upgradeBtn=item.querySelector('[data-link-action="upgrade"]');
-      if(upgradeBtn) upgradeBtn.addEventListener("click",function(){
-        var need=draft.package==="Perunggu"?"Perak":"Emas";
-        var msg=applyPackageChange(draft,need);
-        if(msg===null){ setText("udGuestStatus",packageRejectReason(draft,need)); renderDynamic(); return; }
-        saveState(); renderDynamic(); setText("udGuestStatus",msg);
-      });
+        '<button class="mini-btn" type="button" data-link-action="edit">Edit nama</button>'+
+        '<button class="mini-btn bahaya" type="button" data-link-action="delete">Hapus</button></div>'+
+        '<form class="ud-link-edit" hidden><div class="field"><label>Nama tamu baru</label>'+
+        '<input type="text" value="'+esc(link.name)+'"></div>'+
+        '<div class="ud-tools-row"><button class="mini-btn solid" type="submit">Simpan nama</button>'+
+        '<button class="mini-btn" type="button" data-link-action="edit-batal">Batal</button></div></form>';
       item.querySelector('[data-link-action="open"]').addEventListener("click",function(event){
         if(terkunci){ event.preventDefault(); return; }
-        /* buka undangan tamu di halaman ini; kalau gagal, biarkan tautan
-           berjalan ke alamat Link Khusus yang membawa nama tamu */
         var terbuka=openGuestInvitation({kind:"account",id:account.id,draft:draft,localDraft:draft,guestName:link.name,linkSlug:link.slug,countOpen:true},this);
         if(terbuka) event.preventDefault();
       });
@@ -550,69 +726,153 @@
       });
       item.querySelector('[data-link-action="copy"]').addEventListener("click",function(){
         copyText(url).then(function(ok){
-          setText("udGuestStatus",ok?"Link khusus untuk "+link.name+" tersalin ✓":"Link belum bisa disalin otomatis. Tekan lama link di atas lalu salin manual ya.");
+          setText("udGuestStatus",ok?"Link Khusus untuk "+link.name+" tersalin ✓":"Link belum bisa disalin otomatis. Tekan lama link di atas lalu salin manual ya.");
         });
       });
       item.querySelector('[data-link-action="wa"]').addEventListener("click",function(){
-        copyText(waText(draft,link,url)).then(function(ok){
+        copyText(shareTextFor(account,draft,link,url)).then(function(ok){
           setText("udGuestStatus",ok?"Teks WhatsApp untuk "+link.name+" tersalin ✓ Tinggal tempel ke chat tamu itu."
             :"Teks WhatsApp belum bisa disalin otomatis di perangkat ini.");
         });
+      });
+      var editForm=item.querySelector(".ud-link-edit");
+      item.querySelector('[data-link-action="edit"]').addEventListener("click",function(){
+        editForm.hidden=false; editForm.querySelector("input").focus();
+      });
+      item.querySelector('[data-link-action="edit-batal"]').addEventListener("click",function(){ editForm.hidden=true; });
+      editForm.addEventListener("submit",function(e){
+        e.preventDefault();
+        var namaBaru=editForm.querySelector("input").value.trim().replace(/\s+/g," ");
+        if(!namaBaru){ setText("udGuestStatus","Nama tamu tidak boleh kosong."); return; }
+        if(draft.links.some(function(l){ return l.id!==link.id&&l.name.toLowerCase()===namaBaru.toLowerCase(); })){
+          setText("udGuestStatus","Link untuk "+namaBaru+" sudah ada."); return;
+        }
+        var namaLama=link.name;
+        link.name=namaBaru;
+        var base=slugify(namaBaru),slug=base,counter=2;
+        while(draft.links.some(function(l){ return l.id!==link.id&&l.slug===slug; })){ slug=base+"-"+counter; counter++; }
+        link.slug=slug;
+        draft.rsvp.forEach(function(r){ if(r.name===namaLama) r.name=namaBaru; });
+        saveState(); renderDynamic();
+        setText("udGuestStatus","Nama tamu diganti menjadi "+namaBaru+" ✓ Link dan Kabar Kehadirannya ikut berubah.");
       });
       item.querySelector('[data-link-action="delete"]').addEventListener("click",function(){
         var btn=this;
         confirmDelete(btn,"link "+link.name,function(){
           draft.links=draft.links.filter(function(l){ return l.id!==link.id; });
           saveState(); renderDynamic();
-          setText("udGuestStatus","Link khusus untuk "+link.name+" sudah dihapus.");
+          setText("udGuestStatus","Link Khusus untuk "+link.name+" sudah dihapus.");
           document.getElementById("udGuestName").focus();
         });
       });
       list.appendChild(item);
     });
-    var terlihat=list.querySelectorAll(".ud-link-item").length;
-    setText("udGuestCount",terlihat+" Link Khusus dibuat");
-    setText("udStatLinks",terlihat);
+    if(!tampil) list.innerHTML='<div class="ud-empty">Tidak ada tamu yang cocok dengan pencarian atau saringan ini.</div>';
+    setText("udGuestCount",draft.links.length+" Link Khusus dibuat"+(tampil!==draft.links.length?", "+tampil+" tampil":""));
+    setText("udStatLinks",draft.links.length);
   }
+
+
+  var kabarFilter="semua",lastDeletedKabar=null;
   function renderRsvp(){
     var account=currentAccount(),draft=currentDraft();
     if(!account||!draft) return;
     var counts={ya:0,ragu:0,tidak:0};
-    draft.rsvp.forEach(function(r){ if(counts[r.status]!==undefined) counts[r.status]++; });
+    var totalOrang=0;
+    draft.rsvp.forEach(function(r){
+      if(counts[r.status]!==undefined) counts[r.status]++;
+      if(r.status==="ya") totalOrang+=Math.max(1,parseInt(r.partySize,10)||1);
+    });
+    var ucapanCount=draft.rsvp.filter(function(r){return r.message&&!r.hidden;}).length;
+    var belumNames=[];
+    if(draft.package==="Perak"){
+      draft.links.forEach(function(l){
+        if(!draft.rsvp.some(function(r){ return r.name===l.name; })) belumNames.push(l.name);
+      });
+    }
     setText("udStatHadir",counts.ya); setText("udStatRagu",counts.ragu); setText("udStatTidak",counts.tidak);
-    setText("udStatUcapan",draft.rsvp.filter(function(r){return r.message&&!r.hidden;}).length);
+    setText("udStatUcapan",ucapanCount);
+    setText("udTopKabarCount",draft.rsvp.length);
+    setText("udTopKabarDetail",counts.ya+" hadir ("+totalOrang+" orang) · "+counts.ragu+" masih ragu · "+counts.tidak+" tidak hadir");
+    setText("udTopUcapanCount",ucapanCount);
+    var terbaru=draft.rsvp.filter(function(r){return r.message&&!r.hidden;})[0];
+    setText("udTopUcapanDetail",terbaru?terbaru.name+": “"+terbaru.message+"”":"Doa terbaru dari tamu undanganmu");
     document.getElementById("udRsvpSummary").innerHTML=
-      "<span>"+counts.ya+" hadir</span><span>"+counts.ragu+" masih ragu</span><span>"+counts.tidak+" tidak hadir</span>"+
-      "<span>"+draft.rsvp.filter(function(r){return r.message&&!r.hidden;}).length+" ucapan tampil</span>";
+      "<span>"+counts.ya+" hadir · "+totalOrang+" orang</span><span>"+counts.ragu+" masih ragu</span><span>"+
+      counts.tidak+" tidak hadir</span><span>"+belumNames.length+" belum menjawab</span><span>"+
+      ucapanCount+" ucapan tampil</span>";
+    document.querySelectorAll("[data-kabar-filter]").forEach(function(b){
+      b.setAttribute("aria-pressed",b.getAttribute("data-kabar-filter")===kabarFilter?"true":"false");
+    });
     var labels={ya:"Hadir",ragu:"Masih ragu",tidak:"Tidak hadir"};
     var list=document.getElementById("udRsvpList");
-    list.innerHTML=draft.rsvp.length?"":'<p class="ud-sub">Belum ada RSVP masuk.</p>';
-    draft.rsvp.forEach(function(r){
+    var tampil=draft.rsvp.filter(function(r){ return kabarFilter==="semua"||r.status===kabarFilter; });
+    if(kabarFilter==="belum") tampil=[];
+    list.innerHTML=tampil.length?"":'<p class="ud-sub">'+
+      (kabarFilter==="belum"?"Lihat daftar belum menjawab di bawah ini.":
+       draft.rsvp.length?"Tidak ada Kabar Kehadiran pada saringan ini.":"Belum ada Kabar Kehadiran masuk.")+"</p>";
+    tampil.forEach(function(r){
       var el=document.createElement("div");
       el.className="rsvp-item"+(r.hidden?" tersembunyi":"");
       el.innerHTML='<b>'+esc(r.name)+'</b><span class="hadir-tag hadir-'+esc(r.status)+'">'+esc(labels[r.status])+'</span>'+
         (r.hidden&&r.message?'<span class="hadir-tag tag-sembunyi">Ucapan disembunyikan</span>':'')+
+        '<p class="ud-sub" style="margin:4px 0">'+(r.status==="ya"?(r.partySize||1)+" orang · ":"")+
+        (r.createdAt?"Masuk "+esc(TK.formatDateTime(r.createdAt)):"Waktu masuk belum tercatat")+'</p>'+
         (r.message?'<p>“'+esc(r.message)+'”</p>':'')+
         '<div class="rsvp-aksi">'+
         (r.message?'<button class="mini-btn kecil" type="button" data-rsvp-aksi="sembunyi">'+(r.hidden?"Tampilkan ucapan":"Sembunyikan ucapan")+'</button>'+
                    '<button class="mini-btn kecil bahaya" type="button" data-rsvp-aksi="hapus-ucapan">Hapus ucapan</button>':'')+
-        '<button class="mini-btn kecil bahaya" type="button" data-rsvp-aksi="hapus">Hapus RSVP</button></div>';
+        '<button class="mini-btn kecil bahaya" type="button" data-rsvp-aksi="hapus">Hapus Kabar Kehadiran</button></div>';
       el.querySelectorAll("[data-rsvp-aksi]").forEach(function(btn){
         btn.addEventListener("click",function(){
           var aksi=btn.getAttribute("data-rsvp-aksi");
-          if(aksi==="sembunyi"){ r.hidden=!r.hidden; setText("udRsvpStatus","Ucapan "+r.name+(r.hidden?" disembunyikan dari undangan.":" ditampilkan lagi.")); }
-          if(aksi==="hapus-ucapan"){ confirmDelete(btn,"ucapan "+r.name,function(){ r.message=""; r.hidden=false; saveState(); renderDynamic(); setText("udRsvpStatus","Ucapan "+r.name+" sudah dihapus."); }); return; }
-          if(aksi==="hapus"){ confirmDelete(btn,"RSVP "+r.name,function(){
+          if(aksi==="sembunyi"){ r.hidden=!r.hidden; saveState(); renderDynamic();
+            setText("udRsvpStatus","Ucapan "+r.name+(r.hidden?" disembunyikan dari undangan.":" ditampilkan lagi.")); }
+          if(aksi==="hapus-ucapan"){ confirmDelete(btn,"ucapan "+r.name,function(){
+            lastDeletedKabar={kind:"ucapan",id:r.id,message:r.message,hidden:r.hidden};
+            r.message=""; r.hidden=false; saveState(); renderDynamic();
+            showKabarUndo("Ucapan "+r.name+" sudah dihapus.");
+          }); return; }
+          if(aksi==="hapus"){ confirmDelete(btn,"Kabar Kehadiran "+r.name,function(){
+            lastDeletedKabar={kind:"kabar",item:clone(r)};
             draft.rsvp=draft.rsvp.filter(function(x){ return x.id!==r.id; });
             saveState(); renderDynamic();
-            setText("udRsvpStatus","RSVP "+r.name+" sudah dihapus.");
+            showKabarUndo("Kabar Kehadiran "+r.name+" sudah dihapus.");
           }); return; }
-          saveState(); renderDynamic();
         });
       });
       list.appendChild(el);
     });
+    var belumBox=document.getElementById("udBelumKabar");
+    if(belumBox){
+      belumBox.innerHTML="<h4 class=\"ud-subjudul\">Belum memberi kabar ("+belumNames.length+")</h4>"+
+        (draft.package!=="Perak"
+          ?'<p class="ud-sub">Daftar tamu per nama tersedia dari Link Khusus paket Perak. Tamu link polosan tetap bisa mengirim Kabar Kehadiran dan tampil di daftar atas.</p>'
+          :belumNames.length
+            ?'<ul class="ud-belum-list">'+belumNames.map(function(n){ return "<li>"+esc(n)+"</li>"; }).join("")+"</ul>"
+            :'<p class="ud-sub">Semua tamu Link Khusus sudah memberi kabar.</p>');
+    }
   }
+  function showKabarUndo(message){
+    var status=document.getElementById("udRsvpStatus");
+    if(!status) return;
+    status.innerHTML=esc(message)+' <button class="mini-btn kecil" type="button" id="udKabarUndo">Urungkan</button>';
+    var btn=document.getElementById("udKabarUndo");
+    if(btn) btn.addEventListener("click",function(){
+      var draft=currentDraft();
+      if(!draft||!lastDeletedKabar) return;
+      if(lastDeletedKabar.kind==="kabar"){
+        if(!draft.rsvp.some(function(x){ return x.id===lastDeletedKabar.item.id; }))
+          draft.rsvp.unshift(lastDeletedKabar.item);
+      }else{
+        var r=draft.rsvp.filter(function(x){ return x.id===lastDeletedKabar.id; })[0];
+        if(r){ r.message=lastDeletedKabar.message; r.hidden=lastDeletedKabar.hidden; }
+      }
+      lastDeletedKabar=null; saveState(); renderDynamic();
+      setText("udRsvpStatus","Penghapusan diurungkan ✓");
+    });
+  }
+
   function renderHelp(){
     var account=currentAccount(),draft=currentDraft(),btn=document.getElementById("udHelpWaBtn");
     if(!account||!draft||!btn) return;
@@ -628,13 +888,11 @@
         priorityBox.innerHTML="<span>Bantuan prioritas &amp; revisi didahulukan aktif untuk paket Emasmu.</span>";
       }else{
         priorityBox.hidden=false;
-        priorityBox.innerHTML="<span>Bantuan prioritas &amp; revisi didahulukan terkunci di paket "+
-          esc(draft.package)+". Butuh paket Emas. Bantuan admin biasa tetap bisa dipakai.</span>"+
-          '<button class="mini-btn kecil" type="button" data-priority-upgrade>Naik ke Emas</button>';
+        priorityBox.innerHTML="<span>🔒 Bantuan prioritas &amp; revisi didahulukan terkunci di paket "+
+          esc(draft.package)+". Fitur ini untuk template paket Emas. Bantuan admin biasa tetap bisa dipakai.</span>"+
+          '<button class="mini-btn kecil" type="button" data-priority-upgrade>Ubah Template</button>';
         priorityBox.querySelector("[data-priority-upgrade]").addEventListener("click",function(){
-          var msg=applyPackageChange(draft,"Emas");
-          if(msg===null){ setText("udHelpStatus",packageRejectReason(draft,"Emas")); renderDynamic(); return; }
-          saveState(); renderDynamic(); setText("udHelpStatus",msg);
+          featureLockPopup("Bantuan prioritas & revisi didahulukan","Emas");
         });
       }
     }
@@ -661,7 +919,7 @@
       btn.style.opacity=".65";
       btn.textContent="Chat WhatsApp Admin (nomor belum diatur)";
       setText("udHelpLabel","Contoh tampilan: nomor WhatsApp admin belum diatur");
-      setText("udHelpStatus","Nomor WhatsApp admin belum diatur, jadi chat belum bisa dibuka. Admin: buka panel admin, isi nomor di Pengaturan WhatsApp admin, lalu simpan. Setelah itu tombol ini langsung membuka WhatsApp.");
+      setText("udHelpStatus","Nomor WhatsApp admin belum diatur di contoh ini, jadi chat belum bisa dibuka. Hubungi admin lewat kontak yang kamu terima saat memesan ya.");
     }
   }
   var latestUcapan=TK.latestUcapan;
@@ -675,22 +933,25 @@
       text="Undangan untuk tamu sedang ditutup. Minta admin memperpanjang masa aktif supaya undangan bisa dibuka lagi.";
       btn="Minta bantuan admin"; target="udHelpCard"; }
     else if(key==="menunggu"){ step=4; title="Tinggal menunggu pembayaran lunas";
-      text="Masa aktif berlaku setelah melakukan pembayaran. Setelah admin menandai lunas, hitung mundur langsung berjalan dan undangan bisa diterbitkan.";
+      text="Sebelum lunas belum ada link undangan. Setelah admin menandai lunas, hitung mundur masa aktif langsung berjalan dan link undangan baru dibuat untuk dibagikan.";
       btn="Lihat pembayaran"; target="udPaymentCard"; }
     else if(key==="sembunyi"){ step=5; title="Undanganmu sedang disembunyikan";
       text="Tamu belum bisa melihat isi undangan. Nyalakan sakelar terbit di ringkasan bila sudah siap dibagikan.";
       btn="Ke sakelar terbit"; target="udSummaryCard"; }
     else if(key==="aktif"||key==="selesai"){ step=5;
-      if(draft.links.length){ title="Undangan siap dibagikan";
-        text="Kamu sudah punya "+draft.links.length+" Link Khusus. Bagikan ke tamu, atau buat link baru untuk tamu lain.";
-        btn="Bagikan Link Khusus"; }
-      else{ title="Buat Link Khusus untuk tamu pertamamu";
-        text="Tulis nama tamu, buat linknya, lalu langsung bagikan lewat WhatsApp atau aplikasi lain.";
+      if(draft.package==="Perak"&&draft.links.length){ title="Undangan siap dibagikan";
+        text="Kamu sudah punya "+draft.links.length+" Link Khusus dan link polosan. Bagikan ke tamu, atau buat link baru untuk tamu lain.";
+        btn="Bagikan Link"; }
+      else if(draft.package==="Perak"){ title="Buat Link Khusus untuk tamu pertamamu";
+        text="Pembayaran sudah lunas. Tulis nama tamu, buat Link Khususnya, lalu langsung bagikan. Link polosan juga sudah bisa dibagikan.";
         btn="Buat Link Khusus"; }
+      else{ title="Bagikan link polosan undanganmu";
+        text="Pembayaran sudah lunas, jadi link polosan sudah bisa dibagikan ke semua tamu. Link Khusus nama tamu hanya untuk paket Perak.";
+        btn="Bagikan Link Polosan"; }
       target="udGuestCard"; }
     else if(lengkap){ step=3; title="Lihat preview, lalu lanjut bayar";
       text="Nama, tanggal, dan lokasi sudah terisi. Periksa preview sekali lagi; masa aktif baru berjalan setelah pembayaran lunas.";
-      btn="Lihat preview"; target="udPreviewCard"; }
+      btn="Lihat pratinjau"; target="udPreviewCard"; }
     setText("udNextTitle",title); setText("udNextText",text);
     var nextBtn=document.getElementById("udNextBtn");
     if(nextBtn){ nextBtn.textContent=btn; nextBtn.setAttribute("data-next-target",target); }
@@ -792,7 +1053,7 @@
       ?"Masa aktif berakhir pada "+active.endText+". Tamu hanya melihat keterangan bahwa undangan sudah ditutup. Admin bisa memperpanjang masa aktif contoh dari panel admin."
       :draft.payment!=="dibayar"
       ?"Undangan baru bisa diterbitkan setelah pembayaran ditandai lunas oleh admin (contoh). Masa aktif berlaku setelah melakukan pembayaran, jadi hitung mundurnya belum berjalan."
-      :draft.published?"Tamu yang membuka link khusus akan melihat undangan ini. Matikan sakelar untuk menyembunyikannya; hitung mundur masa aktif tetap berjalan."
+      :draft.published?"Tamu yang membuka link undangan akan melihat undangan ini. Matikan sakelar untuk menyembunyikannya; hitung mundur masa aktif tetap berjalan."
       :"Undangan sedang disembunyikan. Tamu yang membuka link akan melihat pemberitahuan, bukan isi undangan. Hitung mundur masa aktif tetap berjalan.");
 
     document.getElementById("udPreviewOrn").innerHTML=ornamentSVG(ornamentOf(draft));
@@ -803,7 +1064,21 @@
     setText("udPreviewBride",brideShort);
     setText("udPreviewGroom",groomShort);
     setText("udPreviewDate",dateText);
-    setText("udPreviewGuest",draft.links.length?draft.links[0].name:"Bapak Ahmad & Keluarga");
+    setText("udPreviewGuest",draft.package==="Perak"&&draft.links.length?draft.links[0].name:draft.package==="Perak"?"Bapak Ahmad & Keluarga (contoh Link Khusus)":"Bapak/Ibu/Saudara/i");
+    var coverPrev=document.querySelector("#udPreviewScreen .ud-cover");
+    if(coverPrev){
+      var cpPrev=safeImageSrc(c.coverPhoto);
+      var showCp=cpPrev&&!tpl.tanpaWajah;
+      coverPrev.style.backgroundImage=showCp?"url("+cpPrev+")":"";
+      coverPrev.classList.toggle("ada-foto-sampul",!!showCp);
+    }
+    var kurang=[];
+    if(!c.bride.trim()) kurang.push("nama mempelai perempuan");
+    if(!c.groom.trim()) kurang.push("nama mempelai laki-laki");
+    if(!c.akadDate) kurang.push("tanggal akad");
+    if(!c.akadVenue.trim()&&!c.resepsiVenue.trim()) kurang.push("nama lokasi acara");
+    if(!c.akadCity.trim()&&!c.resepsiCity.trim()) kurang.push("kota acara");
+    setText("udMissingNote",kurang.length?"Yang masih kurang: "+kurang.join(", ")+".":"Isi utama undangan sudah lengkap ✓");
     var previewBody=document.getElementById("udPreviewBody");
     previewBody.innerHTML=invitationHTML(draft,{latestUcapan:latestUcapan(draft)})+closingHTML(draft);
     document.getElementById("udPreviewWatermark").hidden=hasFeature(draft,"noWatermark");
@@ -827,7 +1102,12 @@
   }
   function markDraftSaved(message){
     saveState();
-    if(!TK.saveFailed) setText("udDraftStatus",message||"Perubahan tersimpan otomatis.");
+    var jam=new Date();
+    var jamText=("0"+jam.getHours()).slice(-2)+"."+("0"+jam.getMinutes()).slice(-2)+"."+("0"+jam.getSeconds()).slice(-2);
+    if(!TK.saveFailed){
+      setText("udDraftStatus",message||"Perubahan tersimpan otomatis.");
+      setText("udSavedNote","✓ Tersimpan otomatis pukul "+jamText+" di perangkat ini.");
+    }
   }
 
 
@@ -925,6 +1205,22 @@
   });
   document.getElementById("udContentForm").addEventListener("submit",function(e){
     e.preventDefault();
+    var draftCek=currentDraft();
+    if(draftCek){
+      var masalah=[];
+      [["udMapUrl","tautan peta"],["udVideoUrl","tautan video"],["udLiveUrl","tautan siaran langsung"],
+       ["udMusicUrl","tautan musik"],["udCoverPhoto","tautan foto sampul"],["udQrisImage","tautan gambar QRIS"]
+      ].forEach(function(pair){
+        var v=document.getElementById(pair[0]).value.trim();
+        if(v&&!/^https?:\/\/[^\s]+$/i.test(v)&&!/^data:image\//i.test(v)) masalah.push(pair[1]);
+      });
+      var nomor=document.getElementById("udBankNumber").value.replace(/\D/g,"");
+      if(document.getElementById("udBankNumber").value.trim()&&nomor.length<5) masalah.push("nomor rekening atau e-wallet");
+      if(masalah.length){
+        setText("udDraftStatus","Periksa lagi: "+masalah.join(", ")+" belum tepat. Tautan harus diawali http:// atau https://.");
+        return;
+      }
+    }
     markDraftSaved("Isi undangan tersimpan ✓");
     setText("udPreviewStatus","Isi undangan sudah tersimpan. Preview memakai isi terbaru.");
   });
@@ -1022,6 +1318,15 @@
     var draft=currentDraft(),input=document.getElementById("udGuestName");
     var name=input.value.trim().replace(/\s+/g," ");
     if(!draft) return;
+    if(draft.payment!=="dibayar"){
+      setText("udGuestStatus","🔒 Link belum bisa dibuat. Kamu belum membayar, jadi belum ada link undangan apa pun. Selesaikan pembayaran dulu ya.");
+      scrollToPart("udPaymentCard"); return;
+    }
+    if(draft.package!=="Perak"){
+      featureLockPopup("Link Khusus nama tamu","Perak",function(){ showUdPage("link"); });
+      setText("udGuestStatus","🔒 Link Khusus nama tamu hanya untuk paket Perak. Paket "+draft.package+" memakai link polosan.");
+      return;
+    }
     if(!name){ setText("udGuestStatus","Tulis nama tamunya dulu ya."); input.focus(); return; }
     var result=addGuestLinks(draft,[name]);
     if(!result.added.length){
@@ -1031,15 +1336,20 @@
       return;
     }
     saveState(); input.value=""; renderDynamic();
-    setText("udGuestStatus","Link khusus untuk "+name+" sudah dibuat ✓ Nama itu akan tertulis di halaman pembuka undangan.");
+    setText("udGuestStatus","Link Khusus untuk "+name+" sudah dibuat ✓ Nama itu akan tertulis di halaman pembuka undangan.");
     var firstShare=document.querySelector('#udGuestList [data-link-action="share"]');
     if(firstShare) firstShare.focus();
   });
   document.getElementById("udBulkBtn").addEventListener("click",function(){
     var draft=currentDraft(),ta=document.getElementById("udBulkGuests");
     if(!draft) return;
-    if(!hasFeature(draft,"bulkGuest")){
-      setText("udBulkStatus","Impor tamu massal terkunci di paket "+draft.package+". Butuh paket Perak.");
+    if(draft.payment!=="dibayar"){
+      setText("udBulkStatus","🔒 Link belum bisa dibuat. Pembayaran belum lunas, jadi belum ada link undangan apa pun.");
+      return;
+    }
+    if(draft.package!=="Perak"){
+      featureLockPopup("Tambah banyak tamu Link Khusus","Perak",function(){ showUdPage("link"); });
+      setText("udBulkStatus","🔒 Tambah banyak tamu Link Khusus hanya untuk paket Perak.");
       return;
     }
     var names=ta.value.split(/[\n;]+/).map(function(x){ return x.replace(/^\s*\d+[.)]\s*/,""); });
@@ -1057,8 +1367,12 @@
   document.getElementById("udExportGuestsBtn").addEventListener("click",function(){
     var account=currentAccount(),draft=currentDraft();
     if(!account||!draft) return;
+    if(draft.payment!=="dibayar"){
+      setText("udBulkStatus","Belum ada link undangan karena pembayaran belum lunas, jadi daftar link belum bisa diunduh.");
+      return;
+    }
     if(!hasFeature(draft,"rsvpRecap")){
-      setText("udBulkStatus","Unduh rekap daftar tamu terkunci di paket "+draft.package+". Butuh paket Perak.");
+      featureLockPopup("Unduh rekap daftar tamu","Perak",function(){ showUdPage("link"); });
       return;
     }
     downloadFile("daftar-tamu-"+account.slug+".csv",toCSV(guestRows(account,draft)),"text/csv;charset=utf-8");
@@ -1068,14 +1382,15 @@
     var account=currentAccount(),draft=currentDraft();
     if(!account||!draft) return;
     if(!hasFeature(draft,"rsvpRecap")){
-      setText("udRsvpStatus","Rekap RSVP terkunci di paket "+draft.package+". Butuh paket Perak.");
+      featureLockPopup("Rekap Kabar Kehadiran","Perak",function(){ showUdPage("rsvp"); });
+      setText("udRsvpStatus","🔒 Rekap Kabar Kehadiran terkunci di paket "+draft.package+". Fitur ini untuk template paket Perak.");
       return;
     }
     var names=shortName(draft.content.bride,"")+" & "+shortName(draft.content.groom,"");
-    downloadFile("rsvp-"+account.slug+".csv",
-      toCSV([["Undangan","Nama tamu","Kehadiran","Ucapan","Status ucapan"]].concat(rsvpRows(names,draft))),
+    downloadFile("kabar-kehadiran-"+account.slug+".csv",
+      toCSV([["Undangan","Nama tamu","Kehadiran","Jumlah orang","Waktu masuk","Ucapan","Status ucapan"]].concat(rsvpRows(names,draft))),
       "text/csv;charset=utf-8");
-    setText("udRsvpStatus","RSVP dan ucapan diunduh sebagai CSV ✓");
+    setText("udRsvpStatus","Kabar Kehadiran dan ucapan diunduh sebagai CSV ✓");
   });
   document.querySelectorAll('input[name="udHelpKind"]').forEach(function(input){
     input.addEventListener("change",renderHelp);
@@ -1084,7 +1399,7 @@
   document.getElementById("udHelpWaBtn").addEventListener("click",function(e){
     if(!(state.settings&&state.settings.adminWhatsapp)){
       e.preventDefault();
-      setText("udHelpStatus","Nomor WhatsApp admin belum diatur, jadi chat belum bisa dibuka. Admin: buka panel admin, isi nomor di Pengaturan WhatsApp admin, lalu simpan. Setelah itu tombol ini langsung membuka WhatsApp.");
+      setText("udHelpStatus","Nomor WhatsApp admin belum diatur di contoh ini, jadi chat belum bisa dibuka. Hubungi admin lewat kontak yang kamu terima saat memesan ya.");
     }
   });
   document.getElementById("udGalleryInput").addEventListener("change",function(){
@@ -1173,7 +1488,84 @@
     }
   });
 
+  /* popup gembok, popup daftar, saringan kabar, alat link */
+  document.getElementById("lockPopupCancel").addEventListener("click",function(){
+    var cb=lockPopupState&&lockPopupState.onCancel;
+    hideLockPopup();
+    if(cb) cb();
+  });
+  document.getElementById("lockPopupUpgrade").addEventListener("click",function(){
+    var cb=lockPopupState&&lockPopupState.onConfirm;
+    hideLockPopup();
+    if(cb) cb();
+  });
+  document.getElementById("lockPopup").addEventListener("click",function(e){
+    if(e.target===this) document.getElementById("lockPopupCancel").click();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Escape") return;
+    var lp=document.getElementById("lockPopup");
+    if(lp&&!lp.hidden) document.getElementById("lockPopupCancel").click();
+  });
+  document.querySelectorAll("[data-goto-kabar]").forEach(function(b){
+    b.addEventListener("click",function(){ showUdPage("rsvp"); });
+  });
+  document.querySelectorAll("[data-kabar-filter]").forEach(function(b){
+    b.addEventListener("click",function(){
+      kabarFilter=b.getAttribute("data-kabar-filter");
+      renderRsvp();
+    });
+  });
+  ["udGuestSearch","udGuestFilter"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener("input",function(){ renderLinks(); });
+    if(el) el.addEventListener("change",function(){ renderLinks(); });
+  });
+  var shareTextEl=document.getElementById("udShareText");
+  if(shareTextEl) shareTextEl.addEventListener("input",function(){
+    var draft=currentDraft();
+    if(!draft) return;
+    draft.shareTextTemplate=this.value;
+    saveState(); renderLinks();
+    setText("udGuestStatus","Teks bagikan tersimpan otomatis. Pratinjaunya ada di atas daftar link.");
+  });
+  var obNoDate=document.getElementById("obNoDate");
+  if(obNoDate) obNoDate.addEventListener("change",function(){
+    document.getElementById("obDate").disabled=this.checked;
+    if(this.checked) document.getElementById("obDate").value="";
+  });
+  document.getElementById("onboardLater").addEventListener("click",function(){
+    document.getElementById("onboardPopup").hidden=true;
+    setText("udTemplateStatus","Data mempelai bisa dilengkapi kapan saja dari menu Edit.");
+  });
+  document.getElementById("onboardForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var draft=currentDraft();
+    if(!draft) return;
+    var groom=document.getElementById("obGroom").value.trim();
+    var bride=document.getElementById("obBride").value.trim();
+    var noDate=document.getElementById("obNoDate").checked;
+    var date=document.getElementById("obDate").value;
+    var roleEl=document.querySelector('input[name="obRole"]:checked');
+    if(!groom||!bride){ setText("onboardStatus","Nama mempelai laki-laki dan perempuan perlu diisi."); return; }
+    if(!noDate&&!date){ setText("onboardStatus","Isi tanggal pernikahan, atau centang Belum ada tanggal."); return; }
+    if(!roleEl){ setText("onboardStatus","Pilih dulu: yang mendaftar ini mempelai laki-laki atau perempuan?"); return; }
+    draft.content.groom=groom;
+    draft.content.bride=bride;
+    draft.content.groomShort=shortName(groom,"");
+    draft.content.brideShort=shortName(bride,"");
+    draft.content.akadDate=noDate?"":date;
+    draft.content.resepsiDate=noDate?"":date;
+    draft.registrantRole=roleEl.value;
+    draft.onboarded=true;
+    saveState();
+    document.getElementById("onboardPopup").hidden=true;
+    renderForm(); renderDynamic();
+    showUdPage("preview");
+    setText("udPreviewStatus","Data mempelai sudah masuk ke template "+templateById(draft.templateId).name+" ✓ Nama dan tanggalnya tampil di pratinjau dan editor.");
+  });
+
   refreshState();
-  if(currentAccount()) showDashboard(false);
+  if(currentAccount()){ showDashboard(false); maybeOnboard(); }
   else showLogin();
 })();

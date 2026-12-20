@@ -2,36 +2,36 @@
   "use strict";
 
   /* ---------- data template ---------- */
-  var HARGA = { Perunggu:"Rp79.000", Perak:"Rp129.000", Emas:"Rp210.000" };
+  var HARGA = { Perunggu:"Rp49.000", Perak:"Rp99.000", Emas:"Rp149.000" };
   var MASA_AKTIF = { Perunggu:3, Perak:6, Emas:12 };
   function masaAktifText(paket){ return "masa aktif " + MASA_AKTIF[paket] + " bulan"; }
   var TEMPLATES = [
-    { nama:"Klasik Putih Emas", paket:"Perunggu", gaya:"double", pola:"melur",
+    { id:"klasik-putih-emas", nama:"Klasik Putih Emas", paket:"Perunggu", gaya:"double", pola:"melur",
       desc:"Putih bersih berbingkai garis emas tipis. Klasik, sopan, dan aman untuk segala acara.",
       bg:"#fbf7ec", ink:"#3a3428", accent:"#b9924c", soft:"#8a7a55", btnInk:"#fffdf6" },
-    { nama:"Biru Samudra", paket:"Perunggu", gaya:"standar", pola:"senja",
+    { id:"biru-samudra", nama:"Biru Samudra", paket:"Perunggu", gaya:"standar", pola:"senja",
       desc:"Biru samudra yang tenang dengan lengkung ombak lembut. Sejuk seperti angin dari tepian.",
       bg:"#17384a", ink:"#eef4f2", accent:"#7fb0a5", soft:"#bcd4cc", btnInk:"#102a38" },
-    { nama:"Sage Garden", paket:"Perak", gaya:"standar", pola:"rebung",
+    { id:"sage-garden", nama:"Sage Garden", paket:"Perak", gaya:"standar", pola:"rebung",
       desc:"Hijau sage teduh dengan ornamen daun dan pucuk rebung. Seperti taman kecil yang menenangkan.",
       bg:"#dde3cf", ink:"#123f33", accent:"#6f8260", soft:"#5d6657", btnInk:"#fbf7ec" },
-    { nama:"Terracotta Senja", paket:"Perak", gaya:"polos", pola:"larat",
+    { id:"terracotta-senja", nama:"Terracotta Senja", paket:"Perak", gaya:"polos", pola:"larat",
       desc:"Terracotta hangat seperti langit senja di tepian sungai, berornamen awan larat yang mengalir.",
       bg:"#f3e2d3", ink:"#7a3a20", accent:"#b85c38", soft:"#9a5a3c", btnInk:"#fff7ec" },
-    { nama:"Hitam Emas Mewah", paket:"Emas", gaya:"double", pola:"songket",
+    { id:"hitam-emas-mewah", nama:"Hitam Emas Mewah", paket:"Emas", gaya:"double", pola:"songket",
       desc:"Hitam pekat beranyam emas songket. Megah dan berwibawa untuk resepsi malam.",
       bg:"#171512", ink:"#f3ecd9", accent:"#c9a95c", soft:"#e7d6ae", btnInk:"#171512" },
-    { nama:"Nuansa Melayu", paket:"Emas", gaya:"arch", pola:"istana",
+    { id:"nuansa-melayu", nama:"Nuansa Melayu", paket:"Emas", gaya:"arch", pola:"istana",
       desc:"Zamrud dalam, bingkai gerbang istana Melayu, dan detail emas songket di setiap sudut. Yang paling istimewa.",
       bg:"#0b2e25", ink:"#f3ecd9", accent:"#c9a95c", soft:"#e7d6ae", btnInk:"#0b2e25" },
     /* Koleksi Tanpa Wajah, tanpa foto/wajah, ornamen & tipografi saja */
-    { nama:"Gerbang Istana", paket:"Perunggu", gaya:"arch", pola:"gerbang", tanpaWajah:true,
+    { id:"gerbang-istana", nama:"Gerbang Istana", paket:"Perunggu", gaya:"arch", pola:"gerbang", tanpaWajah:true,
       desc:"Tanpa foto mempelai. Gerbang istana Melayu berbingkai lengkung jadi wajah undangannya, khidmat dan bersih.",
       bg:"#eef0e2", ink:"#123f33", accent:"#8a9a7b", soft:"#5d6657", btnInk:"#fbf7ec" },
-    { nama:"Anyaman Songket", paket:"Perak", gaya:"double", pola:"anyaman", tanpaWajah:true,
+    { id:"anyaman-songket", nama:"Anyaman Songket", paket:"Perak", gaya:"double", pola:"anyaman", tanpaWajah:true,
       desc:"Tanpa foto mempelai. Anyaman songket emas memenuhi sampul, nama kalian tampil sebagai tipografi utama.",
       bg:"#173d31", ink:"#f3ecd9", accent:"#c9a95c", soft:"#e7d6ae", btnInk:"#0b2e25" },
-    { nama:"Melur & Awan Larat", paket:"Emas", gaya:"arch", pola:"melur-larat", tanpaWajah:true,
+    { id:"melur-awan-larat", nama:"Melur & Awan Larat", paket:"Emas", gaya:"arch", pola:"melur-larat", tanpaWajah:true,
       desc:"Tanpa foto mempelai. Melur di tengah pusaran awan larat, dibingkai lengkung istana. Paling anggun di koleksinya.",
       bg:"#2c2118", ink:"#f6ecd7", accent:"#d9b26a", soft:"#ecd9ae", btnInk:"#2c2118" }
   ];
@@ -109,7 +109,7 @@
         '<div class="sc-guest">' +
           '<span class="kepada">Kepada Yth. Bapak/Ibu/Saudara/i</span>' +
           '<span class="tamu">Bapak Ahmad &amp; Keluarga</span>' +
-          '<button class="sc-open lihat" type="button" data-i="'+i+'" style="background:'+t.accent+';color:'+t.btnInk+'" aria-label="Buka contoh undangan '+t.nama+'">✉ Buka Undangan</button>' +
+          '<span class="sc-open" style="background:'+t.accent+';color:'+t.btnInk+'" aria-hidden="true">✉ Buka Undangan</span>' +
         '</div>' +
       '</div></div>' +
       /* nama, paket, harga, aksi, di bawah bingkai telepon */
@@ -121,7 +121,7 @@
         '<div class="tpl-price">'+HARGA[t.paket]+' <span>· paket '+t.paket+'</span>' +
           '<span class="tpl-active">Masa aktif '+MASA_AKTIF[t.paket]+' bulan. Masa aktif berlaku setelah melakukan pembayaran.</span></div>' +
         '<div class="tpl-actions">' +
-          '<button class="btn ghost lihat" type="button" data-i="'+i+'">Lihat Contoh</button>' +
+          '<a class="btn ghost lihat" href="assets/demo.html?template='+t.id+'">Lihat Contoh</a>' +
           '<button class="btn terra pilih" type="button" data-i="'+i+'">Pesan</button>' +
         '</div>' +
       '</div>';
@@ -129,13 +129,19 @@
 
     var opt = document.createElement("option");
     opt.value = t.nama + " (" + t.paket + (t.tanpaWajah ? ", Tanpa Wajah" : "") + ")";
-    opt.textContent = t.nama + ": " + t.paket + " · " + masaAktifText(t.paket) + (t.tanpaWajah ? " · Tanpa Wajah" : "");
+    opt.textContent = t.nama + " · " + t.paket;
     opt.dataset.paket = t.paket;
     opt.dataset.nama = t.nama;
+    opt.dataset.tanpaWajah = t.tanpaWajah ? "1" : "";
     opt.dataset.baseText = opt.textContent;
     tplSelect.appendChild(opt);
   });
-  tplSelect.selectedIndex = 7; /* Anyaman Songket, sejalan paket Perak dan dashboard contoh */
+  /* dropdown urut per paket: Perunggu, Perak, lalu Emas */
+  Array.prototype.slice.call(tplSelect.options).sort(function(a,b){
+    var r={Perunggu:1,Perak:2,Emas:3};
+    return r[a.dataset.paket]-r[b.dataset.paket]||a.dataset.nama.localeCompare(b.dataset.nama);
+  }).forEach(function(o){ tplSelect.appendChild(o); });
+  tplSelect.value = "Anyaman Songket (Perak, Tanpa Wajah)";
 
   /* ---------- filter + geser katalog ---------- */
   var countEl = document.getElementById("tplCount");
@@ -181,7 +187,10 @@
 
   function setFilter(f){
     document.querySelectorAll(".filter").forEach(function(b){
-      b.setAttribute("aria-pressed", b.dataset.filter===f ? "true" : "false");
+      var aktif=b.dataset.filter===f;
+      b.setAttribute("aria-pressed", aktif ? "true" : "false");
+      if(!b.dataset.labelAsli) b.dataset.labelAsli=b.innerHTML;
+      b.innerHTML=(aktif?"✓ ":"")+b.dataset.labelAsli;
     });
     var n = 0;
     grid.querySelectorAll(".tpl").forEach(function(card){
@@ -209,19 +218,21 @@
 
 /* ---------- pilih template / paket ---------- */
   function paketValue(paket){
-    if(paket==="Perunggu") return "Perunggu: Rp79.000 · masa aktif 3 bulan";
-    if(paket==="Emas") return "Emas: Rp210.000 · masa aktif 12 bulan";
-    return "Perak: Rp129.000 · masa aktif 6 bulan";
+    if(paket==="Perunggu") return "Perunggu · Rp49.000";
+    if(paket==="Emas") return "Emas · Rp149.000";
+    return "Perak · Rp99.000";
   }
   function pilihTemplate(i, scroll){
-    tplSelect.selectedIndex = i;
+    var nama=TEMPLATES[i].nama;
+    for(var j=0;j<tplSelect.options.length;j++)
+      if(tplSelect.options[j].dataset.nama===nama){ tplSelect.selectedIndex=j; break; }
     selaraskanPaketTemplate("template");
     if(scroll) document.getElementById("pesan").scrollIntoView({behavior:"smooth",block:"start"});
   }
   grid.addEventListener("click", function(e){
     var lihat = e.target.closest(".lihat");
     var pilih = e.target.closest(".pilih");
-    if(lihat) openPreview(+lihat.dataset.i, lihat);
+    /* Lihat Contoh adalah tautan ke halaman demo terpisah */
     if(pilih) pilihTemplate(+pilih.dataset.i, true);
   });
   document.querySelectorAll(".pilih-paket").forEach(function(btn){
@@ -232,32 +243,26 @@
     });
   });
   var RANK_PAKET = {Perunggu:1, Perak:2, Emas:3};
-  function paketTerpilih(){ return paketSelect.value.split(/[:\u2014]/)[0]; }
+  function paketTerpilih(){ return paketSelect.value.split(/[:\u2014·]/)[0].trim(); }
   function selaraskanPaketTemplate(sumber){
     var opt = tplSelect.options[tplSelect.selectedIndex];
     if(!opt) return;
     var paket = paketTerpilih();
-    if(sumber === "paket" && RANK_PAKET[opt.dataset.paket] > RANK_PAKET[paket]){
-      /* turun paket: template lebih tinggi nonaktif, diganti yang cocok */
-      for(var i=0;i<tplSelect.options.length;i++){
-        if(tplSelect.options[i].dataset.paket === paket){ tplSelect.selectedIndex = i; break; }
-      }
-      opt = tplSelect.options[tplSelect.selectedIndex];
-    }
     Array.prototype.forEach.call(tplSelect.options,function(o){
       var terkunci = RANK_PAKET[o.dataset.paket] > RANK_PAKET[paket];
-      o.disabled = terkunci;
-      o.textContent = o.dataset.baseText + (terkunci ? " · terkunci, butuh " + o.dataset.paket : "");
+      o.disabled = false;
+      o.textContent = o.dataset.baseText + (terkunci ? " · 🔒 terkunci, butuh " + o.dataset.paket : "");
     });
     var terkunci = RANK_PAKET[opt.dataset.paket] > RANK_PAKET[paket];
     var hint = document.getElementById("fPaketHint");
     var naik = document.getElementById("fUpgradePaket");
     if(hint){
       hint.textContent = terkunci
-        ? "Template " + opt.dataset.nama + " terkunci di paket " + paket + ". Template ini butuh paket " +
-          opt.dataset.paket + "; paketmu tidak berubah diam-diam. Naikkan paket dulu bila ingin memakainya. " +
+        ? "🔒 Template " + opt.dataset.nama + " terkunci di paket " + paket + " (" + HARGA[paket] + "). Template ini butuh paket " +
+          opt.dataset.paket + " (" + HARGA[opt.dataset.paket] + "); paket dan harga tidak berubah diam-diam. Naikkan paket dulu bila ingin memakainya. " +
           "Masa aktif berlaku setelah melakukan pembayaran."
         : "Paket "+paket+" ("+masaAktifText(paket)+") dengan template "+opt.dataset.nama+
+          (opt.dataset.tanpaWajah==="1"?" (Koleksi Tanpa Wajah, tanpa foto mempelai)":"")+
           ", sudah cocok. Fitur di atas paket "+paket+" terkunci. Masa aktif berlaku setelah melakukan pembayaran; selama masih memilih atau mengedit, hitung mundurnya belum berjalan.";
     }
     if(naik){
@@ -275,6 +280,15 @@
   tplSelect.addEventListener("change", function(){ selaraskanPaketTemplate("template"); });
   paketSelect.addEventListener("change", function(){ selaraskanPaketTemplate("paket"); });
   selaraskanPaketTemplate("paket");
+  (function(){
+    var pilih=new URLSearchParams(window.location.search).get("pilih");
+    if(!pilih) return;
+    for(var i=0;i<TEMPLATES.length;i++) if(TEMPLATES[i].id===pilih){
+      paketSelect.value=paketValue(TEMPLATES[i].paket);
+      pilihTemplate(i,false);
+      break;
+    }
+  })();
 
   /* ---------- pratinjau ---------- */
   var overlay = document.getElementById("overlay");
@@ -336,6 +350,8 @@
     });
   }
   function openPreview(i, opener){
+    window.location.href = "assets/demo.html?template=" + TEMPLATES[i].id;
+    return;
     currentTpl = i; lastFocus = opener || null;
     var t = TEMPLATES[i];
     document.getElementById("previewTitle").textContent = "Contoh: " + t.nama;
@@ -579,7 +595,7 @@
   });
 
   /* ---------- marquee ---------- */
-  var kata = ["Tautan Nama Tamu","RSVP & Ucapan","Amplop Digital & QRIS","Rekap RSVP Tamu","Wishlist Kado","Koleksi Tanpa Wajah","Musik Latar","Hitung Mundur"];
+  var kata = ["Link Khusus Nama Tamu Perak","Kabar Kehadiran & Ucapan","Amplop Digital & QRIS","Rekap Kabar Kehadiran","Daftar Kado Anti-Dobel","Koleksi Tanpa Wajah","Musik Latar","Hitung Mundur"];
   var seg = kata.map(function(k){ return "<span>"+k+" <i>✦</i></span>"; }).join("");
   document.getElementById("marqueeTrack").innerHTML = seg + seg;
 
@@ -596,23 +612,25 @@
     document.getElementById(id).setAttribute("aria-invalid", ok ? "false" : "true");
     return ok;
   }
-  ["fNama","fPria","fWanita"].forEach(function(id){
+  ["fNama","fKontak","fPria","fWanita"].forEach(function(id){
     document.getElementById(id).addEventListener("input", function(){
       document.getElementById("e"+id.slice(1)).classList.remove("show");
     });
   });
 
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
+  var pesananSudahDibuat=false;
+  function bangunTeksPesanan(simpan){
+    var e={preventDefault:function(){}};
     var optAwal = tplSelect.options[tplSelect.selectedIndex];
     if(optAwal && RANK_PAKET[optAwal.dataset.paket] > RANK_PAKET[paketTerpilih()]){
       selaraskanPaketTemplate("template");
-      document.getElementById("fUpgradePaket").focus();
-      return;
+      if(simpan) document.getElementById("fUpgradePaket").focus();
+      return false;
     }
-    var ok = [check("fNama","eNama"), check("fPria","ePria"), check("fWanita","eWanita")];
+    var ok = [check("fNama","eNama"), check("fKontak","eKontak"), check("fPria","ePria"), check("fWanita","eWanita")];
     if(ok.indexOf(false) !== -1){
-      var firstBad = ["fNama","fPria","fWanita"][ok.indexOf(false)];
+      if(!simpan) return false;
+      var firstBad = ["fNama","fKontak","fPria","fWanita"][ok.indexOf(false)];
       document.getElementById(firstBad).focus();
       return;
     }
@@ -626,23 +644,24 @@
       "Halo TepianKasih, saya ingin memesan undangan digital.",
       "",
       "Nama pemesan : " + val("fNama"),
+      "Kontak pemesan : " + val("fKontak"),
       "Mempelai pria : " + val("fPria"),
       "Mempelai wanita : " + val("fWanita"),
       "Tanggal acara : " + tglTeks,
       "Kota acara : " + (val("fKota") || "-"),
-      "Paket : " + paketSelect.value,
+      "Paket : " + paketSelect.value + " · " + masaAktifText(paketTerpilih()),
       "Template : " + tplSelect.value,
       "Masa aktif : " + MASA_AKTIF[paketTerpilih()] + " bulan. Masa aktif berlaku setelah melakukan pembayaran; hitung mundur mulai setelah pembayaran ditandai lunas."
     ];
     if(val("fCatatan")) baris.push("Catatan : " + val("fCatatan"));
     baris.push("", "Mohon info langkah berikutnya. Terima kasih.");
     resultText.value = baris.join("\n");
-    try{
+    if(simpan) try{
       var optTpl = tplSelect.options[tplSelect.selectedIndex];
       var pesanan = {
-        pemesan: val("fNama"), pria: val("fPria"), wanita: val("fWanita"),
+        pemesan: val("fNama"), kontak: val("fKontak"), pria: val("fPria"), wanita: val("fWanita"),
         tanggal: tgl, kota: val("fKota"), catatan: val("fCatatan"),
-        paket: paketSelect.value.split(/[:\u2014]/)[0],
+        paket: paketSelect.value.split(/[:\u2014·]/)[0].trim(),
         templateNama: optTpl ? optTpl.dataset.nama : "",
         templatePaket: optTpl ? optTpl.dataset.paket : ""
       };
@@ -653,8 +672,37 @@
       document.dispatchEvent(new CustomEvent("tepiankasih:pesanan-form"));
     }catch(err){}
     result.classList.add("show");
-    copyStatus.textContent = "";
-    result.scrollIntoView({behavior:"smooth", block:"nearest"});
+    if(simpan) copyStatus.textContent = "";
+    pesananSudahDibuat=true;
+    if(simpan) result.scrollIntoView({behavior:"smooth", block:"nearest"});
+    return true;
+  }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    bangunTeksPesanan(true);
+  });
+  /* teks pesanan selalu mengikuti isian terbaru, tidak basi */
+  form.addEventListener("input", function(){
+    copyStatus.textContent="";
+    if(pesananSudahDibuat && val("fNama") && val("fKontak") && val("fPria") && val("fWanita")){
+      var optCek=tplSelect.options[tplSelect.selectedIndex];
+      if(!(optCek && RANK_PAKET[optCek.dataset.paket] > RANK_PAKET[paketTerpilih()]))
+        bangunTeksPesanan(false);
+    }
+  });
+  form.addEventListener("change", function(){
+    if(pesananSudahDibuat) form.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  document.getElementById("kirimAdminBtn").addEventListener("click", function(){
+    if(!resultText.value.trim()){ copyStatus.textContent="Buat teks pesanannya dulu ya."; return; }
+    var nomor=window.TepianKasih&&window.TepianKasih.getAdminWhatsapp?window.TepianKasih.getAdminWhatsapp():"";
+    if(nomor){
+      window.open("https://wa.me/"+nomor+"?text="+encodeURIComponent(resultText.value),"_blank","noopener");
+      copyStatus.textContent="WhatsApp admin dibuka dengan teks pesananmu ✓";
+    }else{
+      document.getElementById("copyBtn").click();
+      copyStatus.textContent="Nomor WhatsApp admin belum diatur di contoh ini, jadi teks pesanan disalin. Kirimkan ke kontak admin yang kamu terima ya.";
+    }
   });
 
   document.getElementById("copyBtn").addEventListener("click", function(){

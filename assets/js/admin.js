@@ -136,11 +136,20 @@
       var n=paid.filter(function(r){ return r.package===name; }).length;
       return name+" "+n+" ("+TK.rupiah(n*TK.packages[name].price)+")";
     }).join(" · ");
+    var kartuPaket=Object.keys(TK.packages).map(function(name){
+      var n=paid.filter(function(r){ return r.package===name; }).length;
+      var w=waiting.filter(function(r){ return r.package===name; }).length;
+      return '<div class="revenue-card"><b>'+esc(TK.rupiah(n*TK.packages[name].price))+'</b><span>'+
+        esc(name)+' · '+esc(TK.packages[name].priceText)+' · '+n+' lunas'+
+        (w?' · '+w+' menunggu':'')+'</span></div>';
+    }).join("");
     document.getElementById("adminRevenue").innerHTML=
-      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Pendapatan contoh dari '+paid.length+' undangan yang ditandai lunas</span></div>'+
-      '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Menunggu pembayaran contoh dari '+waiting.length+' undangan</span></div>'+
-      '<div class="revenue-card"><b>'+paid.length+' undangan</b><span>Sudah dibayar contoh, '+expired.length+' di antaranya masa aktifnya habis. '+esc(perPaket)+'</span></div>'+
-      '<div class="revenue-card"><b>'+invs.length+' undangan</b><span>Dari dashboard user dan form pesanan, satu data yang sama</span></div>';
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(revenue))+'</b><span>Total pendapatan masuk dari '+paid.length+
+      ' pembayaran user yang ditandai lunas di browser ini</span></div>'+kartuPaket+
+      '<div class="revenue-card"><b>'+esc(TK.rupiah(potential))+'</b><span>Belum masuk: menunggu pembayaran dari '+
+      waiting.length+' undangan</span></div>'+
+      '<div class="revenue-card"><b>'+paid.length+' undangan lunas</b><span>'+expired.length+
+      ' di antaranya masa aktifnya habis. Cakupan angka: dashboard user dan form pesanan di browser ini, satu data yang sama.</span></div>';
 
     var totalRsvp=invs.reduce(function(sum,r){ return sum+r.draft.rsvp.length; },0);
     var totalOpens=invs.reduce(function(sum,r){
@@ -171,8 +180,8 @@
       [countStatus(rows,"aktif")+countStatus(rows,"selesai")+countStatus(rows,"sembunyi")+countStatus(rows,"habis"),"Sudah dibayar contoh"],
       [countAktif(rows),"Aktif, sudah terbit"],
       [countStatus(rows,"habis"),"Masa aktif habis, undangan tamu tertutup"],
-      [totalLinks,"Link Khusus dibuat · dibuka "+totalOpens+" kali di browser ini"],
-      [totalRsvp,"RSVP masuk · "+totalUcapan+" ucapan tampil"]
+      [totalLinks,"Link Khusus Perak dibuat · dibuka "+totalOpens+" kali di browser ini"],
+      [totalRsvp,"Kabar Kehadiran masuk · "+totalUcapan+" ucapan tampil"]
     ];
     pantauStats.innerHTML=stats.map(function(st){
       return '<div class="pantau-stat"><b>'+esc(st[0])+'</b><span>'+esc(st[1])+'</span></div>';
@@ -203,11 +212,13 @@
     return '<div class="rsvp-item'+(r.hidden?" tersembunyi":"")+'"><b>'+esc(r.name)+'</b>'+
       '<span class="hadir-tag hadir-'+esc(r.status)+'">'+esc(RSVP_LABEL[r.status]||r.status)+'</span>'+
       (r.hidden&&r.message?'<span class="hadir-tag tag-sembunyi">Ucapan disembunyikan</span>':'')+
+      '<p class="sub" style="margin:4px 0">'+(r.status==="ya"?(r.partySize||1)+" orang · ":"")+
+      (r.createdAt?"Masuk "+esc(TK.formatDateTime(r.createdAt)):"Waktu masuk belum tercatat")+'</p>'+
       (r.message?'<p>“'+esc(r.message)+'”</p>':'')+
       '<div class="rsvp-aksi">'+
       (r.message?'<button class="mini-btn kecil" type="button" data-moderasi="sembunyi" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">'+(r.hidden?"Tampilkan ucapan":"Sembunyikan ucapan")+'</button>'+
                  '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus-ucapan" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">Hapus ucapan</button>':'')+
-      '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">Hapus RSVP</button>'+
+      '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+invKind+'" data-inv="'+esc(invId)+'" data-rsvp="'+esc(r.id)+'">Hapus Kabar Kehadiran</button>'+
       '</div></div>';
   }
   function findInv(kind,id){
@@ -239,7 +250,7 @@
         if(aksi==="hapus-ucapan"){ r.message=""; r.hidden=false; }
         if(aksi==="hapus") inv.rsvp=inv.rsvp.filter(function(x){ return x.id!==r.id; });
         TK.save(); renderAll(true);
-        pantauStatus.textContent=(aksi==="hapus"?"RSVP "+r.name+" sudah dihapus ✓":
+        pantauStatus.textContent=(aksi==="hapus"?"Kabar Kehadiran "+r.name+" sudah dihapus ✓":
           aksi==="hapus-ucapan"?"Ucapan "+r.name+" sudah dihapus ✓":
           "Moderasi ucapan "+r.name+" tersimpan ✓")+" Dashboard user membaca data yang sama.";
       });
@@ -297,15 +308,15 @@
       '<div><b>'+draft.links.length+'</b><span>Link Khusus</span><small>Batas '+esc(TK.limitText(limits.guestLimit))+
         ' tamu · dibuka '+opens+' kali di browser ini'+(linkNames?'<br>Untuk: '+esc(linkNames):'<br>Belum ada link khusus tamu.')+'</small></div>'+
       '<div><b>'+draft.gallery.length+'</b><span>Foto galeri</span><small>Batas '+limits.photoLimit+' foto paket '+esc(draft.package)+'</small></div>'+
-      '<div><b>'+draft.rsvp.length+'</b><span>RSVP masuk</span><small>'+counts.ya+' hadir · '+counts.ragu+
+      '<div><b>'+draft.rsvp.length+'</b><span>Kabar Kehadiran masuk</span><small>'+counts.ya+' hadir · '+counts.ragu+
         ' masih ragu · '+counts.tidak+' tidak hadir</small></div>'+
       '<div><b>'+ucapan.length+'</b><span>Ucapan tampil</span><small>'+
         (ucapan.length?esc(ucapan[0].name+": “"+ucapan[0].message+"”"):"Belum ada ucapan tampil.")+'</small></div>'+
       '</div>'+
-      '<details class="pantau-rsvp"><summary>Lihat RSVP &amp; ucapan '+esc(row.names)+'</summary>'+
+      '<details class="pantau-rsvp"><summary>Lihat Kabar Kehadiran &amp; ucapan '+esc(row.names)+'</summary>'+
       '<div class="pantau-rsvp-list">'+
       (draft.rsvp.length?draft.rsvp.map(function(r){ return rsvpItemHTML(r,"account",row.id); }).join("")
-        :'<p class="sub">Belum ada RSVP masuk.</p>')+'</div></details>'+
+        :'<p class="sub">Belum ada Kabar Kehadiran masuk.</p>')+'</div></details>'+
       '<div class="pantau-actions">'+actions+'</div></article>';
   }
   function renderPantau(keepStatus){
@@ -404,17 +415,18 @@
         ' · masa aktif '+active.months+' bulan'+
         (row.package==="Emas"?" · Prioritas Emas":"")+'<br>'+
         'Template: '+esc(tpl.name)+'<br>'+esc(formatDate(tanggal,false))+(lokasi?" · "+esc(lokasi):"")+
+        (row.kind==="order"&&row.order.kontak?'<br>Kontak pemesan: '+esc(row.order.kontak):"")+
         '<br><b>Masa aktif:</b> <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="summary">'+esc(active.summary)+'</span>'+
         '<br>Mulai: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="start">'+esc(active.startText)+'</span>'+
         '<br>Berakhir: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="end">'+esc(active.endText)+'</span>'+
         ' · Sisa: <span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="remaining">'+esc(active.remainingText)+'</span>'+
         '<br><span data-active-kind="'+esc(row.kind)+'" data-active-id="'+esc(row.id)+'" data-active-field="detail">'+esc(active.detail)+'</span>'+
         '<br>Link tamu '+draft.links.length+"/"+esc(TK.limitText(TK.packages[row.package].guestLimit))+
-        " · RSVP "+draft.rsvp.length+" · dibuka "+
+        " · Kabar Kehadiran "+draft.rsvp.length+" · dibuka "+
         draft.links.reduce(function(s,l){ return s+l.opens; },0)+" kali di browser ini</p>"+
         '<div class="oi-actions">'+
         '<button class="mini-btn" type="button" data-aksi="preview">Lihat undangan</button>'+
-        '<button class="mini-btn" type="button" data-aksi="tautan">Tautan nama tamu</button>'+
+        '<button class="mini-btn" type="button" data-aksi="tautan">Link undangan</button>'+
         (inv.payment!=="dibayar"
           ?'<button class="mini-btn" type="button" data-aksi="lunas">Tandai lunas contoh &amp; mulai masa aktif</button>'
           :'<button class="mini-btn" type="button" data-aksi="perpanjang">Perpanjang masa aktif contoh (+'+active.months+' bulan)</button>'+
@@ -427,7 +439,7 @@
         '<button class="mini-btn solid" type="button" data-aksi="buat">Buat tautan</button>'+
         '<button class="mini-btn" type="button" data-aksi="salin">Salin link</button>'+
         '<button class="mini-btn" type="button" data-aksi="wa">Salin teks WhatsApp</button>'+
-        '</div><output>Tautan akan muncul di sini. Isi teks undangan ikut terbawa di link.</output></div>';
+        '</div><output>Link akan muncul di sini setelah pembayaran lunas. Link Khusus nama tamu hanya untuk paket Perak; paket lain memakai link polosan.</output></div>';
       var lastLink=null,lastUrl="";
       if(lastTautan&&lastTautan.key===row.kind+":"+row.id){
         lastUrl=lastTautan.url;
@@ -478,6 +490,22 @@
         adminStatus.textContent="Undangan dikembalikan ke menunggu pembayaran contoh. Masa aktif belum berjalan selama belum lunas.";
       });
       el.querySelector('[data-aksi="buat"]').addEventListener("click",function(){
+        if(inv.payment!=="dibayar"){
+          adminStatus.textContent="Link belum bisa dibuat. User ini belum membayar, jadi belum ada link undangan apa pun. Tandai lunas dulu setelah pembayaran terkonfirmasi.";
+          el.querySelector("output").textContent="Belum ada link: pembayaran belum lunas.";
+          return;
+        }
+        if(row.package!=="Perak"){
+          var slugPolos=row.kind==="account"?TK.accounts[row.id].slug:
+            TK.slugify(shortName(draft.content.bride,"")+"-"+shortName(draft.content.groom,""));
+          var draftPolos=row.kind==="account"?state().accounts[row.id]:TK.orderDraftLike(row.order);
+          lastUrl=TK.guestUrl(slugPolos,draftPolos,{name:"",slug:"",plain:true});
+          lastLink={name:"",slug:"",plain:true};
+          lastTautan={key:row.kind+":"+row.id,url:lastUrl,name:""};
+          el.querySelector("output").textContent=lastUrl;
+          adminStatus.textContent="Link polosan siap disalin ✓ Link Khusus nama tamu hanya untuk paket Perak.";
+          return;
+        }
         var nama=el.querySelector(".oi-link input").value.trim()||"Bapak Ahmad & Keluarga";
         var target=row.kind==="account"?state().accounts[row.id]:row.order;
         var result=TK.addGuestLinks(target,[nama]);
@@ -534,7 +562,7 @@
   }
   function val(id){ return document.getElementById(id).value.trim(); }
 
-  /* ---------- rekap RSVP, wishlist, ekspor ---------- */
+  /* ---------- rekap Kabar Kehadiran, wishlist, ekspor ---------- */
   function renderRsvpAdmin(){
     var select=document.getElementById("rsvpUndangan");
     var current=select.value;
@@ -553,11 +581,11 @@
           '<div class="rsvp-aksi">'+
           (r.message?'<button class="mini-btn kecil" type="button" data-moderasi="sembunyi" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">'+(r.hidden?"Tampilkan ucapan":"Sembunyikan ucapan")+'</button>'+
                      '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus-ucapan" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">Hapus ucapan</button>':'')+
-          '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">Hapus RSVP</button>'+
+          '<button class="mini-btn kecil bahaya" type="button" data-moderasi="hapus" data-kind="'+row.kind+'" data-inv="'+esc(row.id)+'" data-rsvp="'+esc(r.id)+'">Hapus Kabar Kehadiran</button>'+
           '</div></div>';
       });
     });
-    document.getElementById("rsvpList").innerHTML=html||'<p class="sub">Belum ada RSVP masuk.</p>';
+    document.getElementById("rsvpList").innerHTML=html||'<p class="sub">Belum ada Kabar Kehadiran masuk.</p>';
     bindModeration(document.getElementById("rsvpList"));
 
     var wishHtml="";
@@ -581,17 +609,17 @@
     var inv=findInv(parts[0],parts[1]);
     if(!inv) return;
     inv.rsvp.unshift({id:TK.uid("rsvp"),name:val("rNama"),status:val("rHadir"),
-      message:val("rUcapan"),hidden:false});
+      message:val("rUcapan"),hidden:false,partySize:1,createdAt:new Date().toISOString()});
     TK.save(); renderAll(true); e.target.reset();
-    adminStatus.textContent="RSVP contoh ditambahkan dan langsung tampil di dashboard user yang sama ✓";
+    adminStatus.textContent="Kabar Kehadiran contoh ditambahkan dan langsung tampil di dashboard user yang sama ✓";
   });
   document.getElementById("adminExportRsvp").addEventListener("click",function(){
-    var rows=[["Undangan","Nama tamu","Kehadiran","Ucapan","Status ucapan"]];
+    var rows=[["Undangan","Nama tamu","Kehadiran","Jumlah orang","Waktu masuk","Ucapan","Status ucapan"]];
     allInvitations().forEach(function(row){
       rows=rows.concat(TK.rsvpRows(row.label,row.draft));
     });
-    TK.downloadFile("semua-rsvp-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
-    adminStatus.textContent="Semua RSVP diunduh sebagai CSV ✓";
+    TK.downloadFile("semua-kabar-kehadiran-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
+    adminStatus.textContent="Semua Kabar Kehadiran diunduh sebagai CSV ✓";
   });
   document.getElementById("adminExportTamu").addEventListener("click",function(){
     var rows=[["Undangan","Nama tamu","Link khusus","Dibuka di browser ini","Terakhir dibuka","Teks WhatsApp siap kirim",
@@ -601,10 +629,13 @@
         TK.slugify(shortName(row.draft.content.bride,"")+"-"+shortName(row.draft.content.groom,""));
       var active=TK.activeInfo(row.inv);
       row.draft.links.forEach(function(link){
-        var url=TK.guestUrl(slug,row.draft,link);
-        rows.push([row.label,link.name,url,link.opens,
-          link.lastOpenedAt?formatDate(link.lastOpenedAt.slice(0,10),false):"",
-          TK.waText(row.draft,link,url),active.summary,active.startText,active.endText,active.remainingText]);
+        var boleh=row.inv.payment==="dibayar"&&row.package==="Perak";
+        var url=boleh?TK.guestUrl(slug,row.draft,link):"";
+        rows.push([row.label,link.name,
+          row.inv.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
+          row.package!=="Perak"?"Terkunci: Link Khusus hanya Perak":url,link.opens,
+          link.lastOpenedAt?TK.formatDateTime(link.lastOpenedAt):"",
+          boleh?TK.waText(row.draft,link,url):"",active.summary,active.startText,active.endText,active.remainingText]);
       });
     });
     TK.downloadFile("semua-tamu-tepiankasih.csv",TK.toCSV(rows),"text/csv;charset=utf-8");
@@ -622,8 +653,10 @@
       },5000);
       return;
     }
-    TK.resetAll(); renderAll(false);
-    document.getElementById("wishStatus").textContent="";
+    TK.resetAll(); lastTautan=null; renderAll(false);
+    ["wishStatus","pantauStatus","waAdminStatus","helpAdminStatus"].forEach(function(id){
+      var el=document.getElementById(id); if(el) el.textContent="";
+    });
     adminStatus.textContent="Data contoh awal dikembalikan. Draft lama di browser ini sudah diganti data awal.";
   });
 
@@ -670,6 +703,7 @@
     var daftar=[
       ["index.html","../"],
       ["assets/dashboard.html","dashboard.html"],
+      ["assets/demo.html","demo.html"],
       ["assets/admin.html","admin.html"],
       ["assets/favicon.svg","favicon.svg"],
       ["assets/css/tepiankasih.css","css/tepiankasih.css"],
@@ -677,6 +711,7 @@
       ["assets/js/tamu.js","js/tamu.js"],
       ["assets/js/landing.js","js/landing.js"],
       ["assets/js/dashboard.js","js/dashboard.js"],
+      ["assets/js/demo.js","js/demo.js"],
       ["assets/js/admin.js","js/admin.js"]
     ];
     var btn=document.getElementById("unduhHtml");

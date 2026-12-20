@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Panel admin contoh TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, RSVP, dan ucapan.">
+<meta name="description" content="Panel admin contoh TepianKasih untuk memantau user, pesanan, pembayaran, masa aktif, Kabar Kehadiran, dan ucapan.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Admin Contoh TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-1">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-2">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
@@ -28,7 +28,7 @@
           </div>
           <h2 id="adminLoginTitle" tabindex="-1">Masuk <em>admin contoh.</em></h2>
           <span class="login-label">Contoh tampilan, bukan keamanan produksi</span>
-          <p class="admin-gate-note">Masukkan kata sandi admin prototipe untuk melihat pantauan user. Sesi masuknya hanya tersimpan di browser ini selama tab ini terbuka.</p>
+          <p class="admin-gate-note">Masukkan kata sandi admin prototipe yang diberikan pemilik untuk melihat pantauan user. Sesi masuknya hanya tersimpan di browser ini selama tab ini terbuka.</p>
           <form id="adminLoginForm" novalidate>
             <div class="field">
               <label for="adminPassword">Kata sandi admin</label>
@@ -77,7 +77,7 @@
           <button class="btn terra" type="button" id="adminLogoutBtn">Keluar admin</button>
         </div>
       </div>
-      <p class="lead">Ini contoh tampilan panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan RSVP yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
+      <p class="lead">Ini contoh tampilan panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan Kabar Kehadiran yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
 
       <div class="pantau-card" id="pengaturanWaAdmin" style="margin-bottom:0">
         <div class="pantau-head">
@@ -101,11 +101,19 @@
         </form>
       </div>
 
+      <div class="pantau-card" id="pendapatanAdmin" style="margin-bottom:0">
+        <div class="pantau-head"><div>
+          <h3>Pendapatan dari pembayaran user</h3>
+          <p>Total masuk dan rincian per paket, dihitung dari undangan contoh di browser ini yang ditandai lunas. Yang masih menunggu pembayaran belum dihitung sebagai pendapatan.</p>
+        </div></div>
+        <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan contoh" style="margin-top:16px"></div>
+      </div>
+
       <div class="pantau-card" id="pantauanAdmin">
         <div class="pantau-head">
           <div>
             <h3>Pantauan user &amp; undangan</h3>
-            <p>Lihat user contoh yang sedang login, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, RSVP dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran contoh di dashboard, pantauan ini ikut berubah.</p>
+            <p>Lihat user contoh yang sedang login, undangan yang mereka buat atau edit, template dan paketnya, statusnya, masa aktifnya, jumlah Link Khusus, Kabar Kehadiran dan ucapan yang masuk, serta status pembayaran mereka. Masa aktif berlaku setelah melakukan pembayaran; sebelum lunas hitung mundurnya belum berjalan. Kalau user mengubah isi, warna, link, atau status pembayaran contoh di dashboard, pantauan ini ikut berubah.</p>
           </div>
           <button class="mini-btn" type="button" id="pantauRefresh">Perbarui pantauan</button>
         </div>
@@ -131,13 +139,11 @@
         <div class="pantau-list" id="pantauList"></div>
       </div>
 
-      <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan contoh"></div>
-
       <div class="admin-stats" aria-label="Ringkasan admin">
-        <div class="stat"><b id="statTotal">0</b><span>Total pesanan</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>Total undangan contoh</span></div>
         <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
         <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
-        <div class="stat"><b id="statRsvp">0</b><span>RSVP masuk</span></div>
+        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk (semua undangan contoh)</span></div>
         <div class="stat"><b id="statOpens">0</b><span>Link dibuka di perangkat ini</span></div>
       </div>
 
@@ -150,13 +156,13 @@
 
       <div class="admin-duo">
         <div class="admin-card">
-          <h3>Rekap RSVP &amp; ucapan</h3>
-          <p class="sub">Semua RSVP dari undangan user, dalam satu daftar. Ucapan bisa disembunyikan atau dihapus.</p>
-          <div class="field"><label for="rsvpUndangan">Tambah RSVP contoh untuk undangan</label>
+          <h3>Rekap Kabar Kehadiran &amp; ucapan</h3>
+          <p class="sub">Semua Kabar Kehadiran dari undangan user, dalam satu daftar. Ucapan bisa disembunyikan atau dihapus.</p>
+          <div class="field"><label for="rsvpUndangan">Tambah Kabar Kehadiran contoh untuk undangan</label>
             <select id="rsvpUndangan"></select></div>
           <div id="rsvpList"></div>
           <div class="oi-actions">
-            <button class="mini-btn" type="button" id="adminExportRsvp">Unduh semua RSVP (CSV)</button>
+            <button class="mini-btn" type="button" id="adminExportRsvp">Unduh semua Kabar Kehadiran (CSV)</button>
             <button class="mini-btn" type="button" id="adminExportTamu">Unduh semua tamu &amp; link (CSV)</button>
           </div>
           <form id="rsvpForm" style="margin-top:18px">
@@ -168,12 +174,12 @@
             </div>
             <div class="field"><label for="rUcapan">Ucapan &amp; doa</label>
               <input id="rUcapan" type="text" placeholder="Barakallah, lancar sampai hari H"></div>
-            <button class="mini-btn solid" type="submit">Tambah RSVP contoh</button>
+            <button class="mini-btn solid" type="submit">Tambah Kabar Kehadiran contoh</button>
           </form>
         </div>
 
         <div class="admin-card">
-          <h3>Wishlist &amp; konfirmasi hadiah</h3>
+          <h3>Daftar kado &amp; konfirmasi hadiah</h3>
           <p class="sub">Kado yang sudah dipilih tamu ditandai supaya tidak dobel. Konfirmasi amplop digital juga tercatat di sini.</p>
           <div id="wishList"></div>
           <p class="admin-status" id="wishStatus" role="status"></p>
@@ -199,7 +205,7 @@
   <div class="guest-shell">
     <div class="guest-bar">
       <b id="guestBarTitle">Undangan untuk tamu</b>
-      <button class="close-btn" type="button" id="guestCloseBtn" aria-label="Tutup undangan tamu">✕</button>
+      <button class="close-btn" type="button" id="guestCloseBtn" aria-label="Tutup undangan">✕</button>
     </div>
     <div class="guest-banner" id="guestBanner" hidden></div>
     <article class="guest-card" id="guestCard">
@@ -229,9 +235,11 @@
             <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Masih ragu" aria-pressed="false">Masih ragu</button>
             <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Tidak hadir" aria-pressed="false">Tidak hadir</button>
           </div>
+          <div class="field"><label for="guestParty">Jumlah orang yang datang</label>
+            <select id="guestParty"><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang atau lebih</option></select></div>
           <div class="field"><label for="guestWish">Ucapan &amp; doa</label>
             <textarea id="guestWish" placeholder="Tulis ucapan untuk kedua mempelai"></textarea></div>
-          <button class="btn" type="button" id="guestSendBtn">Kirim ucapan contoh</button>
+          <button class="btn" type="button" id="guestSendBtn">Kirim Kabar Kehadiran</button>
           <p class="guest-status" id="guestStatus" role="status"></p>
         </div>
         <div id="guestClosingWrap"></div>
@@ -241,8 +249,8 @@
     <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/data-bersama.js?v=20261220-1"></script>
-<script src="js/tamu.js?v=20261220-1"></script>
-<script src="js/admin.js?v=20261220-1"></script>
+<script src="js/data-bersama.js?v=20261220-2"></script>
+<script src="js/tamu.js?v=20261220-2"></script>
+<script src="js/admin.js?v=20261220-2"></script>
 </body>
 </html>

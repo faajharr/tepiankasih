@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Demo template undangan digital TepianKasih.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Demo Template TepianKasih</title>
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261220-2">
+</head>
+<body data-page="demo">
+<main class="demo-page">
+  <p class="demo-loading" id="demoLoading">Menyiapkan demo template…</p>
+</main>
+<div class="guest-overlay" id="guestOverlay" role="dialog" aria-modal="true" aria-labelledby="guestBarTitle" hidden>
+  <div class="guest-shell">
+    <div class="guest-bar">
+      <b id="guestBarTitle">Undangan untuk tamu</b>
+      <a class="mini-btn solid" id="demoPickBtn" href="../#pesan">Pilih Template Ini</a>
+      <a class="mini-btn" href="../#template">Kembali ke Katalog</a>
+    </div>
+    <div class="guest-banner" id="guestBanner" hidden></div>
+    <article class="guest-card" id="guestCard">
+      <div class="guest-closed" id="guestClosed" hidden>
+        <span class="guest-closed-orn" id="guestClosedOrn" aria-hidden="true"></span>
+        <h3>Masa aktif undangan sudah habis</h3>
+        <p>Terima kasih sudah berkenan membuka undangan ini. Masa aktifnya sudah berakhir, jadi isi undangan sudah ditutup. Silakan hubungi kedua mempelai untuk kabar terbaru.</p>
+        <p class="guest-closed-detail" id="guestClosedDetail"></p>
+      </div>
+      <div class="guest-cover" id="guestCover">
+        <span class="ud-cover-label" id="guestCoverLabel">Undangan pernikahan</span>
+        <span class="ud-cover-orn" id="guestOrn" aria-hidden="true"></span>
+        <div class="ud-cover-names"><span id="guestBride">Aisyah</span><span aria-hidden="true">&amp;</span><span id="guestGroom">Rizky</span></div>
+        <div class="ud-cover-date" id="guestDate">Minggu, 14 Februari 2027</div>
+        <div class="ud-cover-guest"><span id="guestGreeting">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+          <b id="guestName">Bapak Ahmad &amp; Keluarga</b>
+          <button class="guest-open" type="button" id="guestOpenBtn">Buka Undangan</button>
+        </div>
+      </div>
+      <div class="guest-body" id="guestBody" hidden>
+        <div id="guestSections"></div>
+        <div class="guest-rsvp" id="guestRsvpBox">
+          <h3 id="guestRsvpTitle">Konfirmasi kehadiran</h3>
+          <p id="guestRsvpNote"></p>
+          <div class="guest-rsvp-actions" role="group" aria-label="Pilihan kehadiran">
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Hadir" aria-pressed="false">Hadir</button>
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Masih ragu" aria-pressed="false">Masih ragu</button>
+            <button class="feat-btn guest-rsvp-btn" type="button" data-guest-rsvp="Tidak hadir" aria-pressed="false">Tidak hadir</button>
+          </div>
+          <div class="field"><label for="guestParty">Jumlah orang yang datang</label>
+            <select id="guestParty"><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang atau lebih</option></select></div>
+          <div class="field"><label for="guestWish">Ucapan &amp; doa</label>
+            <textarea id="guestWish" placeholder="Tulis ucapan untuk kedua mempelai"></textarea></div>
+          <button class="btn" type="button" id="guestSendBtn">Kirim Kabar Kehadiran</button>
+          <p class="guest-status" id="guestStatus" role="status"></p>
+        </div>
+        <div id="guestClosingWrap"></div>
+      </div>
+      <div class="guest-watermark" id="guestWatermark">Dibuat dengan TepianKasih</div>
+    </article>
+    <p class="guest-note" id="guestNote">Contoh undangan dari Link Khusus tamu TepianKasih.</p>
+  </div>
+</div>
+<script src="js/data-bersama.js?v=20261220-2"></script>
+<script src="js/tamu.js?v=20261220-2"></script>
+<script src="js/demo.js?v=20261220-2"></script>
+</body>
+</html>
