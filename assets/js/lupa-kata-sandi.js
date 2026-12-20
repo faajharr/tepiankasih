@@ -4,7 +4,16 @@
      mitra, dan admin. Asal halaman dibaca dari ?dari=mitra atau
      ?dari=admin supaya tulisan, tombol kembali, dan tujuan setelah
      kata sandi baru tersimpan tetap sesuai akunnya. Tautan pemulihan
-     dari email kembali ke halaman ini untuk memasang kata sandi baru. */
+     dari email kembali ke halaman ini untuk memasang kata sandi baru.
+
+     Kirim tautan pemulihan diberi jeda 1 menit di semua bagian reset
+     kata sandi (user, mitra, dan admin): setelah tautan terkirim,
+     atau setelah server menolak karena terlalu banyak percobaan,
+     tombol kirim dan kirim ulang mati sambil hitung mundurnya
+     berjalan di keterangan halaman, di tombolnya, dan di popup.
+     Jedanya disimpan di perangkat ini supaya tetap berjalan walau
+     halaman dimuat ulang, email diganti, atau bagian resetnya
+     berpindah dari user ke mitra atau admin. */
   var layanan=window.TepianKasihLayanan;
   var params=new URLSearchParams(window.location.search);
   var dari=params.get("dari");
@@ -62,7 +71,122 @@
 
   var emailBenar=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   var emailTerakhir="";
-  var jedaKirim=0, jedaTimer=null;
+
+  /* ---------- jeda kirim 1 menit dengan hitung mundur ---------- */
+  var JEDA_DETIK=60;
+  var KUNCI_JEDA="tepiankasih-jeda-reset-v1";
+  var TEKS_ATURAN_JEDA="Setelah tautan dikirim, tombol kirim ulang aktif lagi setelah hitung mundur 1 menit selesai.";
+  var TEKS_JEDA_SELESAI="Waktu tunggu selesai. Sekarang kamu bisa mencoba mengirim ulang tautan pemulihan.";
+  var jedaSampai=0, jedaTimer=null, sedangKirim=false;
+  var jedaPernahJalan=false, jedaSelesaiBaru=false;
+
+  function formatWaktu(detik){
+    detik=Math.max(0,Math.round(detik));
+    var menit=Math.floor(detik/60), sisa=detik%60;
+    return menit+":"+(sisa<10?"0":"")+sisa;
+  }
+  function sisaJeda(){
+    return Math.max(0,Math.ceil((jedaSampai-Date.now())/1000));
+  }
+  function simpanJeda(){
+    try{
+      if(jedaSampai>Date.now())
+        localStorage.setItem(KUNCI_JEDA,JSON.stringify(
+          {email:emailTerakhir,dari:dari,sampai:jedaSampai}));
+      else localStorage.removeItem(KUNCI_JEDA);
+    }catch(e){}
+  }
+  function bacaJeda(){
+    try{
+      var data=JSON.parse(localStorage.getItem(KUNCI_JEDA)||"null");
+      if(data&&data.sampai>Date.now()){
+        jedaSampai=data.sampai;
+        if(data.email) emailTerakhir=data.email;
+        return true;
+      }
+      localStorage.removeItem(KUNCI_JEDA);
+    }catch(e){}
+    return false;
+  }
+  function jalankanTimerJeda(){
+    if(jedaTimer) return;
+    jedaTimer=setInterval(renderJeda,500);
+  }
+  function renderJeda(){
+    var sisa=sisaJeda();
+    var keterangan=sisa>0
+      ? "Hitung mundur kirim ulang: "+formatWaktu(sisa)+" ("+sisa+" detik). "+
+        "Tombol kirim aktif lagi setelah hitung mundur selesai."
+      : jedaSelesaiBaru?TEKS_JEDA_SELESAI:TEKS_ATURAN_JEDA;
+    ["lupaJedaMinta","lupaJedaTerkirim"].forEach(function(id){
+      var el=$(id);
+      if(!el) return;
+      el.textContent=keterangan;
+      el.classList.toggle("berjalan",sisa>0);
+    });
+    var kirimBtn=$("lupaKirimBtn"), ulangBtn=$("lupaUlangBtn");
+    kirimBtn.disabled=sedangKirim||sisa>0;
+    kirimBtn.textContent=sedangKirim?"Mengirim tautan pemulihan…":
+      sisa>0?"Kirim lagi dalam "+formatWaktu(sisa):"Kirim tautan pemulihan";
+    ulangBtn.disabled=sedangKirim||sisa>0;
+    ulangBtn.textContent=sedangKirim?"Mengirim ulang…":
+      sisa>0?"Kirim ulang dalam "+formatWaktu(sisa):"Kirim ulang tautan";
+    /* Popup yang sedang terbuka ikut menghitung mundur, jadi
+       keterangannya tidak berhenti di angka awal. */
+    var pesanPopup=document.querySelector(
+      ".tk-hasil-popup:not([hidden]) #tkHasilPesan");
+    if(pesanPopup&&/Hitung mundur kirim ulang:/.test(pesanPopup.textContent)){
+      pesanPopup.textContent=sisa>0
+        ? pesanPopup.textContent.replace(
+            /Hitung mundur kirim ulang: \d+:\d{2}\.?/,
+            "Hitung mundur kirim ulang: "+formatWaktu(sisa)+".")
+        : pesanPopup.textContent.replace(
+            /Hitung mundur kirim ulang: \d+:\d{2}\.?/,
+            "Waktu tunggu selesai, sekarang kamu bisa mencoba mengirim ulang.");
+    }
+    if(sisa<=0&&jedaSampai){
+      jedaSampai=0;
+      simpanJeda();
+      if(jedaTimer){ clearInterval(jedaTimer); jedaTimer=null; }
+      jedaSelesaiBaru=true;
+      renderJeda();
+      if(jedaPernahJalan){
+        jedaPernahJalan=false;
+        if($("lupaGanti").hidden) setStatus(TEKS_JEDA_SELESAI);
+      }
+    }
+  }
+  function mulaiJeda(email,detik){
+    emailTerakhir=email||emailTerakhir;
+    detik=Math.max(JEDA_DETIK,Math.min(3600,detik||JEDA_DETIK));
+    jedaSampai=Math.max(jedaSampai,Date.now()+detik*1000);
+    jedaPernahJalan=true;
+    jedaSelesaiBaru=false;
+    simpanJeda();
+    jalankanTimerJeda();
+    renderJeda();
+  }
+  function hapusJeda(){
+    jedaSampai=0;
+    jedaPernahJalan=false;
+    simpanJeda();
+    if(jedaTimer){ clearInterval(jedaTimer); jedaTimer=null; }
+    renderJeda();
+  }
+  /* Tab lain yang mengirim tautan atau menyelesaikan jedanya ikut
+     menggerakkan hitung mundur di tab ini. */
+  window.addEventListener("storage",function(e){
+    if(e.key!==KUNCI_JEDA) return;
+    if(bacaJeda()){
+      jedaPernahJalan=true;
+      jedaSelesaiBaru=false;
+      jalankanTimerJeda();
+    }else if(jedaSampai>Date.now()+1500){
+      jedaSampai=0;
+      jedaSelesaiBaru=true;
+    }
+    renderJeda();
+  });
 
   function alamatHalamanIni(){
     var u=new URL(window.location.href);
@@ -76,41 +200,64 @@
       $(x).hidden=x!==id;
     });
   }
-  function mulaiJedaKirim(){
-    jedaKirim=60;
-    var btn=$("lupaUlangBtn");
-    btn.disabled=true;
-    btn.textContent="Kirim ulang ("+jedaKirim+" detik)";
-    if(jedaTimer) clearInterval(jedaTimer);
-    jedaTimer=setInterval(function(){
-      jedaKirim--;
-      if(jedaKirim<=0){
-        clearInterval(jedaTimer); jedaTimer=null;
-        btn.disabled=false;
-        btn.textContent="Kirim ulang tautan";
-      }else{
-        btn.textContent="Kirim ulang ("+jedaKirim+" detik)";
-      }
-    },1000);
-  }
   function kirimTautan(email){
     if(!layanan) return Promise.reject(new Error("Layanan belum siap. Coba lagi sebentar lagi ya."));
     return layanan.lupaKataSandi(email,alamatHalamanIni());
   }
-  function setelahTerkirim(email){
+  function setelahTerkirim(email,ulang){
     emailTerakhir=email;
     tampilkan("lupaTerkirim");
     $("lupaTerkirimText").textContent="Tautan pemulihan sudah dikirim ke "+email+
       ". Buka email itu, lalu tekan tautannya untuk membuat kata sandi baru. Bila belum terlihat, cek folder spam atau promosi.";
-    setStatus("");
-    mulaiJedaKirim();
-    if(popup) popup.berhasil("Tautan pemulihan sudah dikirim",
-      "Tautan untuk membuat kata sandi baru sudah dikirim ke "+email+
-      ". Buka email itu, lalu tekan tautannya. Bila belum terlihat, cek folder spam atau promosi.");
+    mulaiJeda(email,JEDA_DETIK);
+    setStatus((ulang?"Tautan pemulihan sudah dikirim ulang ke "
+                     :"Tautan pemulihan sudah dikirim ke ")+email+
+      ". Kirim ulang berikutnya bisa dicoba setelah hitung mundur 1 menit selesai.");
+    if(popup) popup.berhasil(
+      ulang?"Tautan pemulihan sudah dikirim ulang"
+           :"Tautan pemulihan sudah dikirim",
+      (ulang?"Tautan terbaru sudah dikirim ke ":"Tautan untuk membuat kata sandi baru sudah dikirim ke ")+
+      email+". Buka email itu, lalu tekan tautannya. Bila belum terlihat, cek folder spam atau promosi. "+
+      "Hitung mundur kirim ulang: "+formatWaktu(sisaJeda())+".");
+  }
+  function kenaBatasKirim(err){
+    var gabungan=((err&&err.message)||"")+" "+((err&&err.pesanAsli)||"")+
+      " "+((err&&err.kode)||"");
+    return (err&&err.status===429)||
+      /terlalu banyak|rate.?limit|too many|over_.*rate/i.test(gabungan);
+  }
+  function detikDariGalat(err){
+    /* Bila server menyebut lama tunggunya sendiri dan lebih lama dari
+       1 menit, hitung mundurnya mengikuti lama itu. */
+    var cocok=/(\d+)\s*(?:seconds?|detik)/i.exec(
+      ((err&&err.pesanAsli)||"")+" "+((err&&err.message)||""));
+    return cocok?parseInt(cocok[1],10):JEDA_DETIK;
+  }
+  function gagalKirim(err,email){
+    if(kenaBatasKirim(err)){
+      mulaiJeda(email,detikDariGalat(err));
+      var pesan="Terlalu banyak percobaan. Tunggu hitung mundur "+
+        formatWaktu(sisaJeda())+" di halaman ini selesai, lalu coba kirim lagi.";
+      setStatus(pesan,true);
+      if(popup) popup.gagal("Tautan pemulihan belum terkirim",
+        pesan+" Hitung mundur kirim ulang: "+formatWaktu(sisaJeda())+".");
+    }else{
+      renderJeda();
+      setStatus(err.message,true);
+      if(popup) popup.gagal("Tautan pemulihan belum terkirim",err.message);
+    }
+  }
+  function masihJeda(){
+    var sisa=sisaJeda();
+    if(sisa<=0) return false;
+    setStatus("Tunggu hitung mundur "+formatWaktu(sisa)+
+      " selesai dulu ya, baru tautan pemulihan bisa dicoba dikirim lagi.",true);
+    return true;
   }
 
   $("lupaForm").addEventListener("submit",function(e){
     e.preventDefault();
+    if(sedangKirim) return;
     var email=emailEl.value.trim();
     if(!emailBenar.test(email)){
       var pesanEmail="Isi email "+jenis.akun+" dengan benar dulu ya, contohnya nama@email.com.";
@@ -119,39 +266,39 @@
       else emailEl.focus();
       return;
     }
-    var btn=$("lupaKirimBtn");
-    btn.disabled=true;
+    if(masihJeda()) return;
+    sedangKirim=true;
+    renderJeda();
     setStatus("Mengirim tautan pemulihan ke "+email+"…");
     kirimTautan(email).then(function(){
-      btn.disabled=false;
-      setelahTerkirim(email);
+      sedangKirim=false;
+      setelahTerkirim(email,false);
     }).catch(function(err){
-      btn.disabled=false;
-      setStatus(err.message,true);
-      if(popup) popup.gagal("Tautan pemulihan belum terkirim",err.message);
+      sedangKirim=false;
+      gagalKirim(err,email);
     });
   });
 
   $("lupaUlangBtn").addEventListener("click",function(){
-    if(jedaKirim>0||!emailTerakhir) return;
-    var btn=$("lupaUlangBtn");
-    btn.disabled=true;
+    if(sedangKirim||!emailTerakhir||masihJeda()) return;
+    sedangKirim=true;
+    renderJeda();
     setStatus("Mengirim ulang tautan pemulihan ke "+emailTerakhir+"…");
     kirimTautan(emailTerakhir).then(function(){
-      setStatus("Tautan pemulihan sudah dikirim ulang ke "+emailTerakhir+".");
-      mulaiJedaKirim();
-      if(popup) popup.berhasil("Tautan pemulihan sudah dikirim ulang",
-        "Tautan terbaru sudah dikirim ke "+emailTerakhir+
-        ". Buka email itu, lalu tekan tautannya untuk membuat kata sandi baru.");
+      sedangKirim=false;
+      setelahTerkirim(emailTerakhir,true);
     }).catch(function(err){
-      btn.disabled=false;
-      setStatus(err.message,true);
-      if(popup) popup.gagal("Tautan pemulihan belum terkirim",err.message);
+      sedangKirim=false;
+      gagalKirim(err,emailTerakhir);
     });
   });
   $("lupaGantiEmailBtn").addEventListener("click",function(){
     tampilkan("lupaMinta");
-    setStatus("");
+    var sisa=sisaJeda();
+    setStatus(sisa>0
+      ? "Kamu bisa mengganti email, tetapi kirim ulang tetap menunggu hitung mundur "+formatWaktu(sisa)+" selesai."
+      : "");
+    renderJeda();
     emailEl.focus();
     emailEl.select();
   });
@@ -191,6 +338,8 @@
     btn.disabled=true;
     setStatus("Menyimpan kata sandi baru…");
     layanan.gantiKataSandi(sandi).then(function(){
+      /* Kata sandi sudah diganti, jeda kirim ulang tidak diperlukan lagi. */
+      hapusJeda();
       setStatus("Kata sandi baru tersimpan. "+jenis.tujuanText.charAt(0).toUpperCase()+
         jenis.tujuanText.slice(1)+" sedang dibuka.");
       if(popup) popup.berhasil("Kata sandi baru tersimpan",
@@ -201,10 +350,12 @@
       btn.disabled=false;
       if(/sesi|kedaluwarsa|expired|invalid/i.test(err.message||"")){
         /* Tautan pemulihannya sudah tidak berlaku, minta yang baru
-           dari halaman ini juga, tidak perlu balik ke halaman masuk. */
+           dari halaman ini juga, tidak perlu balik ke halaman masuk.
+           Jeda kirim yang masih berjalan tetap ditampilkan di sini. */
         $("lupaTitle").textContent=jenis.judul;
         $("lupaNote").textContent="Tautan pemulihan itu sudah kedaluwarsa. Minta tautan baru di bawah ini, lalu buka tautan terbarunya dari emailmu.";
         tampilkan("lupaMinta");
+        renderJeda();
         setStatus(err.message,true);
         if(popup) popup.gagal("Tautan pemulihan sudah tidak berlaku",err.message,
           {onTutup:function(){ emailEl.focus(); }});
@@ -219,22 +370,42 @@
   /* Kembali dari tautan pemulihan di email: langsung tampilkan
      formulir kata sandi baru, bukan formulir minta tautan lagi. */
   var sedangGanti=layanan&&layanan.sedangGantiSandi&&layanan.sedangGantiSandi();
+  var adaJeda=bacaJeda();
+  if(adaJeda){ jedaPernahJalan=true; jalankanTimerJeda(); }
   if(sedangGanti){
     $("lupaTitle").textContent="Buat kata sandi baru";
     $("lupaNote").textContent="Tautan pemulihanmu diterima. Buat kata sandi baru untuk "+jenis.akun+
       ", lalu kamu langsung dibawa ke "+jenis.tujuanText+".";
     tampilkan("lupaGanti");
+    renderJeda();
     $("lupaSandiBaru").focus();
   }else{
     /* Tautan pemulihan yang sudah kedaluwarsa kembali dengan pesan
        galat di alamatnya, tampilkan penjelasan yang mudah dipahami. */
     var hash=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
     if(hash.get("error")||hash.get("error_description")){
+      tampilkan("lupaMinta");
+      renderJeda();
       setStatus("Tautan pemulihan itu sudah kedaluwarsa atau sudah pernah dipakai. Minta tautan baru di bawah ini ya.",true);
       if(popup) popup.gagal("Tautan pemulihan sudah tidak berlaku",
-        "Tautan itu sudah kedaluwarsa atau sudah pernah dipakai. Minta tautan baru di halaman ini ya.");
+        "Tautan itu sudah kedaluwarsa atau sudah pernah dipakai. Minta tautan baru di halaman ini ya."+
+        (adaJeda?" Hitung mundur kirim ulang: "+formatWaktu(sisaJeda())+".":""));
       try{ history.replaceState(null,"",window.location.pathname+window.location.search); }catch(e){}
+      emailEl.focus();
+    }else if(adaJeda){
+      /* Halaman dimuat ulang selagi jeda 1 menit berjalan: tampilkan
+         lagi bagian terkirim beserta hitung mundurnya, bukan form
+         kosong yang bisa langsung mengirim lagi. */
+      if(emailTerakhir) emailEl.value=emailTerakhir;
+      $("lupaTerkirimText").textContent="Tautan pemulihan sudah dikirim ke "+emailTerakhir+
+        ". Buka email itu, lalu tekan tautannya untuk membuat kata sandi baru. Bila belum terlihat, cek folder spam atau promosi.";
+      tampilkan("lupaTerkirim");
+      renderJeda();
+      setStatus("Kirim ulang bisa dicoba lagi setelah hitung mundur selesai.");
+      $("lupaTitle").focus();
+    }else{
+      renderJeda();
+      emailEl.focus();
     }
-    emailEl.focus();
   }
 })();

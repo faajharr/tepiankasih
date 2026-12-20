@@ -2327,6 +2327,12 @@ a.nav-login{text-decoration:none}
 .lupa-sukses p{margin:6px 0 0;color:#46523f;overflow-wrap:anywhere}
 .lupa-aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .lupa-aksi .btn{flex:1;min-width:150px}
+/* keterangan hitung mundur kirim ulang tautan pemulihan, sama di
+   bagian user, mitra, dan admin */
+.lupa-jeda{margin:12px 0 0;color:#6b5426;font-weight:600;line-height:1.55;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lupa-jeda.berjalan{padding:10px 14px;border:1px solid var(--emas-soft);
+  border-radius:12px;background:#fff8e8}
 .login-card section{padding:0}
 
 /* Kelengkapan halaman login user, mitra, dan admin */

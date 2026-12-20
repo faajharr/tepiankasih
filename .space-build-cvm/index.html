@@ -2344,6 +2344,12 @@ a.nav-login{text-decoration:none}
 .lupa-sukses p{margin:6px 0 0;color:#46523f;overflow-wrap:anywhere}
 .lupa-aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .lupa-aksi .btn{flex:1;min-width:150px}
+/* keterangan hitung mundur kirim ulang tautan pemulihan, sama di
+   bagian user, mitra, dan admin */
+.lupa-jeda{margin:12px 0 0;color:#6b5426;font-weight:600;line-height:1.55;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lupa-jeda.berjalan{padding:10px 14px;border:1px solid var(--emas-soft);
+  border-radius:12px;background:#fff8e8}
 .login-card section{padding:0}
 
 /* Kelengkapan halaman login user, mitra, dan admin */
@@ -5012,6 +5018,9 @@ ${v}`;
           var pesan = data && (data.msg || data.message || data.error_description || data.error);
           var galat = new Error(terjemahGalat(pesan, res.status));
           galat.sudahRamah = true;
+          galat.pesanAsli = pesan || "";
+          galat.kode = data && (data.error_code || data.code) || "";
+          galat.status = res.status;
           throw galat;
         }
         return data;
@@ -5160,7 +5169,7 @@ ${v}`;
     if (/email not confirmed/i.test(p)) return "Emailmu belum diverifikasi. Buka tautan verifikasi yang dikirim ke emailmu, lalu masuk lagi.";
     if (/already registered|already exists|user already/i.test(p)) return "Email itu sudah terdaftar. Langsung masuk saja dengan kata sandi yang sama.";
     if (/password.*(short|least|6)/i.test(p)) return "Kata sandi minimal 6 karakter.";
-    if (/rate limit|too many/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+    if (/rate.?limit|too many|over_.*rate/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
     if (/duplicate|unique/i.test(p)) return "Data itu sudah tercatat. Bila ini pendaftaran mitra, masuk saja dengan email yang sama.";
     if (status === 401 || status === 403) return "Sesi masukmu sudah berakhir. Masuk lagi ya.";
     if (/network|fetch|failed/i.test(p)) return "Koneksi terputus. Periksa internetmu, lalu coba lagi.";

@@ -244,6 +244,13 @@
             var pesan = data && (data.msg || data.message || data.error_description || data.error);
             var galat = new Error(terjemahGalat(pesan, res.status));
             galat.sudahRamah = true;
+            /* Pesan asli dan statusnya disimpan supaya halaman bisa
+               mengenali batas kirim email dan lama tunggunya, misalnya
+               untuk hitung mundur kirim ulang tautan pemulihan. Yang
+               ditampilkan ke pengguna tetap pesan ramah di atas. */
+            galat.pesanAsli = pesan || "";
+            galat.kode = data && (data.error_code || data.code) || "";
+            galat.status = res.status;
             throw galat;
           }
           return data;
@@ -366,7 +373,7 @@
     if(/email not confirmed/i.test(p)) return "Emailmu belum diverifikasi. Buka tautan verifikasi yang dikirim ke emailmu, lalu masuk lagi.";
     if(/already registered|already exists|user already/i.test(p)) return "Email itu sudah terdaftar. Langsung masuk saja dengan kata sandi yang sama.";
     if(/password.*(short|least|6)/i.test(p)) return "Kata sandi minimal 6 karakter.";
-    if(/rate limit|too many/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+    if(/rate.?limit|too many|over_.*rate/i.test(p)) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
     if(/duplicate|unique/i.test(p)) return "Data itu sudah tercatat. Bila ini pendaftaran mitra, masuk saja dengan email yang sama.";
     if(status === 401 || status === 403) return "Sesi masukmu sudah berakhir. Masuk lagi ya.";
     if(/network|fetch|failed/i.test(p)) return "Koneksi terputus. Periksa internetmu, lalu coba lagi.";
