@@ -210,8 +210,6 @@ header{position:sticky;top:0;z-index:40;background:rgba(246,240,226,.94);backdro
 .filter:hover{border-color:var(--sage)}
 .filter sup{font-size:.68em;opacity:.75;margin-left:2px}
 .filter[aria-pressed="true"]{background:var(--zamrud);border-color:var(--zamrud);color:#fbf7ec}
-.filter.filter-tw{border-style:dashed;border-color:var(--emas)}
-.filter.filter-tw[aria-pressed="true"]{background:var(--terra);border-color:var(--terra);color:#fff}
 
 /* desktop: lookbook editorial, halaman awal undangan jadi isi utama */
 .tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(34px,4vw,52px) clamp(22px,3vw,36px);

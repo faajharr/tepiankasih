@@ -46,7 +46,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261223-4">
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261223-6">
 <style>
 /* Landing page v2. Warna sama dengan dashboard v2: krem, zamrud, emas, terra, sage.
    Semua gaya v2 memakai awalan v2- supaya tidak menabrak gaya dashboard,
@@ -179,7 +179,6 @@ background:linear-gradient(180deg,#1d5c48,#123f33);color:#f7f0dc}
 .v2-catalog .filter{background:var(--v2-surface);border-color:var(--v2-line);color:var(--v2-muted);
 font-family:inherit;font-weight:700}
 .v2-catalog .filter[aria-pressed="true"]{background:var(--v2-brand);border-color:var(--v2-brand);color:#fff}
-.v2-catalog .filter.filter-tw[aria-pressed="true"]{background:var(--v2-terra);border-color:var(--v2-terra)}
 .v2-catalog .tpl-grid{gap:18px}
 .v2-catalog .tpl{background:var(--v2-surface);border:1px solid var(--v2-line);border-radius:18px;
 overflow:hidden;box-shadow:var(--v2-shadow)}
@@ -484,12 +483,11 @@ padding:12px 20px 18px;margin-left:0}
   <section class="v2-section v2-section-tight v2-catalog" id="template"><div class="v2-wrap">
     <div class="v2-sec-head"><h2>Sembilan template dengan sembilan rasa.</h2>
     <p>Yang kalian lihat di katalog ini adalah halaman awal undangannya langsung, sampul, nama mempelai, nama tamu, dan tombol Buka Undangan, persis seperti yang diterima tamu. Paket mengikuti kategori template yang dipilih: Perunggu, Perak, atau Emas.</p></div>
-    <div class="filters" role="group" aria-label="Saring template menurut paket dan koleksi">
+    <div class="filters" role="group" aria-label="Saring template menurut paket">
       <button class="filter" type="button" data-filter="semua" aria-pressed="true">Semua <sup>9</sup></button>
       <button class="filter" type="button" data-filter="Perunggu" aria-pressed="false">Perunggu <sup>3</sup></button>
       <button class="filter" type="button" data-filter="Perak" aria-pressed="false">Perak <sup>3</sup></button>
       <button class="filter" type="button" data-filter="Emas" aria-pressed="false">Emas <sup>3</sup></button>
-      <button class="filter filter-tw" type="button" data-filter="tanpa-wajah" aria-pressed="false">Tanpa Wajah <sup>3</sup></button>
     </div>
     <div class="tpl-grid" id="tplGrid" aria-label="Katalog template undangan"></div>
     <p class="harga-note" id="tplCount" aria-live="polite"></p>
@@ -1029,6 +1027,6 @@ padding:12px 20px 18px;margin-left:0}
 <script src="assets/js/layanan.js?v=20261220-19"></script>
 <script src="assets/js/data-bersama.js?v=20261223-3"></script>
 <script src="assets/js/tamu.js?v=20261223-3"></script>
-<script src="assets/js/landing.js?v=20261223-v2"></script>
+<script src="assets/js/landing.js?v=20261223-v3"></script>
 </body>
 </html>

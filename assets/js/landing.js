@@ -155,22 +155,16 @@
     });
     var n = 0;
     grid.querySelectorAll(".tpl").forEach(function(card){
-      var show = (f==="semua") ||
-                 (f==="tanpa-wajah" ? card.dataset.tanpaWajah==="1" : card.dataset.paket===f);
+      var show = (f==="semua") || card.dataset.paket===f;
       card.hidden = !show;
       if(show) n++;
     });
     countEl.textContent =
-      f==="tanpa-wajah" ? "Menampilkan " + n + " template Tanpa Wajah, tanpa foto mempelai." :
       f==="semua" ? "Menampilkan " + n + " template. Masa aktif berlaku setelah melakukan pembayaran." :
       "Menampilkan " + n + " template paket " + f + " dengan " + masaAktifText(f) + ". Masa aktif berlaku setelah melakukan pembayaran.";
   }
   document.querySelectorAll(".filter").forEach(function(btn){
     btn.addEventListener("click", function(){ setFilter(btn.dataset.filter); });
-  });
-  /* menu navigasi "Tanpa Wajah" langsung membuka koleksinya */
-  document.querySelectorAll("[data-goto-filter]").forEach(function(link){
-    link.addEventListener("click", function(){ setFilter(link.dataset.gotoFilter); });
   });
   setFilter("semua");
 
