@@ -2375,3 +2375,210 @@ body.tk-hasil-terbuka{overflow:hidden}
 .tk-hasil-card p{margin:0;color:var(--muted,#5c6659);line-height:1.65;overflow-wrap:anywhere}
 .tk-hasil-actions{margin-top:22px}
 .tk-hasil-actions .btn{width:100%;min-height:52px}
+
+
+/* ---------- dashboard mitra v2: sama rasa landing page ---------- */
+/* Latar krem garis kotak-kotak songket, kartu terang, bahasa sederhana.
+   Berlaku untuk pintu masuk mitra dan dashboard mitra. */
+.mitra-page{background-color:var(--krem);background-image:var(--songket-halus);
+  color:var(--ink);box-shadow:none;padding-top:clamp(18px,3vw,30px)}
+.mitra-page .ud-awan{color:var(--emas);opacity:.14}
+.mitra-page .app-bar{margin-bottom:16px}
+.mitra-page .app-back{border-color:var(--line);color:var(--zamrud);background:#fffdf6}
+.mitra-page .app-back:hover{background:var(--sage-soft);border-color:var(--sage)}
+.mitra-page h2{color:var(--ink)}
+.mitra-page .lead{color:var(--muted)}
+.mitra-gate-head h2{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;
+  font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.15}
+.mitra-komisi-tabel{background:#fffdf6;border-color:var(--line);color:var(--ink);
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+.mitra-komisi-tabel h3{color:var(--ink);font-family:var(--sans);font-weight:800;font-size:1.15rem}
+.mitra-komisi-tabel p{color:var(--muted)}
+.mitra-komisi-tabel li{border-top-color:var(--line)}
+.mitra-komisi-tabel li span:nth-child(2){color:var(--muted)}
+.mitra-komisi-tabel li b{color:var(--zamrud);font-family:var(--sans);font-weight:800;font-size:1.05rem}
+.mitra-langkah li>span{border:0;background:var(--zamrud);color:#f7f2e2;
+  font-family:var(--sans);font-weight:800;font-size:.95rem;width:34px;height:34px}
+.mitra-langkah b{color:var(--ink)}
+.mitra-langkah small{color:var(--muted)}
+.mitra-gate-card{box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+
+/* kepala dashboard */
+.mitra-topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:#fffdf6;border:1px solid var(--line);border-radius:20px;
+  padding:14px 18px;margin-bottom:14px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+.mitra-topbar-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mitra-topbar-brand .logo-mark{width:44px;height:44px;flex:none}
+.mitra-topbar-brand b{display:block;font-size:1.1rem;font-weight:800;line-height:1.2}
+.mitra-topbar-brand small{display:block;color:var(--muted);font-size:.85rem;line-height:1.3}
+.mitra-chip{font-size:.78rem;font-weight:800;padding:7px 12px;border-radius:99px;
+  background:#f0e3c2;color:#8a6a1f;border:1px solid var(--line);white-space:nowrap}
+.mitra-topbar-akun{margin-left:auto;display:flex;align-items:center;gap:11px;flex-wrap:wrap;min-width:0}
+.mitra-topbar-akun .ud-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--sage-soft);color:var(--zamrud);font-family:var(--serif);font-weight:700;font-size:1.05rem}
+.mitra-topbar-akun b{display:block;line-height:1.25;overflow-wrap:anywhere}
+.mitra-topbar-akun small{display:block;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.mitra-page .ud-logout{border-color:var(--line);color:var(--zamrud);background:transparent}
+.mitra-page .ud-logout:hover{background:var(--sage-soft)}
+
+/* menu bawah terang, lima menu */
+.mitra-page .mitra-menu{background:#fffdf6;border:1px solid var(--line);
+  box-shadow:0 18px 36px -18px rgba(18,63,51,.45)}
+.mitra-page .mitra-menu button{color:var(--muted);font-weight:700}
+.mitra-page .mitra-menu button:hover{background:var(--sage-soft);color:var(--zamrud)}
+.mitra-page .mitra-menu button[aria-current="true"]{background:var(--sage-soft);
+  color:var(--zamrud);border-color:transparent;box-shadow:none}
+@media (min-width:981px){
+  .mitra-page .mitra-menu::before{background:none;box-shadow:none}
+}
+
+/* judul halaman dan kartu */
+.mitra-judul{font-family:var(--sans);font-weight:800;font-size:clamp(1.45rem,4vw,1.7rem);
+  line-height:1.2;margin-bottom:6px}
+.mitra-lead{color:var(--muted);margin:0 0 18px;max-width:62ch}
+.mitra-page .ud-card{background:#fffdf6;border:1px solid var(--line);border-radius:20px;
+  padding:20px;box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+.mitra-page .ud-card h3{font-family:var(--sans);font-weight:800;font-size:1.13rem;color:var(--ink)}
+.mitra-page .ud-card .ud-sub{color:var(--muted);margin-bottom:14px;font-size:.94rem}
+.mitra-sub-rapat{margin-bottom:0!important}
+.mitra-kartu-lebar{margin-top:14px}
+.mitra-page .btn{min-height:50px;border-radius:14px;font-weight:800}
+.mitra-btn-utama{background:var(--zamrud);border-color:var(--zamrud);color:#f7f2e2}
+.mitra-btn-emas{background:#c79a3b;border-color:#c79a3b;color:#241a05}
+.mitra-btn-emas:hover{background:#b3892f}
+.mitra-btn-penuh{width:100%;margin-top:14px}
+.mitra-page .ud-tools-row .btn{flex:1 1 160px}
+
+/* kartu saldo hijau */
+.mitra-page .mitra-saldo{border-radius:20px;border:0;color:#f7f2e2;
+  background:linear-gradient(150deg,var(--zamrud) 0%,var(--zamrud2) 100%);
+  padding:clamp(22px,3.4vw,32px);margin-bottom:14px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.5)}
+.mitra-page .mitra-saldo::after{content:"";position:absolute;inset:0;
+  background:var(--songket-halus);opacity:.6;pointer-events:none}
+.mitra-page .mitra-saldo>*{position:relative;z-index:1}
+.mitra-page .mitra-halo{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.2rem);font-weight:600;
+  line-height:1.1;color:#f7f2e2}
+.mitra-page [tabindex="-1"]:focus{outline:none}
+.mitra-saldo-meta{opacity:.92;font-size:.96rem;margin:8px 0 0;max-width:54ch;color:#f7f2e2}
+.mitra-pill{display:inline-block;font-size:.78rem;font-weight:800;padding:5px 12px;border-radius:99px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);margin-top:13px}
+.mitra-saldo-angka{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}
+.mitra-saldo-angka>span{font-size:.92rem;opacity:.92}
+.mitra-saldo-angka>b{display:block;font-size:clamp(2.3rem,7vw,2.8rem);font-weight:800;
+  line-height:1.05;letter-spacing:-.01em;margin:2px 0 6px;overflow-wrap:anywhere}
+.mitra-saldo-angka p{font-size:.92rem;opacity:.9;margin:0;max-width:54ch;color:#f7f2e2}
+.mitra-page .mitra-saldo-actions{margin-top:16px}
+.mitra-page .mitra-saldo-actions .btn{flex:1 1 190px}
+.mitra-page .mitra-saldo .mitra-status-text{color:#ffe9cf}
+
+/* angka ringkas */
+.mitra-page .mitra-stats{margin-bottom:14px}
+.mitra-page .ud-stat{background:#fffdf6;border:1px solid var(--line);border-radius:20px;
+  padding:18px;box-shadow:0 14px 32px -18px rgba(18,63,51,.3)}
+.mitra-page .ud-stat b{font-family:var(--sans);font-weight:800;color:var(--ink);
+  font-size:clamp(1.35rem,3.4vw,1.8rem);line-height:1.1;overflow-wrap:anywhere}
+.mitra-page .ud-stat span{color:var(--ink);font-weight:800;font-size:.92rem;margin-top:6px}
+.mitra-page .ud-stat small{display:block;color:var(--muted);font-size:.86rem;margin-top:2px;line-height:1.45}
+.mitra-stats-tiga{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0}
+.mitra-angka-besar b{display:block;font-size:clamp(2rem,6vw,2.5rem);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.mitra-angka-besar>span{display:block;font-weight:800;margin-top:6px}
+.mitra-angka-besar>small{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.mitra-stack-rapat{gap:14px}
+.mitra-duo-komisi{align-items:stretch}
+
+/* link promosi */
+.mitra-link-kotak{display:flex;align-items:center;gap:10px;background:var(--krem2);
+  border:1px dashed var(--emas);border-radius:14px;padding:13px 14px;margin:4px 0 14px}
+.mitra-link-kotak svg{width:20px;height:20px;flex:none;color:#a87c24}
+.mitra-link-kotak code{font:inherit;font-weight:700;font-size:.94rem;overflow-wrap:anywhere;min-width:0}
+
+/* daftar pembeli, komisi, riwayat */
+.mitra-page .mitra-list{display:block;margin-top:2px}
+.mitra-row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.mitra-row:last-child{border-bottom:0}
+.mitra-row-avatar{width:44px;height:44px;flex:none;border-radius:50%;background:var(--sage-soft);
+  color:var(--zamrud);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1rem}
+.mitra-row-isi{flex:1;min-width:0}
+.mitra-row-nama{font-weight:800;overflow-wrap:anywhere}
+.mitra-row-ket{display:block;color:var(--muted);font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+.mitra-row-kanan{text-align:right;flex:none}
+.mitra-row-uang{display:block;font-weight:800;overflow-wrap:anywhere}
+.mitra-status{display:inline-block;font-size:.76rem;font-weight:800;padding:4px 10px;border-radius:99px;margin-top:3px}
+.mitra-status-lunas{background:#dcefe0;color:#1d7a4c}
+.mitra-status-belum{background:#f4e8cd;color:#8a6108}
+.mitra-status-siap{background:#f0e3c2;color:#8a6a1f}
+.mitra-status-sudah{background:var(--krem2);color:var(--muted)}
+.mitra-paket{display:inline-block;font-size:.76rem;font-weight:800;padding:3px 9px;border-radius:99px;
+  vertical-align:2px;margin-left:6px;white-space:nowrap}
+.mitra-paket-perunggu{background:#f6e0d2;color:#9c452c}
+.mitra-paket-perak{background:var(--krem2);color:var(--muted)}
+.mitra-paket-emas{background:#f0e3c2;color:#8a6a1f}
+.mitra-page .pantau-empty{border:1px dashed var(--line);border-radius:14px;
+  padding:24px 14px;text-align:center;color:var(--muted);background:transparent}
+.mitra-page .pantau-empty p{margin:0}
+
+/* tabel komisi paket */
+.mitra-tabel{width:100%;border-collapse:collapse;margin-top:6px;font-size:.96rem}
+.mitra-tabel th,.mitra-tabel td{text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+.mitra-tabel th{color:var(--muted);font-size:.84rem}
+.mitra-tabel tr:last-child td{border-bottom:0}
+.mitra-tabel .kanan{text-align:right;font-weight:800;white-space:nowrap}
+.mitra-tabel .mitra-paket{margin-left:0}
+
+/* langkah promosi dan kalimat siap kirim */
+.mitra-langkah-v2{grid-template-columns:1fr;margin-top:14px}
+.mitra-kalimat{background:var(--krem2);border-radius:14px;padding:15px;margin-top:12px}
+.mitra-kalimat p{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+.mitra-kalimat .btn{margin-top:11px;min-height:46px}
+.mitra-teks-penuh{margin-top:16px}
+
+/* hitung perkiraan komisi */
+.mitra-stepper{display:flex;align-items:center;gap:12px}
+.mitra-stepper button{width:50px;height:50px;flex:none;border-radius:13px;border:1px solid var(--line);
+  background:var(--krem2);font-size:1.35rem;font-weight:800;color:var(--ink)}
+.mitra-stepper-nilai{flex:1;text-align:center;font-size:1.5rem;font-weight:800}
+.mitra-hasil-hitung{background:var(--sage-soft);border-radius:14px;padding:16px;margin-top:16px;text-align:center}
+.mitra-hasil-angka{font-size:2rem;font-weight:800;color:var(--zamrud);margin:0;line-height:1.1;overflow-wrap:anywhere}
+.mitra-hasil-ket{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+
+/* tanya jawab */
+.mitra-page .mitra-faq details{border:0;border-bottom:1px solid var(--line);border-radius:0;
+  padding:2px 0;margin:0;background:transparent}
+.mitra-page .mitra-faq details:last-child{border-bottom:0}
+.mitra-page .mitra-faq summary{color:var(--ink);font-weight:800;min-height:48px;
+  justify-content:space-between;gap:12px;list-style:none}
+.mitra-page .mitra-faq summary::-webkit-details-marker{display:none}
+.mitra-page .mitra-faq summary::after{content:"+";font-size:1.35rem;color:#a87c24;flex:none;line-height:1}
+.mitra-page .mitra-faq details[open] summary::after{content:"\2212"}
+.mitra-page .mitra-faq p{color:var(--muted);margin:0 0 14px}
+
+/* popup konfirmasi pencairan */
+.mitra-cair-modal{position:fixed;inset:0;z-index:120;background:rgba(11,46,37,.55);
+  display:flex;align-items:flex-end;justify-content:center;padding:14px;
+  padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.mitra-cair-modal[hidden]{display:none}
+.mitra-cair-kartu{background:#fffdf6;color:var(--ink);border-radius:22px;padding:24px;
+  width:100%;max-width:460px;box-shadow:0 30px 70px -24px rgba(11,46,37,.6)}
+.mitra-cair-kartu h3{font-family:var(--sans);font-weight:800;font-size:1.3rem;margin-bottom:8px}
+.mitra-cair-kartu>p{color:var(--muted);margin:0;font-size:.95rem}
+.mitra-cair-rincian{background:var(--krem2);border-radius:14px;padding:14px 16px;margin:16px 0;
+  display:grid;gap:8px;font-size:.95rem}
+.mitra-cair-rincian div{display:flex;justify-content:space-between;gap:16px}
+.mitra-cair-rincian b{text-align:right;overflow-wrap:anywhere}
+.mitra-cair-aksi{display:flex;gap:10px;flex-wrap:wrap}
+.mitra-cair-aksi .btn{flex:1 1 150px}
+@media (min-width:640px){.mitra-cair-modal{align-items:center}}
+
+@media (max-width:680px){
+  .mitra-topbar-akun{margin-left:0;width:100%}
+  .mitra-topbar-akun .ud-logout{margin-left:auto}
+  .mitra-row{gap:10px}
+  .mitra-row-avatar{width:40px;height:40px}
+  .mitra-stats-tiga{grid-template-columns:1fr}
+  .mitra-page .mitra-stats-tiga .ud-stat{padding:14px 16px}
+}
+@media print{
+  .mitra-topbar .ud-logout,.mitra-cair-modal{display:none!important}
+}

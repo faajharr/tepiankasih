@@ -1087,7 +1087,10 @@
           : "";
         return '<article class="oi"><div class="oi-main"><h4>'+esc(m.nama)+'</h4>'+
           '<p>'+esc(m.jenis)+' · '+esc(m.kota||"")+' · Kode <b>'+esc(m.kode)+'</b> · Status <b>'+esc(m.status)+'</b></p>'+
-          '<p>'+esc(m.email||"")+(m.whatsapp?' · WhatsApp '+esc(m.whatsapp):"")+'</p></div>'+
+          '<p>'+esc(m.email||"")+(m.whatsapp?' · WhatsApp '+esc(m.whatsapp):"")+'</p>'+
+          ((m.tujuan_pencairan||m.nomor_pencairan)
+            ? '<p>Tujuan pencairan: <b>'+esc(((m.tujuan_pencairan||"")+" "+(m.nomor_pencairan||"")).trim())+'</b></p>' : "")+
+          '</div>'+
           '<div class="oi-actions">'+aksi+'</div></article>';
       }).join(""):'<p class="sub">Belum ada pendaftaran mitra.</p>';
       cairList.innerHTML=cairRows.length?cairRows.map(function(r){
@@ -1095,8 +1098,14 @@
           ? '<button class="mini-btn solid" type="button" data-cair-transfer="'+esc(r.id)+'" data-cair-mitra="'+esc(r.mitra_id)+'">Sudah ditransfer</button>'+
             '<button class="mini-btn" type="button" data-cair-tolak="'+esc(r.id)+'">Tolak</button>'
           : "";
+        var pemilik=mitraRows.filter(function(m){ return m.kode===r.mitra_id; })[0];
         return '<article class="oi"><div class="oi-main"><h4>'+TK.rupiah(r.jumlah)+'</h4>'+
-          '<p>Mitra <b>'+esc(r.mitra_id)+'</b> · Status <b>'+esc(r.status)+'</b></p></div>'+
+          '<p>Mitra <b>'+esc(pemilik?pemilik.nama:r.mitra_id)+'</b> · Kode <b>'+esc(r.mitra_id)+'</b> · Status <b>'+esc(r.status)+'</b></p>'+
+          (pemilik&&pemilik.whatsapp?'<p>WhatsApp mitra '+esc(pemilik.whatsapp)+'</p>':"")+
+          (r.catatan?'<p>'+esc(r.catatan)+'</p>'
+            :(pemilik&&(pemilik.tujuan_pencairan||pemilik.nomor_pencairan)
+              ? '<p>Tujuan pencairan: <b>'+esc(((pemilik.tujuan_pencairan||"")+" "+(pemilik.nomor_pencairan||"")).trim())+'</b></p>' : ""))+
+          '</div>'+
           '<div class="oi-actions">'+aksi+'</div></article>';
       }).join(""):'<p class="sub">Belum ada permintaan pencairan.</p>';
       status.textContent="";

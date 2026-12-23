@@ -460,9 +460,20 @@
     return ambilBaris("komisi",
       "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
   }
-  function mintaPencairan(kode, userId, jumlah){
+  /* Mitra menyimpan data dan tujuan pencairannya sendiri. Kolom
+     kode, status, dan komisi dijaga database, tidak ikut berubah. */
+  function perbaruiMitra(userId, data){
+    return ubahBaris("mitra", "user_id=eq." + encodeURIComponent(userId), data)
+      .then(function(rows){
+        if (!rows || !rows.length)
+          throw new Error("Data mitra belum bisa disimpan dari halaman ini.");
+        return rows[0];
+      });
+  }
+  function mintaPencairan(kode, userId, jumlah, catatan){
     return simpanBaris("permintaan_pencairan",
-      { mitra_id: kode, user_id: userId || null, jumlah: Math.round(jumlah), status: "menunggu" });
+      { mitra_id: kode, user_id: userId || null, jumlah: Math.round(jumlah),
+        status: "menunggu", catatan: String(catatan || "").slice(0, 300) });
   }
   function riwayatPencairan(kode){
     return ambilBaris("permintaan_pencairan",
@@ -668,6 +679,7 @@
     sinkronMitraProfil: sinkronMitraProfil,
     daftarMitra: daftarMitra,
     mitraSaya: mitraSaya,
+    perbaruiMitra: perbaruiMitra,
     pembeliMitra: pembeliMitra,
     komisiMitra: komisiMitra,
     mintaPencairan: mintaPencairan,

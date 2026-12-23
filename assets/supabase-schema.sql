@@ -25,6 +25,8 @@ create table if not exists public.mitra (
   whatsapp text not null default '',
   kota text not null default '',
   email text not null default '',
+  tujuan_pencairan text not null default '',
+  nomor_pencairan text not null default '',
   status text not null default 'menunggu'
     check (status in ('menunggu', 'disetujui', 'ditolak', 'nonaktif')),
   komisi_persen numeric(5,2) not null default 20,
@@ -454,3 +456,37 @@ begin
   end if;
 end $$;
 grant execute on function public.catat_buka_undangan(text, text) to anon, authenticated;
+
+-- ---------- tambahan dashboard mitra v2 ----------
+-- Jalankan bagian ini sekali di SQL Editor bila database sudah ada.
+-- Mitra menyimpan nama, WhatsApp, kota, dan tujuan pencairannya
+-- sendiri dari menu Bantuan. Kolom kode, status, jenis, email, dan
+-- persen komisi tetap hanya bisa diubah admin.
+alter table public.mitra
+  add column if not exists tujuan_pencairan text not null default '',
+  add column if not exists nomor_pencairan text not null default '';
+
+create or replace function public.jaga_kolom_mitra()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    new.kode := old.kode;
+    new.user_id := old.user_id;
+    new.jenis := old.jenis;
+    new.email := old.email;
+    new.status := old.status;
+    new.komisi_persen := old.komisi_persen;
+    new.created_at := old.created_at;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists mitra_jaga_kolom on public.mitra;
+create trigger mitra_jaga_kolom
+  before update on public.mitra
+  for each row execute function public.jaga_kolom_mitra();
+
+drop policy if exists mitra_ubah_sendiri on public.mitra;
+create policy mitra_ubah_sendiri on public.mitra for update
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
