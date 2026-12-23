@@ -24,7 +24,7 @@
     { id:"nuansa-melayu", nama:"Nuansa Melayu", paket:"Emas", gaya:"arch", pola:"istana",
       desc:"Zamrud dalam, bingkai gerbang istana Melayu, dan detail emas songket di setiap sudut. Yang paling istimewa.",
       bg:"#0b2e25", ink:"#f3ecd9", accent:"#c9a95c", soft:"#e7d6ae", btnInk:"#0b2e25" },
-    /* Koleksi Tanpa Wajah, tanpa foto/wajah, ornamen & tipografi saja */
+    /* Template Tanpa Wajah, tanpa foto/wajah, ornamen & tipografi saja */
     { id:"gerbang-istana", nama:"Gerbang Istana", paket:"Perunggu", gaya:"arch", pola:"gerbang", tanpaWajah:true,
       desc:"Tanpa foto mempelai. Gerbang istana Melayu berbingkai lengkung jadi wajah undangannya, khidmat dan bersih.",
       bg:"#eef0e2", ink:"#123f33", accent:"#8a9a7b", soft:"#5d6657", btnInk:"#fbf7ec" },
@@ -161,8 +161,8 @@
       if(show) n++;
     });
     countEl.textContent =
-      f==="tanpa-wajah" ? "Koleksi Tanpa Wajah: " + n + " template, tanpa foto mempelai." :
-      f==="semua" ? "Menampilkan " + n + " template, termasuk Koleksi Tanpa Wajah. Masa aktif berlaku setelah melakukan pembayaran." :
+      f==="tanpa-wajah" ? "Menampilkan " + n + " template Tanpa Wajah, tanpa foto mempelai." :
+      f==="semua" ? "Menampilkan " + n + " template. Masa aktif berlaku setelah melakukan pembayaran." :
       "Menampilkan " + n + " template paket " + f + " dengan " + masaAktifText(f) + ". Masa aktif berlaku setelah melakukan pembayaran.";
   }
   document.querySelectorAll(".filter").forEach(function(btn){
@@ -203,7 +203,7 @@
     if(info) info.textContent = paket + " · " + HARGA[paket] + " · " + masaAktifText(paket);
     var hint = document.getElementById("fPaketHint");
     if(hint) hint.textContent = "Template " + opt.dataset.nama + " kategori " + paket +
-      (opt.dataset.tanpaWajah==="1" ? " (Koleksi Tanpa Wajah, tanpa foto mempelai)" : "") +
+      (opt.dataset.tanpaWajah==="1" ? " (Tanpa Wajah, tanpa foto mempelai)" : "") +
       ", jadi paketnya " + paket + " (" + HARGA[paket] + ", " + masaAktifText(paket) +
       "). Paket selalu mengikuti kategori template, tidak dipilih terpisah. " +
       "Masa aktif berlaku setelah melakukan pembayaran; selama masih memilih atau mengedit, hitung mundurnya belum berjalan.";
@@ -240,12 +240,15 @@
     var diff = Math.max(0, target - new Date());
     var d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
         m = Math.floor(diff/6e4)%60, s = Math.floor(diff/1e3)%60;
-    /* angka hari di landing sama persis dengan hitung mundur undangan */
-    document.getElementById("bentoDays").textContent = d;
-    document.getElementById("cdD").textContent = d;
-    document.getElementById("cdH").textContent = h;
-    document.getElementById("cdM").textContent = m;
-    document.getElementById("cdS").textContent = s;
+    /* angka di hero landing v2 sama persis dengan hitung mundur undangan */
+    function isi(id,nilai){
+      var el=document.getElementById(id);
+      if(el) el.textContent = nilai;
+    }
+    function pad(n){ return (n<10?"0":"")+n; }
+    isi("heroCdD", d); isi("heroCdH", pad(h));
+    isi("heroCdM", pad(m)); isi("heroCdS", pad(s));
+    isi("cdD", d); isi("cdH", h); isi("cdM", m); isi("cdS", s);
   }
 
   tickCountdown();
@@ -368,15 +371,16 @@
     if(window.innerWidth > 1100 && navMenu.classList.contains("open")) setMenu(false);
   });
 
-  /* ---------- interaksi bento & fitur pratinjau ---------- */
+  /* ---------- interaksi fitur pratinjau ---------- */
   var doorBtn = document.getElementById("doorBtn");
-  doorBtn.addEventListener("click", function(){
+  if(doorBtn) doorBtn.addEventListener("click", function(){
     var card = document.getElementById("cardTransisi");
     var open = card.classList.toggle("open");
     doorBtn.setAttribute("aria-pressed", open ? "true" : "false");
     doorBtn.textContent = open ? "Tutup gerbangnya" : "Coba buka gerbangnya";
   });
-  document.getElementById("detailDemo").addEventListener("click", function(){
+  var detailDemo = document.getElementById("detailDemo");
+  if(detailDemo) detailDemo.addEventListener("click", function(){
     openPreview(7, this); /* Anyaman Songket, paket Perak */
   });
 
@@ -512,10 +516,12 @@
     previewScroll.addEventListener(ev, function(){ if(gulirTimer) stopGulir(); }, {passive:true});
   });
 
-  /* ---------- strip fitur diam di bawah hero ---------- */
-  var kata = ["Link Khusus Nama Tamu Perak dan Emas","Kabar Kehadiran & Ucapan","Amplop Digital & QRIS","Rekap Kabar Kehadiran","Daftar Kado Anti-Dobel","Koleksi Tanpa Wajah","Musik Latar","Hitung Mundur"];
-  var seg = kata.map(function(k){ return "<span>"+k+" <i>✦</i></span>"; }).join("");
-  document.getElementById("marqueeTrack").innerHTML = seg;
+  /* ---------- strip fitur, hanya bila elemennya ada ---------- */
+  var marqueeTrack = document.getElementById("marqueeTrack");
+  if(marqueeTrack){
+    var kata = ["Link Khusus Nama Tamu Perak dan Emas","Kabar Kehadiran & Ucapan","Amplop Digital & QRIS","Rekap Kabar Kehadiran","Daftar Kado Anti-Dobel","Musik Latar","Hitung Mundur"];
+    marqueeTrack.innerHTML = kata.map(function(k){ return "<span>"+k+" <i>✦</i></span>"; }).join("");
+  }
 
   /* ---------- form pesanan ---------- */
   var form = document.getElementById("orderForm");
