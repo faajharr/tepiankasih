@@ -145,26 +145,57 @@
 
   /* ---------- saringan katalog template ---------- */
   var countEl = document.getElementById("tplCount");
+  var lihatSemuaBtn = document.getElementById("tplLihatSemua");
+  /* landing page menampilkan maksimal 6 template dulu, sisanya
+     dibuka lewat tombol Lihat Semua supaya halaman tidak kepanjangan */
+  var BATAS_TAMPIL_AWAL = 6;
+  var filterAktif = "semua";
+  var semuaTerbuka = false;
+
+  function gambarKatalog(){
+    var cocok = [];
+    grid.querySelectorAll(".tpl").forEach(function(card){
+      var show = (filterAktif==="semua") || card.dataset.paket===filterAktif;
+      card.hidden = true;
+      if(show) cocok.push(card);
+    });
+    var tampil = semuaTerbuka ? cocok.length
+      : Math.min(BATAS_TAMPIL_AWAL, cocok.length);
+    cocok.slice(0, tampil).forEach(function(card){ card.hidden = false; });
+    if(lihatSemuaBtn){
+      lihatSemuaBtn.hidden = cocok.length <= BATAS_TAMPIL_AWAL;
+      lihatSemuaBtn.setAttribute("aria-expanded", semuaTerbuka ? "true" : "false");
+      lihatSemuaBtn.textContent = semuaTerbuka
+        ? "Lihat Lebih Sedikit"
+        : "Lihat Semua Template (" + cocok.length + ")";
+    }
+    countEl.textContent =
+      tampil < cocok.length
+        ? "Menampilkan " + tampil + " dari " + cocok.length + " template. Masa aktif berlaku setelah melakukan pembayaran."
+        : filterAktif==="semua"
+          ? "Menampilkan " + cocok.length + " template. Masa aktif berlaku setelah melakukan pembayaran."
+          : "Menampilkan " + cocok.length + " template paket " + filterAktif + " dengan " + masaAktifText(filterAktif) + ". Masa aktif berlaku setelah melakukan pembayaran.";
+  }
 
   function setFilter(f){
+    filterAktif = f;
+    semuaTerbuka = false;
     document.querySelectorAll(".filter").forEach(function(b){
       var aktif=b.dataset.filter===f;
       b.setAttribute("aria-pressed", aktif ? "true" : "false");
       if(!b.dataset.labelAsli) b.dataset.labelAsli=b.innerHTML;
       b.innerHTML=(aktif?"✓ ":"")+b.dataset.labelAsli;
     });
-    var n = 0;
-    grid.querySelectorAll(".tpl").forEach(function(card){
-      var show = (f==="semua") || card.dataset.paket===f;
-      card.hidden = !show;
-      if(show) n++;
-    });
-    countEl.textContent =
-      f==="semua" ? "Menampilkan " + n + " template. Masa aktif berlaku setelah melakukan pembayaran." :
-      "Menampilkan " + n + " template paket " + f + " dengan " + masaAktifText(f) + ". Masa aktif berlaku setelah melakukan pembayaran.";
+    gambarKatalog();
   }
   document.querySelectorAll(".filter").forEach(function(btn){
     btn.addEventListener("click", function(){ setFilter(btn.dataset.filter); });
+  });
+  if(lihatSemuaBtn) lihatSemuaBtn.addEventListener("click", function(){
+    semuaTerbuka = !semuaTerbuka;
+    gambarKatalog();
+    if(!semuaTerbuka)
+      lihatSemuaBtn.scrollIntoView({behavior:"instant", block:"center"});
   });
   setFilter("semua");
 

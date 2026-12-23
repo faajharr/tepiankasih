@@ -188,6 +188,8 @@ overflow:hidden;box-shadow:var(--v2-shadow)}
 .v2-catalog .tpl-price{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:1.05rem;color:var(--v2-brand)}
 .v2-catalog .tpl-actions .btn{border-radius:12px}
 .v2-catalog .harga-note{color:var(--v2-muted);font-size:14px;margin:22px 0 0}
+.v2-catalog .tpl-more{display:flex;justify-content:center;margin-top:30px}
+.v2-catalog .tpl-more .v2-btn{min-width:min(280px,100%)}
 
 /* ubah sendiri */
 .v2-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
@@ -490,6 +492,7 @@ padding:12px 20px 18px;margin-left:0}
       <button class="filter" type="button" data-filter="Emas" aria-pressed="false">Emas <sup>3</sup></button>
     </div>
     <div class="tpl-grid" id="tplGrid" aria-label="Katalog template undangan"></div>
+    <div class="tpl-more"><button class="v2-btn v2-btn-ghost" type="button" id="tplLihatSemua" aria-expanded="false" aria-controls="tplGrid" hidden>Lihat Semua Template</button></div>
     <p class="harga-note" id="tplCount" aria-live="polite"></p>
   </div></section>
 
@@ -1027,6 +1030,6 @@ padding:12px 20px 18px;margin-left:0}
 <script src="assets/js/layanan.js?v=20261220-19"></script>
 <script src="assets/js/data-bersama.js?v=20261223-3"></script>
 <script src="assets/js/tamu.js?v=20261223-3"></script>
-<script src="assets/js/landing.js?v=20261223-v3"></script>
+<script src="assets/js/landing.js?v=20261223-v4"></script>
 </body>
 </html>
