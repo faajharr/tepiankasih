@@ -121,7 +121,7 @@
 
   function teksPromosi(){
     return "Halo, kalau sedang menyiapkan undangan pernikahan digital, coba lihat TepianKasih. " +
-      "Template bernapas Melayu, ada Koleksi Tanpa Wajah, Kabar Kehadiran, dan Link Khusus nama tamu untuk paket Perak. " +
+      "Template bernapas Melayu, ada Koleksi Tanpa Wajah, Kabar Kehadiran, dan Link Khusus nama tamu untuk paket Perak dan Emas. " +
       "Harga mulai Rp49.000, masa aktif berjalan setelah pembayaran lunas. " +
       "Lihat katalognya lewat link ini: " + linkPromosi();
   }

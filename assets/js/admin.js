@@ -231,8 +231,8 @@
     var linkUndangan=TK.guestUrl(slug||"",draft,{name:"",slug:"",plain:true});
     var linkDashboard=window.location.href.split("#")[0]
       .replace(/admin\.html.*$/,"dashboard.html");
-    var catatanPerak=draft.package==="Perak"
-      ?" Paket Perak juga bisa membuat Link Khusus dengan nama tiap tamu di sampul, dibuat dari dashboard."
+    var catatanPerak=draft.package!=="Perunggu"
+      ?" Paket Perak dan Emas juga bisa membuat Link Khusus dengan nama tiap tamu di sampul, dibuat dari dashboard."
       :"";
     var isi=[
       "Halo "+(namaPemesan||"kak")+",",
@@ -461,7 +461,7 @@
       [countStatus(rows,"aktif")+countStatus(rows,"selesai")+countStatus(rows,"sembunyi")+countStatus(rows,"habis"),"Sudah dibayar"],
       [countAktif(rows),"Aktif, sudah terbit"],
       [countStatus(rows,"habis"),"Masa aktif habis, undangan tamu tertutup"],
-      [totalLinks,"Link Khusus Perak dibuat · dibuka "+totalOpens+" kali "],
+      [totalLinks,"Link Khusus dibuat · dibuka "+totalOpens+" kali "],
       [totalRsvp,"Kabar Kehadiran masuk · "+totalUcapan+" ucapan tampil"]
     ];
     pantauStats.innerHTML=stats.map(function(st){
@@ -747,12 +747,12 @@
         '<button class="mini-btn solid" type="button" data-aksi="buat">Buat tautan</button>'+
         '<button class="mini-btn" type="button" data-aksi="salin">Salin link</button>'+
         '<button class="mini-btn" type="button" data-aksi="wa">Salin teks WhatsApp</button>'+
-        '</div><output>Link akan muncul di sini setelah pembayaran lunas. Link Khusus nama tamu hanya untuk paket Perak; paket lain memakai link polosan.</output></div>';
+        '</div><output>Link akan muncul di sini setelah pembayaran lunas. Link Khusus nama tamu hanya untuk paket Perak dan Emas; Perunggu memakai link polosan.</output></div>';
       var lastLink=null,lastUrl="";
       function tautanMasihBerlaku(nama){
         var invNow=findInv(row.kind,row.id);
         if(!invNow||invNow.payment!=="dibayar"||TK.isActiveExpired(invNow)||!invNow.published) return false;
-        if(nama&&invNow.package!=="Perak") return false;
+        if(nama&&invNow.package==="Perunggu") return false;
         return true;
       }
       if(lastTautan&&lastTautan.key===row.kind+":"+row.id){
@@ -764,7 +764,7 @@
             (lastTautan.name?null:{name:"",slug:"",plain:true});
           el.querySelector("output").textContent=lastUrl;
         }else{
-          el.querySelector("output").textContent="Link sebelumnya sudah tertutup untuk tamu (masa aktif habis, disembunyikan, belum lunas, atau paket bukan Perak untuk Link Khusus).";
+          el.querySelector("output").textContent="Link sebelumnya sudah tertutup untuk tamu (masa aktif habis, disembunyikan, belum lunas, atau paket Perunggu untuk Link Khusus).";
         }
       }
       el.querySelector('[data-aksi="preview"]').addEventListener("click",function(){
@@ -829,7 +829,7 @@
           el.querySelector("output").textContent="Belum ada link: pembayaran belum lunas.";
           return;
         }
-        if(row.package!=="Perak"){
+        if(row.package==="Perunggu"){
           var slugPolos=row.kind==="account"?TK.accounts[row.id].slug:
             TK.slugify(shortName(draft.content.bride,"")+"-"+shortName(draft.content.groom,""));
           var draftPolos=row.kind==="account"?state().accounts[row.id]:TK.orderDraftLike(row.order);
@@ -837,7 +837,7 @@
           lastLink={name:"",slug:"",plain:true};
           lastTautan={key:row.kind+":"+row.id,url:lastUrl,name:""};
           el.querySelector("output").textContent=lastUrl;
-          adminStatus.textContent="Link polosan siap disalin ✓ Link Khusus nama tamu hanya untuk paket Perak.";
+          adminStatus.textContent="Link polosan siap disalin ✓ Link Khusus nama tamu hanya untuk paket Perak dan Emas.";
           return;
         }
         var nama=el.querySelector(".oi-link input").value.trim()||"Bapak Ahmad & Keluarga";
@@ -978,13 +978,13 @@
       var active=TK.activeInfo(row.inv);
       row.draft.links.forEach(function(link){
         var habis=TK.isActiveExpired(row.inv);
-        var boleh=row.inv.payment==="dibayar"&&!habis&&row.inv.published&&row.package==="Perak";
+        var boleh=row.inv.payment==="dibayar"&&!habis&&row.inv.published&&row.package!=="Perunggu";
         var url=boleh?TK.guestUrl(slug,row.draft,link):"";
         rows.push([row.label,link.name,
           row.inv.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
           habis?"Tertutup: masa aktif sudah habis":
           !row.inv.published?"Tertutup: undangan sedang disembunyikan":
-          row.package!=="Perak"?"Terkunci: Link Khusus hanya Perak":url,link.opens,
+          row.package==="Perunggu"?"Terkunci: Link Khusus hanya Perak dan Emas":url,link.opens,
           link.lastOpenedAt?TK.formatDateTime(link.lastOpenedAt):"",
           boleh?TK.waText(row.draft,link,url):"",active.summary,active.startText,active.endText,active.remainingText]);
       });

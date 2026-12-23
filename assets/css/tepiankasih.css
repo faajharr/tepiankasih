@@ -2582,3 +2582,189 @@ body.tk-hasil-terbuka{overflow:hidden}
 @media print{
   .mitra-topbar .ud-logout,.mitra-cair-modal{display:none!important}
 }
+
+/* ---------- mode gelap mengikuti HP ----------
+   Satu aturan untuk semua halaman: landing page, masuk, daftar,
+   lupa kata sandi, dashboard user, dashboard mitra, panel admin,
+   pratinjau template, dan popup. Warna dasar diganti lewat variabel,
+   permukaan terang yang ditulis langsung di aturan lama ditimpa di
+   sini. Sampul dan isi undangan tetap memakai warna template pilihan
+   user, tidak ikut digelapkan, karena itu desain undangannya sendiri. */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+  :root{
+    --krem:#0e1712; --krem2:#1a2a20; --paper:#16241b;
+    --sage:#9db08d; --sage-soft:#22382a;
+    --zamrud:#1e5c46; --zamrud2:#08150f;
+    --terra:#c4633a; --emas:#c9a45c; --emas-soft:#e7d6ae;
+    --ink:#ece4cf; --muted:#aeb9a0; --line:#2e4436;
+    --sh-card:0 22px 42px -24px rgba(0,0,0,.75),0 6px 16px -8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+    --sh-card-hover:0 34px 58px -26px rgba(0,0,0,.8),0 10px 22px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+    --sh-phone:0 30px 56px -22px rgba(0,0,0,.8),0 10px 22px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(185,146,76,.4);
+    --sh-btn:0 12px 24px -12px rgba(0,0,0,.7),0 3px 8px -3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);
+    --songket-halus:
+      repeating-linear-gradient(45deg,rgba(201,164,92,.07) 0 1px,transparent 1px 26px),
+      repeating-linear-gradient(-45deg,rgba(201,164,92,.07) 0 1px,transparent 1px 26px);
+  }
+  ::selection{background:var(--emas-soft);color:#20261f}
+  .logo-mark{filter:brightness(1.4) saturate(1.08)}
+
+  /* kepala situs dan tombol umum */
+  header{background:rgba(14,23,18,.94)}
+  .btn:hover{background:#256e54}
+  .btn.ghost{border-color:#3f7d63;color:#9fd3b8}
+  .btn.ghost:hover{background:var(--sage-soft)}
+  .btn.terra:hover{background:#a34e2e}
+  .mini-btn,.feat-btn{border-color:#3f7d63;color:#9fd3b8}
+  .mini-btn:hover,.feat-btn:hover{background:var(--sage-soft)}
+  .mini-btn.solid,.feat-btn[aria-pressed="true"]{background:var(--zamrud);color:#fbf7ec}
+  .mini-btn.bahaya{border-color:var(--terra);color:#f0a37e}
+  .nav-login{background:var(--krem2)}
+  .nav-login:hover{background:var(--sage-soft)}
+  h2 em,h1 em{color:#9fd3b8}
+
+  /* permukaan terang lama menjadi kartu gelap */
+  .field input,.field select,.field textarea,.result textarea,
+  .order-item,.ud-preset,.ud-color-row,.ud-link-item,.ud-empty,
+  .login-back,.login-account,.login-card #loginChoiceNote,.login-notice,
+  .lupa-sukses,.lupa-jeda.berjalan,.lupa-langkah li>span,
+  .ud-wizard-step,.ud-wizard-summary-row,.ud-template-option,.ud-choice,
+  .ud-payment-summary,.ud-next,.pantau-stat,.pantau-item,.pantau-empty,
+  .ud-switch,.ud-fieldset,.ud-feature-item,.paket-ikut,.help-item,
+  .ud-active-note,.help-admin-item,.mitra-gate-card,.mitra-item,
+  .mitra-riwayat-item,.mitra-faq details,.mitra-komisi-tabel,.mitra-topbar,
+  .mitra-page .mitra-menu,.mitra-page .ud-card,.mitra-page .ud-stat,
+  .mitra-cair-kartu,.mitra-page .app-back,#admin .admin-gate-card,
+  .ud-plain-link,.ud-panduan details,.faq details[open],
+  .oi-link input,.ud-color-control input[type="text"]{background:var(--krem2)}
+  .login-back:hover,.login-account:hover{background:var(--sage-soft)}
+  .result textarea,.oi-link input,.ud-color-control input[type="text"]{color:var(--ink)}
+  .ud-color-control input[type="color"]{background:var(--krem2)}
+
+  /* landing page */
+  .hero-points .tick,.plan li .tick{color:#9fd3b8}
+  .hp-melur{background:#fbf7ec;color:#123f33}
+  .marquee span{color:#9fd3b8}
+  .bubbles span,.ucapan-bubbles span{background:var(--sage-soft);color:#cfe6d8}
+  .bubbles span:nth-child(2),.ucapan-bubbles span:nth-child(2){background:var(--zamrud);color:#f3ecd9}
+  .berat .jadi,.fitur-note b,.tpl-price,.price,.copy-status{color:#9fd3b8}
+  .url-pill{border:1px solid var(--line)}
+  .steps li{border-top-color:var(--sage)}
+  .steps p{color:var(--muted)}
+  .err{color:#ff9d85}
+  footer{border-top:1px solid var(--line)}
+
+  /* pratinjau undangan di landing: isi undangan tetap krem seperti
+     yang dilihat tamu, bingkai pratinjaunya yang mengikuti mode HP */
+  .inv-body{background:#fbf7ec;color:#20261f}
+  .inv-body p,.kisah li{color:#5d6657}
+  .inv-body .salam,.inv-couple .who b,.inv-event h4,.feat h4,.kisah b,
+  .feat-status,.inv-feat-head b{color:#123f33}
+  .inv-event,.feat{background:#fffdf6}
+  .inv-body .bubbles span,.inv-body .ucapan-bubbles span{background:#dde3cf;color:#123f33}
+  .inv-body .ucapan-bubbles span:nth-child(2){background:#123f33;color:#f3ecd9}
+  .inv-body .feat-btn{border-color:#123f33;color:#123f33}
+  .inv-body .feat-btn:hover{background:#dde3cf}
+  .inv-body .feat-btn[aria-pressed="true"]{background:#123f33;color:#fbf7ec}
+  .inv-body .wishlist li{border-color:#d8cbb0}
+  .count div{background:#123f33}
+
+  /* halaman masuk, daftar, lupa kata sandi */
+  .user-overlay{background:
+    radial-gradient(ellipse 58% 38% at 88% 0%,rgba(224,164,88,.14),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    linear-gradient(180deg,#0d2018,#08150f 58%,#050d09)}
+  .login-back{color:#9fd3b8}
+  .login-status,.login-pindah a,.login-contoh summary,.lupa-sukses b{color:#9fd3b8}
+  .login-status.galat{color:#ff9d85}
+  .login-lupa{color:#f0a37e}
+  .login-lupa:hover{color:#ffc4a3}
+  .login-divider{color:var(--muted)}
+  .login-caps{color:#f0a37e}
+  .login-setuju,.lupa-langkah small,.lupa-sukses p{color:var(--muted)}
+  .lupa-langkah li>span{color:#e3c37e}
+  .lupa-jeda{color:#e3c37e}
+
+  /* dashboard user */
+  #dashboardUser{background:
+    radial-gradient(ellipse 58% 38% at 88% 0%,rgba(224,164,88,.14),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(231,214,174,.045) 0 1px,transparent 1px 26px),
+    linear-gradient(180deg,#0d2018,#08150f 58%,#050d09)}
+  @media (min-width:981px){
+    #dashboardUser .ud-menu::before,.mitra-menu::before{
+      background:linear-gradient(180deg,#0d2018,#0a1a13)}
+    .mitra-page .mitra-menu::before{background:none}
+  }
+  .ud-menu button[aria-current="true"]{color:#9fd3b8}
+  .ud-status{background:var(--sage-soft);color:#9fd3b8}
+  .ud-status::before{background:#9fd3b8}
+  .ud-status.draft{background:var(--emas-soft);color:#6b5216}
+  .ud-status.draft::before{background:var(--emas)}
+  .ud-link-url{color:#9fd3b8}
+  .ud-rsvp-summary span,.ud-link-meta span{background:var(--sage-soft);color:#9fd3b8}
+  .ud-next b,.ud-preview-panel-head b,.ud-wizard-progress b,
+  .ud-wizard-summary h4,.ud-wizard-step .ud-wizard-no,
+  .ud-wizard-summary-row .ud-wizard-no,.ud-limit-note b,
+  .ud-fieldset legend,.ud-feature-access h4,.paket-ikut,
+  .ud-active-note b,.ud-template-active,.ud-guest-count,.wa-state,
+  .ud-status-text,.ud-saved-note,.ud-payment-total{color:#9fd3b8}
+  .ud-wizard-step[aria-current="step"] .ud-wizard-no{background:var(--zamrud);color:var(--emas-soft)}
+  .ud-preset[aria-pressed="true"],.ud-template-option[aria-pressed="true"],
+  .ud-wizard-step[aria-current="step"],.ud-choice:has(input:checked){border-color:var(--sage)}
+  .ud-choice[data-package="Perunggu"]{background:rgba(201,155,114,.16);border-color:#8a6242}
+  .ud-choice[data-package="Perak"]{background:rgba(174,187,192,.14);border-color:#5f737a}
+  .ud-choice[data-package="Emas"]{background:rgba(201,164,74,.16);border-color:#8a6f2e}
+  .ud-missing-note{color:#ff9d85}
+
+  /* catatan terkunci dan label peringatan */
+  .ud-lock-note,.feat-lock,.guest-banner,.login-label,
+  .ud-payment-label,.tag-terkunci{background:rgba(207,115,77,.16);color:#f0b28f}
+  .ud-lock-note .mini-btn{border-color:var(--terra);color:#f0b28f}
+  .inv-body .feat-lock{background:#fff7ec;color:#9c452c}
+
+  /* label status */
+  .st-draft,.hadir-ya,.st-dibayar,.pantau-login,.pantau-st-dibayar,
+  .help-tag.tanya,.mitra-komisi-siap{background:var(--sage-soft);color:#9fd3b8}
+  .pantau-login::before{background:#9fd3b8}
+  .hadir-tidak,.st-menunggu,.pantau-st-menunggu,.mitra-komisi-belum,
+  .help-tag.belum,.ud-status.habis{background:rgba(207,115,77,.18);color:#f0b28f}
+  .mitra-komisi-sudah{color:var(--muted)}
+
+  /* panel admin */
+  #admin .admin-gate-card{color:var(--ink)}
+  #admin .admin-gate-card .login-brand b,#admin #adminLoginTitle{color:var(--ink)}
+  #admin .admin-gate-card .login-brand small,#admin .admin-gate-note{color:var(--muted)}
+  #admin #adminLoginTitle em{color:#f0a37e}
+  #admin .admin-gate-card .login-label{color:#f0b28f;border-color:var(--terra);background:rgba(207,115,77,.16)}
+  #admin .admin-gate-card .field label{color:var(--ink)}
+  #admin .admin-gate-back{color:#9fd3b8}
+  #admin .pantau-card h3,#admin .admin-card h3,#admin .pantau-detail h4{color:var(--ink)}
+  #admin .pantau-head p,#admin .admin-card .sub{color:var(--muted)}
+  .pantau-stat b,.pantau-angka b,.pantau-rsvp summary,.revenue-card b,
+  .pantau-status,.admin-status{color:#9fd3b8}
+  .masa-aktif-admin b{color:#9fd3b8!important}
+
+  /* dashboard mitra */
+  .mitra-gate-card .login-brand b,.mitra-gate-card h3{color:var(--ink)}
+  .mitra-gate-card .login-brand small,.mitra-gate-note{color:var(--muted)}
+  .mitra-komisi-tabel li b,.mitra-item-angka b,.mitra-riwayat-item b,
+  .mitra-hasil-angka,.mitra-status-text{color:#9fd3b8}
+  .mitra-page .mitra-saldo .mitra-status-text{color:#ffe9cf}
+  .mitra-chip,.mitra-status-siap,.mitra-paket-emas{background:rgba(201,164,92,.18);color:#e3c37e}
+  .mitra-topbar-akun .ud-avatar,.mitra-row-avatar{background:var(--sage-soft);color:#9fd3b8}
+  .mitra-page .ud-logout{color:#9fd3b8}
+  .mitra-page .mitra-menu button:hover,.mitra-page .mitra-menu button[aria-current="true"]{color:#9fd3b8}
+  .mitra-link-kotak svg{color:#e3c37e}
+  .mitra-status-lunas{background:rgba(80,180,120,.16);color:#8fd6a8}
+  .mitra-status-belum{background:rgba(201,164,92,.18);color:#e3c37e}
+  .mitra-paket-perunggu{background:rgba(207,115,77,.18);color:#f0b28f}
+  .mitra-page .mitra-faq summary::after{color:#e3c37e}
+
+  /* undangan tamu dan pratinjau template: warna template tetap,
+     isian formulir di dalamnya tetap terang supaya terbaca */
+  .guest-card .field input,.guest-card .field select,.guest-card .field textarea{
+    background:#fffdf6;color:#20261f}
+  .demo-page{background:var(--zamrud2)}
+}

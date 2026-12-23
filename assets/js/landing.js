@@ -512,10 +512,10 @@
     previewScroll.addEventListener(ev, function(){ if(gulirTimer) stopGulir(); }, {passive:true});
   });
 
-  /* ---------- marquee ---------- */
-  var kata = ["Link Khusus Nama Tamu Perak","Kabar Kehadiran & Ucapan","Amplop Digital & QRIS","Rekap Kabar Kehadiran","Daftar Kado Anti-Dobel","Koleksi Tanpa Wajah","Musik Latar","Hitung Mundur"];
+  /* ---------- strip fitur diam di bawah hero ---------- */
+  var kata = ["Link Khusus Nama Tamu Perak dan Emas","Kabar Kehadiran & Ucapan","Amplop Digital & QRIS","Rekap Kabar Kehadiran","Daftar Kado Anti-Dobel","Koleksi Tanpa Wajah","Musik Latar","Hitung Mundur"];
   var seg = kata.map(function(k){ return "<span>"+k+" <i>✦</i></span>"; }).join("");
-  document.getElementById("marqueeTrack").innerHTML = seg + seg;
+  document.getElementById("marqueeTrack").innerHTML = seg;
 
   /* ---------- form pesanan ---------- */
   var form = document.getElementById("orderForm");

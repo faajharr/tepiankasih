@@ -3,20 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f0e2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1712">
 <meta name="description" content="TepianKasih, studio undangan digital bernapas Melayu. Sembilan template termasuk Koleksi Tanpa Wajah, tautan nama tamu, Kabar Kehadiran, amplop digital &amp; QRIS, rekap Kabar Kehadiran, dan daftar kado.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TepianKasih">
-<meta property="og:title" content="TepianKasih: Undangan Digital Melayu">
-<meta property="og:description" content="Undangan pernikahan digital bernapas Melayu: sembilan template termasuk Koleksi Tanpa Wajah, Link Khusus nama tamu, Kabar Kehadiran, dan amplop digital. Mulai Rp49.000, masa aktif berlaku setelah pembayaran.">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Undangan Pernikahan Online Melayu | TepianKasih">
+<meta property="og:description" content="Undangan online pernikahan digital bernapas Melayu: sembilan template termasuk Koleksi Tanpa Wajah, Link Khusus nama tamu, Kabar Kehadiran, dan amplop digital. Mulai Rp49.000, masa aktif berlaku setelah pembayaran.">
+<meta property="og:url" content="https://tepiankasih.pages.dev/">
+<meta property="og:image" content="https://res.cloudinary.com/b8dp67qx/image/upload/v1798025403/tepiankasih/lwqgvqiy6nuz5eg5zjzh.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Undangan pernikahan online TepianKasih bernapas Melayu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Undangan Pernikahan Online Melayu | TepianKasih">
+<meta name="twitter:description" content="Undangan online pernikahan digital bernapas Melayu: sembilan template termasuk Koleksi Tanpa Wajah, Link Khusus nama tamu, Kabar Kehadiran, dan amplop digital. Mulai Rp49.000, masa aktif berlaku setelah pembayaran.">
+<meta name="twitter:image" content="https://res.cloudinary.com/b8dp67qx/image/upload/v1798025403/tepiankasih/lwqgvqiy6nuz5eg5zjzh.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>TepianKasih: Undangan Digital Melayu</title>
 <script>
 /* Rute lama: #admin dan #dashboard langsung dialihkan ke file halamannya.
    Script kecil ini jalan paling awal, sebelum gaya dan script lain,
    jadi pengalihan tetap jalan walau script lain lambat atau gagal.
-   Link Khusus tamu (?u=...) tidak dialihkan, tetap dibuka sebagai undangan. */
+   Link undangan /aisyah-rizky dan Link Khusus tamu
+   /aisyah-rizky=bapak-andi-dan-keluarga tidak dialihkan, tetap
+   dibuka sebagai undangan. */
 (function(){
   function ruteLama(){
     var params=new URLSearchParams(window.location.search);
@@ -32,7 +44,7 @@
   window.addEventListener("hashchange",ruteLama);
 })();
 </script>
-<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261220-21">
+<link rel="stylesheet" href="assets/css/tepiankasih.css?v=20261223-2">
 </head>
 <body data-page="landing">
 <a class="skip-link" href="#atas">Lewati ke isi halaman</a>
@@ -88,14 +100,14 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1>Undangan yang terasa seperti <em>pulang ke tepian.</em></h1>
-        <p class="lead">TepianKasih meracik undangan pernikahan digital bernapas Melayu, songket, pucuk rebung, dan melur, lengkap dengan link undangan setelah pembayaran lunas, Link Khusus nama tamu untuk paket Perak, Kabar Kehadiran, dan galeri foto. Tamu membuka, langsung merasa disambut.</p>
+        <p class="lead">TepianKasih meracik undangan pernikahan digital bernapas Melayu, songket, pucuk rebung, dan melur, lengkap dengan link undangan setelah pembayaran lunas, Link Khusus nama tamu untuk paket Perak dan Emas, Kabar Kehadiran, dan galeri foto. Tamu membuka, langsung merasa disambut.</p>
         <div class="hero-cta">
           <a class="btn terra" href="#template">Lihat Template</a>
           <a class="btn ghost" href="#harga">Cek Harga</a>
         </div>
         <p class="hero-note">Mulai Rp49.000 · Tanpa perlu paham teknis · Dibantu sampai undangan siap dibagikan</p>
         <ul class="hero-points">
-          <li><span class="tick">✓</span>Link Khusus nama tamu di Perak</li>
+          <li><span class="tick">✓</span>Link Khusus nama tamu di Perak dan Emas</li>
           <li><span class="tick">✓</span>Kabar Kehadiran &amp; ucapan</li>
           <li><span class="tick">✓</span>Koleksi tanpa wajah</li>
         </ul>
@@ -201,9 +213,9 @@
         </article>
 
         <article class="bento-card b-tautan rv">
-          <div class="url-pill" aria-hidden="true">…/aisyah-rizky<b>?to=Bapak+Ahmad</b></div>
-          <h3>Link Khusus nama tamu untuk Perak</h3>
-          <p>Khusus paket Perak, nama tamu muncul di sampul seperti undangan cetak yang ditulis tangan, lengkap dengan pesan WhatsApp siap kirim dan status Kabar Kehadiran yang terpantau. Paket lain memakai link undangan polosan setelah pembayaran lunas.</p>
+          <div class="url-pill" aria-hidden="true">…/aisyah-rizky<b>=bapak-ahmad-dan-keluarga</b></div>
+          <h3>Link Khusus nama tamu untuk Perak dan Emas</h3>
+          <p>Khusus paket Perak dan Emas, nama tamu muncul di sampul seperti undangan cetak yang ditulis tangan, lengkap dengan pesan WhatsApp siap kirim dan status Kabar Kehadiran yang terpantau. Paket Perunggu memakai link undangan polosan setelah pembayaran lunas.</p>
         </article>
 
         <article class="bento-card b-peta rv">
@@ -231,8 +243,8 @@
       </div>
       <ol class="detail-list rv">
         <li><span class="d-no">01</span><div>
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4.5M9 17.5h6"/></svg>Rekap Kabar Kehadiran &amp; daftar tamu personal <span class="paket-mini">Perak</span></h3>
-          <p>Konfirmasi hadir, ragu, dan berhalangan terkumpul rapi dari Link Khusus nama tamu paket Perak. Kalian bisa memantau siapa saja yang sudah menjawab, jadi perkiraan kursi dan konsumsi jauh lebih tenang.</p>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4.5M9 17.5h6"/></svg>Rekap Kabar Kehadiran &amp; daftar tamu personal <span class="paket-mini">Perak+</span></h3>
+          <p>Konfirmasi hadir, ragu, dan berhalangan terkumpul rapi dari Link Khusus nama tamu paket Perak dan Emas. Kalian bisa memantau siapa saja yang sudah menjawab, jadi perkiraan kursi dan konsumsi jauh lebih tenang.</p>
         </div></li>
         <li><span class="d-no">02</span><div>
           <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8Zm0 0s4 0 4-2.5S12 3 12 8Z"/></svg>Daftar kado anti-dobel <span class="paket-mini">Perak+</span></h3>
@@ -355,9 +367,9 @@
           <ul>
             <li class="masa-aktif-li"><span class="tick">✓</span><span>Masa aktif <b>12 bulan</b> sejak pembayaran lunas</span></li>
             <li><span class="tick">✓</span><span>Hingga <b>30 foto</b> galeri</span></li>
-            <li><span class="tick">✓</span><span>Link undangan <b>polosan</b> setelah pembayaran lunas</span></li>
+            <li><span class="tick">✓</span><span>Link Khusus nama tamu <b>tanpa batas</b> di sampul</span></li>
             <li><span class="tick">✓</span><span>Daftar tamu <b>tanpa batas</b> untuk Kabar Kehadiran</span></li>
-            <li><span class="tick">✓</span><span>Semua fitur Perak selain Link Khusus nama tamu</span></li>
+            <li><span class="tick">✓</span><span>Semua fitur Perak, termasuk Link Khusus nama tamu</span></li>
             <li><span class="tick">✓</span><span>Tautan siaran langsung acara</span></li>
             <li><span class="tick">✓</span><span>Tampilan desktop terbelah</span></li>
             <li><span class="tick">✓</span><span>Tanpa watermark</span></li>
@@ -367,7 +379,7 @@
           <button class="btn ghost lihat-template-paket" type="button" data-paket="Emas">Lihat Template Emas</button>
         </article>
       </div>
-      <p class="harga-note">Paket selalu mengikuti kategori template yang dipilih: template Perunggu berarti paket Perunggu Rp49.000, template Perak berarti paket Perak Rp99.000, dan template Emas berarti paket Emas Rp149.000. Tidak ada pilihan paket terpisah. Masa aktif Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundurnya baru mulai berjalan setelah pembayaran ditandai lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif. Semua paket bisa diedit sendiri dari dashboard, dan admin siap membantu bila kalian minta dibantu sampai jadi. Sebelum pembayaran lunas, belum ada link undangan yang dibuat. Setelah lunas, semua paket bisa membagikan link polosan, dan paket Perak juga bisa membuat Link Khusus dengan nama tamu.</p>
+      <p class="harga-note">Paket selalu mengikuti kategori template yang dipilih: template Perunggu berarti paket Perunggu Rp49.000, template Perak berarti paket Perak Rp99.000, dan template Emas berarti paket Emas Rp149.000. Tidak ada pilihan paket terpisah. Masa aktif Perunggu 3 bulan, Perak 6 bulan, dan Emas 12 bulan. Hitung mundurnya baru mulai berjalan setelah pembayaran ditandai lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif. Semua paket bisa diedit sendiri dari dashboard, dan admin siap membantu bila kalian minta dibantu sampai jadi. Sebelum pembayaran lunas, belum ada link undangan yang dibuat. Setelah lunas, semua paket bisa membagikan link polosan, dan paket Perak serta Emas juga bisa membuat Link Khusus dengan nama tamu.</p>
     </div>
   </section>
 
@@ -406,7 +418,7 @@
           </details>
           <details>
             <summary>Bagaimana cara membagikan ke tamu?</summary>
-            <p>Setelah pembayaran lunas, link undangan polosan bisa dibagikan ke semua tamu. Paket Perak juga bisa membuat Link Khusus dengan nama tiap tamu di sampul. Sebelum lunas, belum ada link undangan yang dibuat.</p>
+            <p>Setelah pembayaran lunas, link undangan polosan bisa dibagikan ke semua tamu. Paket Perak dan Emas juga bisa membuat Link Khusus dengan nama tiap tamu di sampul. Sebelum lunas, belum ada link undangan yang dibuat.</p>
           </details>
           <details>
             <summary>Bisa revisi setelah jadi?</summary>
@@ -799,8 +811,8 @@
   </div>
 </div>
 <script src="assets/js/layanan.js?v=20261220-19"></script>
-<script src="assets/js/data-bersama.js?v=20261220-19"></script>
-<script src="assets/js/tamu.js?v=20261220-19"></script>
-<script src="assets/js/landing.js?v=20261220-19"></script>
+<script src="assets/js/data-bersama.js?v=20261223-3"></script>
+<script src="assets/js/tamu.js?v=20261223-3"></script>
+<script src="assets/js/landing.js?v=20261221-1"></script>
 </body>
 </html>

@@ -15,11 +15,11 @@
 
   var PACKAGES = {
     Perunggu:{price:49000,priceText:"Rp49.000",rank:1,guestLimit:150,photoLimit:8,activeMonths:3,
-      desc:"Masa aktif 3 bulan. Link polosan setelah lunas, 150 nama tamu, 8 foto, musik, kisah cinta, amplop digital, mode tanpa foto."},
+      desc:"Link polosan, 150 tamu, 8 foto."},
     Perak:{price:99000,priceText:"Rp99.000",rank:2,guestLimit:600,photoLimit:16,activeMonths:6,
-      desc:"Masa aktif 6 bulan. Hingga 600 Link Khusus nama tamu, 16 foto, video, daftar kado, konfirmasi hadiah."},
+      desc:"600 Link Khusus, 16 foto, video, daftar kado."},
     Emas:{price:149000,priceText:"Rp149.000",rank:3,guestLimit:Infinity,photoLimit:30,activeMonths:12,
-      desc:"Masa aktif 12 bulan. Link polosan setelah lunas, daftar tamu tanpa batas nama, 30 foto, siaran langsung, tanpa watermark."}
+      desc:"Link Khusus tanpa batas, 30 foto, siaran langsung, tanpa watermark."}
   };
   /* nama paket lama hanya dipakai untuk memigrasikan data tersimpan */
   var PACKAGE_ALIASES = {Basic:"Perunggu",Premium:"Perak",Eksklusif:"Emas"};
@@ -287,7 +287,7 @@
     var info={months:months,startedAt:start,endsAt:end,expired:expired,pendingUpgrade:pendingUpgrade,
       state:"belum",headline:"Masa aktif belum berjalan",
       summary:months+" bulan · belum berjalan",
-      detail:"Masa aktif berlaku setelah melakukan pembayaran. Hitung mundur mulai setelah admin menandai pembayaran lunas, jadi waktu memilih template dan mengedit tidak mengurangi masa aktif.",
+      detail:"Masa aktif berlaku setelah melakukan pembayaran.",
       startText:"Belum mulai",endText:"Ditentukan setelah pembayaran lunas",
       remainingText:"Belum berjalan",remainingMs:0};
     if(start) info.startText=formatDateTime(start);
@@ -297,7 +297,7 @@
       info.headline="Masa aktif sudah habis";
       info.summary=months+" bulan · masa aktif habis";
       info.remainingText="Sudah habis";
-      info.detail="Masa aktif berakhir pada "+info.endText+". Undangan untuk tamu sudah ditutup. Admin bisa memperpanjang masa aktif dari panel admin.";
+      info.detail="Berakhir pada "+info.endText+". Undangan tamu tertutup.";
     }else if(paid&&start&&end){
       info.state="berjalan";
       info.remainingMs=Math.max(0,end.getTime()-now.getTime());
@@ -307,8 +307,8 @@
       var diperpanjang=end.getTime()>addMonths(start,months).getTime()+86400000;
       info.headline="Hitung mundur masa aktif sedang berjalan";
       info.summary=months+" bulan"+(diperpanjang?" + perpanjangan":"")+" · "+info.remainingText.toLowerCase();
-      info.detail="Masa aktif "+months+" bulan dimulai "+info.startText+
-        (diperpanjang?", sudah diperpanjang admin,":"")+" dan berakhir "+info.endText+". "+info.remainingText+".";
+      info.detail="Mulai "+info.startText+", berakhir "+info.endText+
+        (diperpanjang?" (diperpanjang admin)":"")+". "+info.remainingText+".";
     }else if(paid&&!end){
       /* tautan lama dari sebelum masa aktif dicatat: jangan tiba-tiba ditutup */
       info.state="berjalan";
@@ -317,15 +317,14 @@
       info.remainingText="Sedang berjalan";
       info.startText=start?info.startText:"Sudah dimulai sebelum masa aktif dicatat";
       info.endText="Belum tercatat di tautan lama";
-      info.detail="Undangan ini sudah ditandai lunas. Tanggal berakhir belum tercatat di tautan lama ini.";
+      info.detail="Sudah lunas. Tanggal berakhir belum tercatat.";
     }else if(pendingUpgrade){
       info.state="menunggu-upgrade";
       info.remainingMs=Math.max(0,end.getTime()-now.getTime());
       info.remainingText=end.getTime()>now.getTime()?remainingText(info.remainingMs):"Sudah melewati tanggal berakhir lama";
       info.headline="Menunggu pembayaran selisih paket";
       info.summary=months+" bulan · menunggu pembayaran selisih";
-      info.detail="Masa aktif berlaku setelah melakukan pembayaran. Paket baru "+months+
-        " bulan berlaku setelah pembayaran selisih ditandai lunas; tanggal berakhir akan menyesuaikan dari tanggal mulai "+info.startText+".";
+      info.detail="Masa aktif berlaku setelah melakukan pembayaran selisih.";
     }
     return info;
   }
@@ -985,18 +984,20 @@
     return document.body&&document.body.getAttribute("data-page")==="landing"?"":"../index.html";
   }
   function guestUrl(slugUndangan,draft,link){
-    /* Nama tamu dan slug undangan ikut ditulis terang di alamat sebagai
-       cadangan: kalau isi terbawa (?u=) gagal dibaca di perangkat tamu,
-       undangan tetap terbuka dengan nama tamu yang benar, bukan landing
-       polos tanpa nama. */
-    var plain=!link||link.plain||!link.name;
+    /* Link utama berbentuk /aisyah-rizky untuk semua paket. Link Khusus
+       nama tamu Perak dan Emas berbentuk
+       /aisyah-rizky=bapak-andi-dan-keluarga. Perunggu tidak pernah
+       dibuatkan bentuk kedua itu; kalau alamatnya dipaksa ditambah
+       nama tamu, halaman tamu dan server langsung membalas 404. */
+    var plain=!link||link.plain||!link.name||!paketBisaKhusus(draft);
     if(slugUndangan){
-      /* Link resmi pendek: isi undangan dibaca dari database saat
-         tamu membukanya, jadi selalu yang terbaru dan link lama
-         berhenti begitu undangan disembunyikan atau masa aktif habis. */
-      var resmi=pageBaseUrl()+"?undangan="+encodeURIComponent(slugUndangan);
-      if(!plain) resmi+="&nama="+encodeURIComponent(link.name)+
-        (link.slug?"&tamu="+encodeURIComponent(link.slug):"");
+      /* Isi undangan dibaca dari database saat tamu membukanya, jadi
+         selalu yang terbaru dan link lama berhenti begitu undangan
+         disembunyikan atau masa aktif habis. */
+      var dasar=pageBaseUrl().replace(/index\.html$/i,"");
+      if(dasar&&!/\/$/.test(dasar)) dasar+="/";
+      var resmi=dasar+encodeURIComponent(slugUndangan);
+      if(!plain) resmi+="="+encodeURIComponent(link.slug||slugify(link.name.replace(/&/g," dan ")));
       return resmi;
     }
     var url=pageBaseUrl()+"?u="+encodePayload(draft,plain?"":link.name,plain?"":link.slug,slugUndangan);
@@ -1032,11 +1033,15 @@
     return packageRank(draft&&draft.package)>=(FEATURE_RANK[feature]||1);
   }
   /* Aturan link: sebelum lunas belum ada link apa pun. Setelah lunas semua
-     paket bisa link polosan. Link Khusus nama tamu hanya paket Perak. */
+     paket bisa link polosan. Link Khusus nama tamu hanya paket Perak dan
+     Emas; Perunggu yang memaksa nama tamu khusus diarahkan ke halaman 404
+     di sisi tamu (lihat tamu.js). */
+  function paketBisaKhusus(draft){
+    return !!draft&&normalizePackageName(draft.package,"Perunggu")!=="Perunggu";
+  }
   function canPlainLink(draft){ return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft); }
   function canNamedLink(draft){
-    return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft)&&
-      normalizePackageName(draft.package,"Perunggu")==="Perak";
+    return !!draft&&draft.payment==="dibayar"&&!isActiveExpired(draft)&&paketBisaKhusus(draft);
   }
   /* Isi peraga katalog template. Hanya untuk melihat tampilan
      template, bukan akun dan tidak pernah masuk dashboard user. */
@@ -1340,9 +1345,9 @@
     if(!draft||draft.payment!=="dibayar")
       return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
         .map(function(x){ return String(x).trim()+" (link belum dibuat, pembayaran belum lunas)"; })};
-    if(normalizePackageName(draft.package,"Perunggu")!=="Perak")
+    if(!paketBisaKhusus(draft))
       return {added:[],skipped:(names||[]).filter(function(x){return String(x||"").trim();})
-        .map(function(x){ return String(x).trim()+" (Link Khusus nama tamu hanya untuk paket Perak)"; })};
+        .map(function(x){ return String(x).trim()+" (Link Khusus nama tamu hanya untuk paket Perak dan Emas)"; })};
     var limits=PACKAGES[draft.package];
     var added=[],skipped=[];
     var existing={};
@@ -1352,7 +1357,7 @@
       if(!name) return;
       if(existing[name.toLowerCase()]){ skipped.push(name+" (sudah ada)"); return; }
       if(draft.links.length>=limits.guestLimit){ skipped.push(name+" (batas paket penuh)"); return; }
-      var base=slugify(name),slug=base,counter=2;
+      var base=slugify(name.replace(/&/g," dan ")),slug=base,counter=2;
       while(draft.links.some(function(l){ return l.slug===slug; })){ slug=base+"-"+counter; counter++; }
       draft.links.unshift({id:uid("link"),name:name,slug:slug,createdAt:new Date().toISOString(),opens:0,lastOpenedAt:""});
       existing[name.toLowerCase()]=true;
@@ -1369,13 +1374,13 @@
     draft.links.forEach(function(link){
       var terkunci=!linkAllowed(draft,link);
       var boleh=draft.payment==="dibayar"&&!habis&&draft.published&&!terkunci&&
-        normalizePackageName(draft.package,"Perunggu")==="Perak";
+        paketBisaKhusus(draft);
       var url=boleh?guestUrl(account.slug,draft,link):"";
       rows.push([link.name,
         draft.payment!=="dibayar"?"Belum dibuat: pembayaran belum lunas":
         habis?"Tertutup: masa aktif sudah habis":
         !draft.published?"Tertutup: undangan sedang disembunyikan":
-        normalizePackageName(draft.package,"Perunggu")!=="Perak"?"Terkunci: Link Khusus nama tamu hanya untuk paket Perak":
+        !paketBisaKhusus(draft)?"Terkunci: Link Khusus nama tamu hanya untuk paket Perak dan Emas":
         terkunci?"Terkunci: di atas batas tamu paket "+draft.package:url,
         link.opens,link.lastOpenedAt?formatDate(link.lastOpenedAt.slice(0,10),false):"",
         boleh?waText(draft,link,url):"",active.summary,active.startText,active.endText,active.remainingText]);

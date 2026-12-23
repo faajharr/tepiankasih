@@ -22,7 +22,7 @@
   if(bar) bar.textContent="Pratinjau: "+tpl.name+" · "+tpl.package+(tpl.tanpaWajah?" · Tanpa Wajah":"");
   var note=document.getElementById("guestNote");
   if(note) note.textContent="Template "+tpl.name+" paket "+tpl.package+". Nama, foto, tanggal, dan lagu pilihan kalian akan tampil di sini. "+
-    (tpl.package==="Perak"?"Paket Perak bisa membuat Link Khusus dengan nama tamu seperti di sampul ini."
+    (tpl.package!=="Perunggu"?"Paket "+tpl.package+" bisa membuat Link Khusus dengan nama tamu seperti di sampul ini."
        :"Paket "+tpl.package+" memakai link undangan polosan setelah pembayaran lunas.")+
     (TK.hasFeature(draft,"noWatermark")?" Paket Emas tampil tanpa tulisan Dibuat dengan TepianKasih."
       :" Tulisan kecil Dibuat dengan TepianKasih di bagian bawah adalah tanda paket "+tpl.package+".");
