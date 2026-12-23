@@ -1530,7 +1530,16 @@
     var d=tujuanBayar||{};
     var adaBank=!!(d.nama_bank||d.nomor_rekening);
     var adaQris=!!(d.qris_url&&safeImageSrc(d.qris_url));
-    if(!adaBank&&!adaQris){ kotak.hidden=true; kotak.innerHTML=""; return; }
+    if(!adaBank&&!adaQris){
+      /* Bank dan QRIS diisi pemilik sendiri di dashboard admin menu
+         Atur, jadi di sini tidak ada contoh nomor. Selama belum diisi,
+         user diberi tahu terus terang, bukan dibiarkan menebak. */
+      kotak.hidden=false;
+      kotak.innerHTML='<p class="ud-tujuan-catatan">Rekening dan QRIS tujuan '+
+        'pembayaran belum ditampilkan di sini. Tanyakan tujuan pembayaran ke '+
+        'WhatsApp admin 0815-2846-9182 sebelum membayar, supaya tidak salah kirim.</p>';
+      return;
+    }
     var draft=currentDraft();
     var pilihQris=draft&&draft.paymentMethod==="QRIS";
     kotak.hidden=false;

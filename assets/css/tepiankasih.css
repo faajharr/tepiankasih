@@ -2877,3 +2877,181 @@ body.tk-hasil-terbuka{overflow:hidden}
 @media print{
   .admin-menu{display:none!important}
 }
+
+/* ---------- Masuk Mitra di landing page ----------
+   Di menu atas dekat Masuk dan Daftar, jelas untuk mitra tapi
+   tidak menutupi tombol user. */
+.nav-mitra{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:9px 15px;border:1.5px solid var(--emas);border-radius:99px;
+  background:#f0e3c2;color:#7a5a14;font-weight:800;font-size:.9rem;white-space:nowrap;
+  text-decoration:none;flex:none}
+.nav-mitra:hover{background:var(--emas-soft);color:#5f470e}
+@media (max-width:1100px){
+  .nav nav .nav-mitra{grid-column:1/-1;width:100%;justify-content:flex-start;
+    min-height:50px;padding:12px 16px;border-radius:12px;font-size:1rem}
+}
+@media (prefers-color-scheme:dark){
+  .nav-mitra{background:rgba(201,164,92,.18);color:#e3c37e}
+  .nav-mitra:hover{background:rgba(201,164,92,.3);color:#f0d69a}
+}
+
+/* ---------- dashboard user v2: sama rasa dashboard mitra v2 ----------
+   Latar krem songket halus, kartu terang, kartu status hijau tepian,
+   menu bawah terang, bahasa sederhana. Isi dan sambungan data tetap
+   yang lama, yang berubah tampilannya. */
+#dashboardUser.dashboard-user-v2{background-color:var(--krem);
+  background-image:var(--songket-halus);color:var(--ink);box-shadow:none;
+  padding-top:clamp(18px,3vw,30px)}
+#dashboardUser.dashboard-user-v2 .ud-awan{color:var(--emas);opacity:.14}
+#dashboardUser.dashboard-user-v2 .app-bar{margin-bottom:16px}
+#dashboardUser.dashboard-user-v2 .app-back{border-color:var(--line);
+  color:var(--zamrud);background:#fffdf6}
+#dashboardUser.dashboard-user-v2 .app-back:hover{background:var(--sage-soft);
+  border-color:var(--sage)}
+.ud-topbar-brand{display:flex;flex-direction:column;min-width:0}
+.ud-topbar-brand b{font-size:1.1rem;font-weight:800;line-height:1.2;color:var(--ink)}
+.ud-topbar-brand small{color:var(--muted);font-size:.85rem;line-height:1.3}
+#dashboardUser.dashboard-user-v2 .ud-head{align-items:center;margin-bottom:18px}
+#dashboardUser.dashboard-user-v2 h2{color:var(--ink);font-family:var(--sans);
+  font-weight:800;letter-spacing:-.01em;font-size:clamp(1.55rem,4.5vw,2.2rem);
+  line-height:1.15}
+#dashboardUser.dashboard-user-v2 .ud-head-copy p{display:block;color:var(--muted);
+  margin:8px 0 0;max-width:56ch}
+#dashboardUser.dashboard-user-v2 .ud-account{background:#fffdf6;
+  border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+#dashboardUser.dashboard-user-v2 .ud-account .ud-avatar{background:var(--sage-soft);
+  color:var(--zamrud);box-shadow:none}
+#dashboardUser.dashboard-user-v2 .ud-account b{color:var(--ink)}
+#dashboardUser.dashboard-user-v2 .ud-account small{color:var(--muted)}
+#dashboardUser.dashboard-user-v2 .ud-logout{border-color:var(--line);
+  color:var(--zamrud);background:transparent}
+#dashboardUser.dashboard-user-v2 .ud-logout:hover{background:var(--sage-soft)}
+
+/* menu bawah terang */
+#dashboardUser.dashboard-user-v2 .ud-menu{background:#fffdf6;
+  border:1px solid var(--line);
+  box-shadow:0 18px 36px -18px rgba(18,63,51,.45)}
+#dashboardUser.dashboard-user-v2 .ud-menu button{color:var(--muted);font-weight:700}
+#dashboardUser.dashboard-user-v2 .ud-menu button:hover{background:var(--sage-soft);
+  color:var(--zamrud)}
+#dashboardUser.dashboard-user-v2 .ud-menu button[aria-current="true"],
+#dashboardUser.dashboard-user-v2 .ud-menu button.ud-menu-link[aria-current="true"]{
+  background:var(--sage-soft);color:var(--zamrud);border-color:transparent;
+  box-shadow:none}
+#dashboardUser.dashboard-user-v2 .ud-menu button.ud-menu-link{color:var(--muted)}
+@media (min-width:981px){
+  #dashboardUser.dashboard-user-v2 .ud-menu::before{background:none;box-shadow:none}
+}
+
+/* beranda: kartu status dulu, angka kabar menyusul, langkah terakhir */
+#dashboardUser.dashboard-user-v2 .ud-page[data-ud-page="undangan"]{
+  display:flex;flex-direction:column}
+#dashboardUser.dashboard-user-v2 .ud-page[data-ud-page="undangan"][hidden]{
+  display:none!important}
+#dashboardUser.dashboard-user-v2 .ud-summary{order:1}
+#dashboardUser.dashboard-user-v2 .ud-top-kabar{order:2;margin:0 0 14px}
+#dashboardUser.dashboard-user-v2 .ud-flow{order:3}
+
+/* kartu status hijau tepian */
+#dashboardUser.dashboard-user-v2 #udSummaryCard>.ud-card{border:0;color:#f7f2e2;
+  background:linear-gradient(150deg,var(--zamrud) 0%,var(--zamrud2) 100%);
+  border-radius:20px;box-shadow:0 14px 32px -18px rgba(18,63,51,.5)}
+#dashboardUser.dashboard-user-v2 #udSummaryCard>.ud-card::after{content:"";
+  position:absolute;inset:0;background:var(--songket-halus);opacity:.6;
+  pointer-events:none;border-radius:inherit}
+#dashboardUser.dashboard-user-v2 #udSummaryCard>.ud-card>*{position:relative;z-index:1}
+#dashboardUser.dashboard-user-v2 .ud-invite-copy h3{font-family:var(--serif);
+  font-weight:600;color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-invite-copy p{color:#e9e2cb}
+#dashboardUser.dashboard-user-v2 .ud-status{background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.35);color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-status::before{background:#e8c877}
+#dashboardUser.dashboard-user-v2 .ud-data div{border-top-color:rgba(255,255,255,.22)}
+#dashboardUser.dashboard-user-v2 .ud-data dt{color:#cfd8c2}
+#dashboardUser.dashboard-user-v2 .ud-data dd{color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-active-note{background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.3)}
+#dashboardUser.dashboard-user-v2 .ud-active-note b{color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-active-note span{color:#e9e2cb}
+#dashboardUser.dashboard-user-v2 .ud-switch{background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.35);color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-limit-note{color:#cfd8c2}
+#dashboardUser.dashboard-user-v2 .ud-next{background:rgba(255,255,255,.08);
+  border-color:rgba(232,200,119,.55)}
+#dashboardUser.dashboard-user-v2 .ud-next span{color:#e8c877}
+#dashboardUser.dashboard-user-v2 .ud-next b{font-family:var(--sans);font-weight:800;
+  color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .ud-next p{color:#e9e2cb}
+
+/* angka dan kartu terang */
+#dashboardUser.dashboard-user-v2 .ud-stat,
+#dashboardUser.dashboard-user-v2 .ud-top-card{background:#fffdf6;color:var(--ink);
+  border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.3)}
+#dashboardUser.dashboard-user-v2 .ud-stat b,
+#dashboardUser.dashboard-user-v2 .ud-top-card b{font-family:var(--sans);
+  font-weight:800;color:var(--ink)}
+#dashboardUser.dashboard-user-v2 .ud-stat span{color:var(--muted)}
+#dashboardUser.dashboard-user-v2 .ud-top-card span{color:var(--ink)}
+#dashboardUser.dashboard-user-v2 .ud-top-card small{color:var(--muted);opacity:1}
+#dashboardUser.dashboard-user-v2 .ud-card{background:#fffdf6;
+  border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.35),0 4px 12px -6px rgba(18,63,51,.18)}
+#dashboardUser.dashboard-user-v2 .ud-card h3{font-family:var(--sans);
+  font-weight:800;font-size:1.13rem;color:var(--ink)}
+#dashboardUser.dashboard-user-v2 #udSummaryCard .ud-invite-copy h3{
+  font-family:var(--serif);font-size:clamp(1.8rem,3.4vw,2.55rem);color:#f7f2e2}
+#dashboardUser.dashboard-user-v2 .btn{min-height:50px;border-radius:14px;
+  font-weight:800}
+#dashboardUser.dashboard-user-v2 .btn.terra{background:#c79a3b;
+  border-color:#c79a3b;color:#241a05}
+#dashboardUser.dashboard-user-v2 .btn.terra:hover{background:#b3892f}
+#dashboardUser.dashboard-user-v2 .ud-step{background:#fffdf6;color:var(--ink);
+  border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 14px 32px -18px rgba(18,63,51,.3)}
+#dashboardUser.dashboard-user-v2 .ud-step:hover{background:var(--sage-soft)}
+#dashboardUser.dashboard-user-v2 .ud-step small{color:var(--muted)}
+#dashboardUser.dashboard-user-v2 .ud-step-no{background:var(--zamrud);
+  border-color:var(--zamrud);color:#f7f2e2;font-weight:800}
+#dashboardUser.dashboard-user-v2 .ud-step.selesai .ud-step-no{background:var(--sage);
+  border-color:var(--sage)}
+#dashboardUser.dashboard-user-v2 .ud-wizard-step,
+#dashboardUser.dashboard-user-v2 .ud-template-option,
+#dashboardUser.dashboard-user-v2 .ud-choice,
+#dashboardUser.dashboard-user-v2 .ud-fieldset,
+#dashboardUser.dashboard-user-v2 .ud-link-item,
+#dashboardUser.dashboard-user-v2 .ud-preset,
+#dashboardUser.dashboard-user-v2 .ud-color-row{background:#fffdf6}
+#dashboardUser.dashboard-user-v2 .ud-preview-fab{background:#c79a3b;
+  border-color:#c79a3b;color:#241a05}
+@media (max-width:680px){
+  #dashboardUser.dashboard-user-v2 .ud-account{width:100%}
+  #dashboardUser.dashboard-user-v2 .ud-top-kabar{grid-template-columns:1fr 1fr}
+}
+@media (prefers-color-scheme:dark){
+  #dashboardUser.dashboard-user-v2{background-color:var(--krem);
+    background-image:var(--songket-halus)}
+  #dashboardUser.dashboard-user-v2 .app-back,
+  #dashboardUser.dashboard-user-v2 .ud-account,
+  #dashboardUser.dashboard-user-v2 .ud-menu,
+  #dashboardUser.dashboard-user-v2 .ud-stat,
+  #dashboardUser.dashboard-user-v2 .ud-top-card,
+  #dashboardUser.dashboard-user-v2 .ud-card,
+  #dashboardUser.dashboard-user-v2 .ud-step,
+  #dashboardUser.dashboard-user-v2 .ud-wizard-step,
+  #dashboardUser.dashboard-user-v2 .ud-template-option,
+  #dashboardUser.dashboard-user-v2 .ud-choice,
+  #dashboardUser.dashboard-user-v2 .ud-fieldset,
+  #dashboardUser.dashboard-user-v2 .ud-link-item,
+  #dashboardUser.dashboard-user-v2 .ud-preset,
+  #dashboardUser.dashboard-user-v2 .ud-color-row{background:var(--krem2)}
+  #dashboardUser.dashboard-user-v2 .ud-menu button:hover,
+  #dashboardUser.dashboard-user-v2 .ud-menu button[aria-current="true"],
+  #dashboardUser.dashboard-user-v2 .ud-menu button.ud-menu-link[aria-current="true"]{
+    color:#9fd3b8}
+  #dashboardUser.dashboard-user-v2 .ud-account .ud-avatar{background:var(--sage-soft);
+    color:#9fd3b8}
+  #dashboardUser.dashboard-user-v2 .ud-logout{color:#9fd3b8}
+  #dashboardUser.dashboard-user-v2 .ud-step:hover{background:var(--sage-soft)}
+}
