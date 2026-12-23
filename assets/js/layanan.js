@@ -479,6 +479,27 @@
     return ambilBaris("permintaan_pencairan",
       "mitra_id=eq." + encodeURIComponent(kode) + "&select=*&order=created_at.desc");
   }
+  /* Rekening bank dan QRIS tujuan pembayaran user. Admin mengubahnya
+     dari menu Atur, user melihatnya di menu bayar dashboard. Hanya
+     satu baris pengaturan, id-nya selalu 1. */
+  function pengaturanPembayaran(){
+    return ambilBaris("pengaturan_pembayaran", "id=eq.1&select=*")
+      .then(function(rows){ return rows && rows[0] ? rows[0] : null; });
+  }
+  function simpanPengaturanPembayaran(data){
+    data = data || {};
+    return simpanBaris("pengaturan_pembayaran", {
+      id: 1,
+      nama_bank: String(data.nama_bank || "").slice(0, 80),
+      nomor_rekening: String(data.nomor_rekening || "").slice(0, 40),
+      atas_nama: String(data.atas_nama || "").slice(0, 120),
+      qris_nama: String(data.qris_nama || "").slice(0, 120),
+      qris_url: String(data.qris_url || "").slice(0, 600),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" }).then(function(rows){
+      return rows && rows[0] ? rows[0] : null;
+    });
+  }
   function kirimPesanAdmin(userId, pesan, kind){
     return simpanBaris("pesan_bantuan",
       { user_id: userId || null,
@@ -684,6 +705,8 @@
     komisiMitra: komisiMitra,
     mintaPencairan: mintaPencairan,
     riwayatPencairan: riwayatPencairan,
+    pengaturanPembayaran: pengaturanPembayaran,
+    simpanPengaturanPembayaran: simpanPengaturanPembayaran,
     kirimPesanAdmin: kirimPesanAdmin,
     pesanAdminSaya: pesanAdminSaya,
     tabel: TABEL,

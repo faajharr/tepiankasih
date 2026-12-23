@@ -360,14 +360,26 @@
         });
         TK.pasangAkunServer({id:row.user_id,
           name:profil.full_name||"",email:profil.email||"",slug:row.slug,
+          whatsapp:profil.whatsapp||"",
           createdAt:profil.created_at||""},draft);
       });
       /* user terdaftar yang belum punya undangan tetap tampil */
       profiles.forEach(function(profil){
         if(profil.role==="admin"||TK.accounts[profil.id]) return;
         TK.pasangAkunServer({id:profil.id,name:profil.full_name||"",
-          email:profil.email||"",createdAt:profil.created_at||""},null);
+          email:profil.email||"",whatsapp:profil.whatsapp||"",
+          createdAt:profil.created_at||""},null);
       });
+      var petaUser={};
+      profiles.forEach(function(profil){
+        if(profil.role==="admin") return;
+        petaUser[profil.id]={profil:profil,undangan:[]};
+      });
+      undangan.forEach(function(row){
+        if(row.user_id&&petaUser[row.user_id])
+          petaUser[row.user_id].undangan.push(row);
+      });
+      serverUsers=petaUser;
       TK.pasangPesananServer(pesanan);
       renderAll(true);
       pantauStatus.textContent="Data terbaru sudah dimuat \u2713";
@@ -1045,8 +1057,268 @@
       list.appendChild(el);
     });
   }
+  /* ---------- menu admin v2: Beranda, Bayar, Undangan, User, Mitra, Atur ---------- */
+  var ADMIN_MENU=["beranda","bayar","undangan","user","mitra","atur"];
+  var adminMenuAktif="beranda";
+  function setAdminMenu(menu,gulir){
+    if(ADMIN_MENU.indexOf(menu)<0) menu="beranda";
+    adminMenuAktif=menu;
+    document.querySelectorAll("[data-admin-page]").forEach(function(el){
+      el.hidden=el.getAttribute("data-admin-page")!==menu;
+    });
+    document.querySelectorAll("[data-admin-menu]").forEach(function(btn){
+      btn.setAttribute("aria-pressed",
+        btn.getAttribute("data-admin-menu")===menu?"true":"false");
+    });
+    try{ history.replaceState(null,"","#"+menu); }catch(e){}
+    if(gulir) window.scrollTo({top:0,behavior:"auto"});
+  }
+  document.querySelectorAll("[data-admin-menu]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      setAdminMenu(btn.getAttribute("data-admin-menu"),true);
+    });
+  });
+  var menuDariAlamat=String(window.location.hash||"").replace(/^#/,"");
+  if(ADMIN_MENU.indexOf(menuDariAlamat)>=0) setAdminMenu(menuDariAlamat,false);
+  function aturBadgeAdmin(menu,jumlah){
+    var el=document.querySelector('[data-admin-badge="'+menu+'"]');
+    if(!el) return;
+    el.hidden=!jumlah;
+    el.textContent=jumlah||"";
+  }
+
+  /* ---------- semua user: detail, WA, email, link, filter bayar ---------- */
+  var serverUsers=null; /* peta user dari database: profil + semua undangannya */
+  var userFilterAktif="semua";
+  var userDetailTerbuka={};
+  function barisUserAdmin(){
+    return Object.keys(TK.accounts).map(function(id){
+      var account=TK.accounts[id],draft=state().accounts[id];
+      var server=serverUsers?serverUsers[id]:null;
+      var daftar=server?server.undangan:null;
+      var total=daftar?daftar.length:(draft&&draft.serverSlug?1:0);
+      var sudah=daftar
+        ?daftar.some(function(u){ return u.payment==="dibayar"; })
+        :!!(draft&&draft.payment==="dibayar");
+      var menunggu=daftar
+        ?daftar.some(function(u){ return u.payment==="menunggu"; })
+        :!!(draft&&draft.payment==="menunggu");
+      return {id:id,account:account,draft:draft,daftar:daftar,total:total,
+        sudah:sudah,menunggu:menunggu,
+        names:draft?TK.fullNames(draft):""};
+    }).sort(function(a,b){
+      if(a.sudah!==b.sudah) return a.sudah?1:-1;
+      return String(a.account.name||"").localeCompare(String(b.account.name||""));
+    });
+  }
+  function statusBayarUser(row){
+    if(row.sudah) return {teks:"Sudah bayar",kelas:"pantau-st-aktif"};
+    if(row.menunggu) return {teks:"Menunggu pembayaran",kelas:"pantau-st-menunggu"};
+    if(row.total) return {teks:"Belum bayar",kelas:"pantau-st-draft"};
+    return {teks:"Belum buat undangan",kelas:"pantau-st-draft"};
+  }
+  function detailUndanganUser(row){
+    var daftar=row.daftar;
+    if(!daftar){
+      if(!row.draft||!row.draft.serverSlug)
+        return '<p class="sub">Belum ada undangan yang dibuat.</p>';
+      daftar=[{slug:row.account.slug,paket:row.draft.package,
+        payment:row.draft.payment,published:row.draft.published,
+        template_id:row.draft.templateId,content:row.draft.content,
+        active_started_at:row.draft.activeStartedAt,
+        active_ends_at:row.draft.activeEndsAt}];
+    }
+    if(!daftar.length)
+      return '<p class="sub">Belum ada undangan yang dibuat.</p>';
+    return daftar.map(function(u){
+      var c=u.content||{};
+      var mempelai=(c.bride||c.groom)
+        ?((c.bride||"Mempelai wanita")+" & "+(c.groom||"Mempelai pria"))
+        :"Nama mempelai belum diisi";
+      var tpl=TK.templateById(u.template_id);
+      var bayar=u.payment==="dibayar"?"Sudah bayar"
+        :u.payment==="menunggu"?"Menunggu pembayaran":"Belum bayar";
+      var aktifTeks="";
+      if(u.payment==="dibayar"){
+        var info=TK.activeInfo({package:u.paket,payment:u.payment,
+          published:u.published,activeStartedAt:u.active_started_at||"",
+          activeEndsAt:u.active_ends_at||""});
+        aktifTeks='<br>Masa aktif: '+esc(info.summary)+
+          ' · berakhir '+esc(info.endText);
+      }
+      var linkHtml;
+      if(u.payment==="dibayar"&&u.slug){
+        var url=TK.guestUrl(u.slug,{package:u.paket,content:c},
+          {name:"",slug:"",plain:true});
+        linkHtml='<br>Link undangan: <a href="'+esc(url)+
+          '" target="_blank" rel="noopener">'+esc(url)+'</a>'+
+          (u.published?"":' <span>(sedang disembunyikan dari tamu)</span>')+
+          ' <button class="mini-btn kecil" type="button" data-user-salin="'+
+          esc(url)+'">Salin link</button>';
+      }else{
+        linkHtml='<br>Link undangan belum terbit, menunggu pembayaran lunas.'+
+          (u.slug?' Alamat yang disiapkan: /'+esc(u.slug):"");
+      }
+      return '<div class="user-undangan"><b>'+esc(mempelai)+'</b>'+
+        '<p>Paket '+esc(u.paket||"-")+' · Template '+esc(tpl.name)+
+        ' · '+esc(bayar)+aktifTeks+linkHtml+'</p></div>';
+    }).join("");
+  }
+  function renderUserAdmin(){
+    var list=document.getElementById("userList");
+    if(!list) return;
+    var rows=barisUserAdmin();
+    var jumlah={
+      semua:rows.length,
+      belum:rows.filter(function(r){ return !r.sudah; }).length,
+      sudah:rows.filter(function(r){ return r.sudah; }).length
+    };
+    document.querySelectorAll("[data-user-count]").forEach(function(el){
+      el.textContent="("+jumlah[el.getAttribute("data-user-count")]+")";
+    });
+    aturBadgeAdmin("user",jumlah.belum);
+    var cariEl=document.getElementById("userCari");
+    var q=cariEl?cariEl.value.trim().toLowerCase():"";
+    var tampil=rows.filter(function(row){
+      if(userFilterAktif==="belum"&&row.sudah) return false;
+      if(userFilterAktif==="sudah"&&!row.sudah) return false;
+      if(!q) return true;
+      var hay=[row.account.name,row.account.email,row.account.whatsapp,
+        row.names,row.account.slug].join(" ").toLowerCase();
+      return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; });
+    });
+    var status=document.getElementById("userStatus");
+    if(status) status.textContent=rows.length
+      ?"Menampilkan "+tampil.length+" dari "+rows.length+" user"+
+        (userFilterAktif==="belum"?" yang belum bayar.":
+         userFilterAktif==="sudah"?" yang sudah bayar.":".")
+      :"";
+    if(!tampil.length){
+      list.innerHTML='<div class="pantau-empty"><p>'+
+        (rows.length
+          ?"Tidak ada user yang cocok dengan pencarian atau saringan ini."
+          :"Belum ada user terdaftar. User yang mendaftar akan tampil di sini.")+
+        '</p></div>';
+      return;
+    }
+    list.innerHTML=tampil.map(function(row){
+      var st=statusBayarUser(row);
+      var waNomor=TK.normalizeWhatsapp(row.account.whatsapp||"");
+      var waTeks=row.account.whatsapp||"";
+      var terdaftar=row.account.createdAt
+        ?TK.formatDate(String(row.account.createdAt).slice(0,10),false):"";
+      var aksi="";
+      if(waNomor)
+        aksi+='<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+
+          waNomor+'?text='+encodeURIComponent(
+            "Halo "+(row.account.name||"kak")+", ini admin TepianKasih.")+
+          '">Chat WhatsApp</a>';
+      if(row.account.email)
+        aksi+='<a class="mini-btn" href="mailto:'+esc(row.account.email)+
+          '">Kirim email</a>';
+      if(row.draft&&row.draft.serverSlug)
+        aksi+='<button class="mini-btn" type="button" data-user-preview="'+
+          esc(row.id)+'">Lihat pratinjau undangan</button>';
+      if(row.draft&&row.draft.payment!=="dibayar"&&row.total)
+        aksi+='<button class="mini-btn solid" type="button" data-user-lunas="'+
+          esc(row.id)+'">Tandai lunas</button>';
+      if(row.sudah&&row.draft){
+        var emailLunas=tautanEmailPembayaranBerhasil(row.account.email,
+          row.account.name,row.draft,row.account.slug);
+        if(emailLunas)
+          aksi+='<a class="mini-btn" href="'+esc(emailLunas)+
+            '">Kirim email pembayaran berhasil</a>';
+      }
+      return '<article class="order-item user-item">'+
+        '<details class="user-detail" data-user-detail="'+esc(row.id)+'"'+
+        (userDetailTerbuka[row.id]?" open":"")+'>'+
+        '<summary><span class="pantau-avatar" aria-hidden="true">'+
+        esc(row.account.initial||"T")+'</span>'+
+        '<span class="user-ringkas"><b>'+esc(row.account.name||"Pengguna TepianKasih")+'</b>'+
+        '<small>'+esc([waTeks,row.account.email].filter(Boolean).join(" · ")||"Kontak belum terisi")+'</small></span>'+
+        '<span class="pantau-chip '+st.kelas+'">'+esc(st.teks)+'</span>'+
+        '<span class="user-total">'+row.total+' undangan</span></summary>'+
+        '<div class="user-isi">'+
+        '<dl class="detail-dl">'+
+        '<div><dt>Nama</dt><dd>'+esc(row.account.name||"-")+'</dd></div>'+
+        '<div><dt>WhatsApp</dt><dd>'+(waTeks?esc(waTeks):"Belum diisi")+'</dd></div>'+
+        '<div><dt>Email</dt><dd>'+esc(row.account.email||"-")+'</dd></div>'+
+        (terdaftar?'<div><dt>Terdaftar</dt><dd>'+esc(terdaftar)+'</dd></div>':"")+
+        '<div><dt>Total undangan</dt><dd>'+row.total+'</dd></div>'+
+        '<div><dt>Status bayar</dt><dd>'+esc(st.teks)+'</dd></div>'+
+        (row.draft?'<div><dt>Link Khusus dibuat</dt><dd>'+
+          row.draft.links.length+'</dd></div>'+
+          '<div><dt>Kabar Kehadiran masuk</dt><dd>'+
+          row.draft.rsvp.length+'</dd></div>':"")+
+        '</dl>'+
+        '<h5 class="user-undangan-judul">Undangan user ini</h5>'+
+        detailUndanganUser(row)+
+        (aksi?'<div class="oi-actions">'+aksi+'</div>':"")+
+        '</div></details></article>';
+    }).join("");
+    list.querySelectorAll("[data-user-detail]").forEach(function(el){
+      el.addEventListener("toggle",function(){
+        userDetailTerbuka[el.getAttribute("data-user-detail")]=el.open;
+      });
+    });
+    list.querySelectorAll("[data-user-salin]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        TK.copyText(btn.getAttribute("data-user-salin")).then(function(ok){
+          var asli=btn.textContent;
+          btn.textContent=ok?"Tersalin ✓":"Belum bisa disalin";
+          window.setTimeout(function(){ btn.textContent=asli; },2200);
+        });
+      });
+    });
+    list.querySelectorAll("[data-user-preview]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=btn.getAttribute("data-user-preview");
+        if(TK.openPreview("account",id,btn)) return;
+        var url=TK.previewUrl?TK.previewUrl("account",id):"";
+        if(url) window.location.href=url;
+      });
+    });
+    list.querySelectorAll("[data-user-lunas]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=btn.getAttribute("data-user-lunas");
+        TK.setPayment("account",id,"dibayar");
+        sinkronPembayaranKeDatabase("account",id);
+        if(serverUsers&&serverUsers[id])
+          serverUsers[id].undangan.forEach(function(u){
+            if(u.slug===TK.accounts[id].slug){
+              u.payment="dibayar"; u.published=true;
+            }
+          });
+        renderAll(true);
+        var statusEl=document.getElementById("userStatus");
+        if(statusEl) statusEl.textContent=
+          "Undangan "+TK.accounts[id].name+
+          " ditandai lunas ✓ Link undangannya sekarang terbit dan masa aktifnya mulai berjalan.";
+      });
+    });
+  }
+  document.querySelectorAll("[data-user-filter]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      userFilterAktif=btn.getAttribute("data-user-filter");
+      document.querySelectorAll("[data-user-filter]").forEach(function(b){
+        b.setAttribute("aria-pressed",b===btn?"true":"false");
+      });
+      renderUserAdmin();
+    });
+  });
+  var userCariEl=document.getElementById("userCari");
+  if(userCariEl) userCariEl.addEventListener("input",renderUserAdmin);
+  var userRefreshBtn=document.getElementById("userRefresh");
+  if(userRefreshBtn) userRefreshBtn.addEventListener("click",function(){
+    muatDataServer();
+  });
+
   function renderAll(keepStatus){
     renderRevenue(); renderPantau(keepStatus); renderOrders(); renderRsvpAdmin(); renderHelpAdmin();
+    renderUserAdmin();
+    aturBadgeAdmin("bayar",allInvitations().filter(function(r){
+      return r.inv.payment!=="dibayar";
+    }).length);
   }
   document.querySelectorAll("[data-pantau-filter]").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -1075,9 +1347,38 @@
     status.textContent="Memuat data mitra…";
     Promise.all([
       layanan.ambilBaris("mitra","select=*&order=created_at.desc"),
-      layanan.ambilBaris("permintaan_pencairan","select=*&order=created_at.desc").catch(function(){ return []; })
+      layanan.ambilBaris("permintaan_pencairan","select=*&order=created_at.desc").catch(function(){ return []; }),
+      layanan.ambilBaris("komisi","select=*&order=created_at.desc").catch(function(){ return []; }),
+      layanan.ambilBaris("undangan","select=mitra_id,payment,paket,slug&order=created_at.desc").catch(function(){ return []; })
     ]).then(function(hasil){
-      var mitraRows=hasil[0]||[],cairRows=hasil[1]||[];
+      var mitraRows=hasil[0]||[],cairRows=hasil[1]||[],
+        komisiRows=hasil[2]||[],undanganMitra=hasil[3]||[];
+      aturBadgeAdmin("mitra",mitraRows.filter(function(m){
+        return m.status==="menunggu";
+      }).length);
+      function ringkasMitra(kode){
+        var pembeli=undanganMitra.filter(function(u){
+          return u.mitra_id===kode;
+        });
+        var komisi=komisiRows.filter(function(k){
+          return k.mitra_id===kode;
+        });
+        function jumlahKomisi(status){
+          return komisi.filter(function(k){ return k.status===status; })
+            .reduce(function(sum,k){ return sum+(k.jumlah||0); },0);
+        }
+        return {
+          pembeli:pembeli.length,
+          lunas:pembeli.filter(function(u){
+            return u.payment==="dibayar";
+          }).length,
+          komisiSiap:jumlahKomisi("siap"),
+          komisiCair:jumlahKomisi("sudah"),
+          komisiTotal:komisi.reduce(function(sum,k){
+            return sum+(k.jumlah||0);
+          },0)
+        };
+      }
       list.innerHTML=mitraRows.length?mitraRows.map(function(m){
         var aksi=m.status==="menunggu"
           ? '<button class="mini-btn solid" type="button" data-mitra-setujui="'+esc(m.kode)+'">Setujui mitra</button>'+
@@ -1085,14 +1386,58 @@
           : m.status==="disetujui"
           ? '<button class="mini-btn" type="button" data-mitra-nonaktif="'+esc(m.kode)+'">Nonaktifkan</button>'
           : "";
+        var r=ringkasMitra(m.kode);
+        var waNomor=TK.normalizeWhatsapp(m.whatsapp||"");
+        var linkPromosi=window.location.origin+"/?mitra="+encodeURIComponent(m.kode);
+        var terdaftar=m.created_at
+          ?TK.formatDate(String(m.created_at).slice(0,10),false):"";
         return '<article class="oi"><div class="oi-main"><h4>'+esc(m.nama)+'</h4>'+
           '<p>'+esc(m.jenis)+' · '+esc(m.kota||"")+' · Kode <b>'+esc(m.kode)+'</b> · Status <b>'+esc(m.status)+'</b></p>'+
           '<p>'+esc(m.email||"")+(m.whatsapp?' · WhatsApp '+esc(m.whatsapp):"")+'</p>'+
-          ((m.tujuan_pencairan||m.nomor_pencairan)
-            ? '<p>Tujuan pencairan: <b>'+esc(((m.tujuan_pencairan||"")+" "+(m.nomor_pencairan||"")).trim())+'</b></p>' : "")+
+          '<p>Total pembeli <b>'+r.pembeli+'</b> · sudah bayar <b>'+r.lunas+'</b>'+
+          ' · komisi siap dicairkan <b>'+esc(TK.rupiah(r.komisiSiap))+'</b></p>'+
+          '<details class="user-detail mitra-detail"><summary>Lihat detail mitra</summary>'+
+          '<div class="user-isi"><dl class="detail-dl">'+
+          '<div><dt>Nama</dt><dd>'+esc(m.nama)+'</dd></div>'+
+          '<div><dt>WhatsApp</dt><dd>'+esc(m.whatsapp||"Belum diisi")+'</dd></div>'+
+          '<div><dt>Email</dt><dd>'+esc(m.email||"-")+'</dd></div>'+
+          '<div><dt>Kota</dt><dd>'+esc(m.kota||"-")+'</dd></div>'+
+          '<div><dt>Jenis</dt><dd>'+esc(m.jenis)+'</dd></div>'+
+          '<div><dt>Kode mitra</dt><dd>'+esc(m.kode)+'</dd></div>'+
+          '<div><dt>Status</dt><dd>'+esc(m.status)+'</dd></div>'+
+          (terdaftar?'<div><dt>Terdaftar</dt><dd>'+esc(terdaftar)+'</dd></div>':"")+
+          '<div><dt>Total pembeli</dt><dd>'+r.pembeli+' undangan</dd></div>'+
+          '<div><dt>Pembeli sudah bayar</dt><dd>'+r.lunas+'</dd></div>'+
+          '<div><dt>Pembeli belum bayar</dt><dd>'+(r.pembeli-r.lunas)+'</dd></div>'+
+          '<div><dt>Komisi</dt><dd>'+esc(String(m.komisi_persen==null?20:m.komisi_persen))+' persen dari pembayaran lunas</dd></div>'+
+          '<div><dt>Total komisi terbentuk</dt><dd>'+esc(TK.rupiah(r.komisiTotal))+'</dd></div>'+
+          '<div><dt>Siap dicairkan</dt><dd>'+esc(TK.rupiah(r.komisiSiap))+'</dd></div>'+
+          '<div><dt>Sudah dicairkan</dt><dd>'+esc(TK.rupiah(r.komisiCair))+'</dd></div>'+
+          '<div><dt>Tujuan pencairan</dt><dd>'+
+            esc(((m.tujuan_pencairan||"")+" "+(m.nomor_pencairan||"")).trim()||"Belum diisi mitra")+
+            '</dd></div>'+
+          '<div><dt>Link promosi</dt><dd><a href="'+esc(linkPromosi)+
+            '" target="_blank" rel="noopener">'+esc(linkPromosi)+'</a></dd></div>'+
+          '</dl>'+
+          '<div class="oi-actions">'+
+          '<button class="mini-btn" type="button" data-mitra-salin="'+esc(linkPromosi)+'">Salin link promosi</button>'+
+          (waNomor?'<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+
+            waNomor+'?text='+encodeURIComponent(
+              "Halo "+m.nama+", ini admin TepianKasih.")+'">Chat WhatsApp</a>':"")+
+          (m.email?'<a class="mini-btn" href="mailto:'+esc(m.email)+'">Kirim email</a>':"")+
+          '</div></div></details>'+
           '</div>'+
           '<div class="oi-actions">'+aksi+'</div></article>';
       }).join(""):'<p class="sub">Belum ada pendaftaran mitra.</p>';
+      list.querySelectorAll("[data-mitra-salin]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          TK.copyText(btn.getAttribute("data-mitra-salin")).then(function(ok){
+            var asli=btn.textContent;
+            btn.textContent=ok?"Tersalin ✓":"Belum bisa disalin";
+            window.setTimeout(function(){ btn.textContent=asli; },2200);
+          });
+        });
+      });
       cairList.innerHTML=cairRows.length?cairRows.map(function(r){
         var aksi=r.status==="menunggu"
           ? '<button class="mini-btn solid" type="button" data-cair-transfer="'+esc(r.id)+'" data-cair-mitra="'+esc(r.mitra_id)+'">Sudah ditransfer</button>'+
@@ -1167,4 +1512,124 @@
   var mitraRefresh=document.getElementById("adminMitraRefresh");
   if(mitraRefresh) mitraRefresh.addEventListener("click",muatMitraAdmin);
   document.addEventListener("tepiankasih:admin-masuk",muatMitraAdmin);
+  /* ---------- atur rekening dan QRIS tujuan pembayaran user ---------- */
+  function nilaiAtur(id){
+    var el=document.getElementById(id);
+    return el?el.value.trim():"";
+  }
+  function dataAturDariForm(){
+    return {
+      nama_bank:nilaiAtur("aturNamaBank"),
+      nomor_rekening:nilaiAtur("aturNomorRekening"),
+      atas_nama:nilaiAtur("aturAtasNama"),
+      qris_nama:nilaiAtur("aturQrisNama"),
+      qris_url:nilaiAtur("aturQrisUrl")
+    };
+  }
+  function pratinjauAturBayar(){
+    var kotak=document.getElementById("aturPratinjau");
+    if(!kotak) return;
+    var d=dataAturDariForm();
+    var adaBank=!!(d.nama_bank||d.nomor_rekening);
+    var adaQris=!!d.qris_url;
+    if(!adaBank&&!adaQris){
+      kotak.innerHTML='<p class="sub">Belum ada rekening atau QRIS yang diisi. '+
+        'Pembeli akan diarahkan meminta detail pembayaran ke WhatsApp admin.</p>';
+      return;
+    }
+    kotak.innerHTML='<div class="ud-tujuan-bayar">'+
+      (adaBank?'<div class="ud-tujuan-kartu"><span class="ud-tujuan-judul">Transfer ke '+
+        esc(d.nama_bank||"rekening admin")+'</span>'+
+        '<b class="ud-tujuan-nomor">'+esc(d.nomor_rekening||"-")+'</b>'+
+        (d.atas_nama?'<span>Atas nama '+esc(d.atas_nama)+'</span>':"")+
+        '</div>':"")+
+      (adaQris?'<div class="ud-tujuan-kartu ud-tujuan-qris">'+
+        '<span class="ud-tujuan-judul">Pindai QRIS</span>'+
+        '<img src="'+esc(d.qris_url)+'" alt="Gambar QRIS pembayaran TepianKasih">'+
+        (d.qris_nama?'<span>Atas nama '+esc(d.qris_nama)+'</span>':"")+
+        '<span>Pindai dari aplikasi pembayaran apa pun.</span></div>':"")+
+      '</div>';
+  }
+  function muatAturBayar(){
+    var layanan=window.TepianKasihLayanan;
+    var status=document.getElementById("aturStatus");
+    if(!layanan||!layanan.supabaseSiap()||!document.getElementById("aturBayarForm")) return;
+    layanan.pengaturanPembayaran().then(function(d){
+      d=d||{};
+      document.getElementById("aturNamaBank").value=d.nama_bank||"";
+      document.getElementById("aturNomorRekening").value=d.nomor_rekening||"";
+      document.getElementById("aturAtasNama").value=d.atas_nama||"";
+      document.getElementById("aturQrisNama").value=d.qris_nama||"";
+      document.getElementById("aturQrisUrl").value=d.qris_url||"";
+      pratinjauAturBayar();
+      if(status) status.textContent=(d.nama_bank||d.nomor_rekening||d.qris_url)
+        ?"Rekening dan QRIS yang sekarang tampil ke pembeli sudah dimuat."
+        :"Belum ada rekening atau QRIS tersimpan. Isi lalu tekan Simpan supaya tampil di menu bayar user.";
+    }).catch(function(){
+      pratinjauAturBayar();
+      if(status) status.textContent=
+        "Rekening dan QRIS belum bisa dimuat. Periksa koneksi, lalu buka lagi menu Atur.";
+    });
+  }
+  var aturForm=document.getElementById("aturBayarForm");
+  if(aturForm){
+    ["aturNamaBank","aturNomorRekening","aturAtasNama","aturQrisNama","aturQrisUrl"]
+      .forEach(function(id){
+        document.getElementById(id).addEventListener("input",pratinjauAturBayar);
+      });
+    var aturFile=document.getElementById("aturQrisFile");
+    aturFile.addEventListener("change",function(){
+      var file=aturFile.files&&aturFile.files[0];
+      var status=document.getElementById("aturStatus");
+      if(!file) return;
+      status.textContent="Mengunggah gambar QRIS…";
+      window.TepianKasihLayanan.uploadFoto(file,{qris:true})
+        .then(function(hasil){
+          document.getElementById("aturQrisUrl").value=hasil.url;
+          pratinjauAturBayar();
+          status.textContent="Gambar QRIS terpasang ✓ Jangan lupa tekan Simpan rekening dan QRIS supaya tampil ke pembeli.";
+        }).catch(function(err){
+          status.textContent=err.message;
+        }).then(function(){ aturFile.value=""; });
+    });
+    document.getElementById("aturQrisHapus").addEventListener("click",function(){
+      document.getElementById("aturQrisUrl").value="";
+      pratinjauAturBayar();
+      document.getElementById("aturStatus").textContent=
+        "Gambar QRIS dihapus dari isian. Tekan Simpan supaya pembeli tidak melihatnya lagi.";
+    });
+    aturForm.addEventListener("submit",function(e){
+      e.preventDefault();
+      var layanan=window.TepianKasihLayanan;
+      var status=document.getElementById("aturStatus");
+      var btn=document.getElementById("aturSimpanBtn");
+      var d=dataAturDariForm();
+      if(d.nomor_rekening&&!d.nama_bank){
+        status.textContent="Isi nama bank atau e-walletnya juga ya, supaya pembeli tahu transfer ke mana.";
+        document.getElementById("aturNamaBank").focus();
+        return;
+      }
+      if(d.qris_url&&!/^https:\/\//i.test(d.qris_url)){
+        status.textContent="Tautan gambar QRIS perlu diawali https://. Pasang gambarnya lewat tombol Gambar QRIS saja supaya aman.";
+        document.getElementById("aturQrisUrl").focus();
+        return;
+      }
+      btn.disabled=true; btn.textContent="Menyimpan…";
+      layanan.simpanPengaturanPembayaran(d).then(function(){
+        status.textContent="Rekening dan QRIS tersimpan ✓ Pembeli sekarang melihat tujuan pembayaran ini di menu bayarnya.";
+        if(window.TepianKasihPopup) window.TepianKasihPopup.berhasil(
+          "Rekening dan QRIS tersimpan",
+          "Tujuan pembayaran yang baru sekarang tampil di menu bayar user. User yang membuka menu bayar akan melihat nama bank, nomor rekening, dan gambar QRIS ini.");
+      }).catch(function(){
+        status.textContent="Rekening dan QRIS belum bisa disimpan. Periksa koneksi, lalu coba lagi.";
+        if(window.TepianKasihPopup) window.TepianKasihPopup.gagal(
+          "Belum bisa menyimpan",
+          "Rekening dan QRIS belum tersimpan. Periksa koneksi internetmu, lalu tekan Simpan lagi.");
+      }).then(function(){
+        btn.disabled=false; btn.textContent="Simpan rekening dan QRIS";
+      });
+    });
+    pratinjauAturBayar();
+  }
+  document.addEventListener("tepiankasih:admin-masuk",muatAturBayar);
 })();

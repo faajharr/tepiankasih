@@ -151,6 +151,7 @@
     ACCOUNTS[id]={id:id,
       slug:info.slug||(slugify(nama)+"-"+String(id).replace(/[^a-z0-9]/gi,"").slice(0,6).toLowerCase()),
       name:nama,email:String(info.email||"").slice(0,160),
+      whatsapp:String(info.whatsapp||"").slice(0,30),
       initial:(nama.trim().charAt(0)||"T").toUpperCase(),defaultDraft:blankDraft()};
     return ACCOUNTS[id];
   }
@@ -759,6 +760,7 @@
     else{
       if(info.name) ACCOUNTS[id].name=String(info.name).slice(0,120);
       if(info.email) ACCOUNTS[id].email=String(info.email).slice(0,160);
+      if(info.whatsapp) ACCOUNTS[id].whatsapp=String(info.whatsapp).slice(0,30);
       ACCOUNTS[id].initial=(ACCOUNTS[id].name.trim().charAt(0)||"T").toUpperCase();
     }
     if(!state.accounts[id]) state.accounts[id]=clone(ACCOUNTS[id].defaultDraft);
@@ -1469,6 +1471,7 @@
     else{
       if(info.name) ACCOUNTS[id].name=String(info.name).slice(0,120);
       if(info.email) ACCOUNTS[id].email=String(info.email).slice(0,160);
+      if(info.whatsapp) ACCOUNTS[id].whatsapp=String(info.whatsapp).slice(0,30);
       ACCOUNTS[id].initial=(ACCOUNTS[id].name.trim().charAt(0)||"T").toUpperCase();
     }
     if(info.slug) ACCOUNTS[id].slug=String(info.slug);

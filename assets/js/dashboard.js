@@ -1512,6 +1512,56 @@
     if(renderQueued) return; renderQueued=true;
     window.requestAnimationFrame(function(){ renderQueued=false; renderDynamic(); });
   }
+  /* Rekening bank dan QRIS tujuan pembayaran, diatur admin dari menu
+     Atur. Yang tampil di sini selalu yang terakhir disimpan admin. */
+  var tujuanBayar=null,tujuanBayarDimuat=false;
+  function muatTujuanBayar(){
+    if(tujuanBayarDimuat) return;
+    tujuanBayarDimuat=true;
+    var layanan=window.TepianKasihLayanan;
+    if(!layanan||!layanan.supabaseSiap()||!layanan.pengaturanPembayaran) return;
+    layanan.pengaturanPembayaran().then(function(d){
+      tujuanBayar=d; renderTujuanBayar();
+    }).catch(function(){ tujuanBayar=null; renderTujuanBayar(); });
+  }
+  function renderTujuanBayar(){
+    var kotak=document.getElementById("udTujuanBayar");
+    if(!kotak) return;
+    var d=tujuanBayar||{};
+    var adaBank=!!(d.nama_bank||d.nomor_rekening);
+    var adaQris=!!(d.qris_url&&safeImageSrc(d.qris_url));
+    if(!adaBank&&!adaQris){ kotak.hidden=true; kotak.innerHTML=""; return; }
+    var draft=currentDraft();
+    var pilihQris=draft&&draft.paymentMethod==="QRIS";
+    kotak.hidden=false;
+    kotak.innerHTML='<div class="ud-tujuan-bayar">'+
+      (adaBank?'<div class="ud-tujuan-kartu'+(!pilihQris?" dipilih":"")+'">'+
+        '<span class="ud-tujuan-judul">Transfer ke '+esc(d.nama_bank||"rekening admin")+'</span>'+
+        '<b class="ud-tujuan-nomor">'+esc(d.nomor_rekening||"-")+'</b>'+
+        (d.atas_nama?'<span>Atas nama '+esc(d.atas_nama)+'</span>':"")+
+        (d.nomor_rekening?'<button class="mini-btn kecil" type="button" data-salin-tujuan="'+
+          esc(d.nomor_rekening)+'">Salin nomor</button>':"")+
+        '</div>':"")+
+      (adaQris?'<div class="ud-tujuan-kartu ud-tujuan-qris'+(pilihQris?" dipilih":"")+'">'+
+        '<span class="ud-tujuan-judul">Pindai QRIS</span>'+
+        '<img src="'+esc(safeImageSrc(d.qris_url))+'" alt="Gambar QRIS pembayaran TepianKasih">'+
+        (d.qris_nama?'<span>Atas nama '+esc(d.qris_nama)+'</span>':"")+
+        '<span>Pindai dari aplikasi pembayaran apa pun, misalnya GoPay, DANA, OVO, atau m-banking.</span>'+
+        '</div>':"")+
+      '</div>'+
+      '<p class="ud-tujuan-catatan">Setelah transfer atau pindai QRIS, kirim bukti '+
+      'pembayaran ke WhatsApp admin 0815-2846-9182. Pembayaranmu ditandai lunas, '+
+      'masa aktif mulai berjalan, dan link undangan langsung terbit.</p>';
+    kotak.querySelectorAll("[data-salin-tujuan]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        copyText(btn.getAttribute("data-salin-tujuan")).then(function(ok){
+          var asli=btn.textContent;
+          btn.textContent=ok?"Nomor tersalin ✓":"Belum bisa disalin";
+          window.setTimeout(function(){ btn.textContent=asli; },2200);
+        });
+      });
+    });
+  }
   function renderDynamic(){
     var account=currentAccount(),draft=currentDraft();
     if(!account||!draft) return;
@@ -1643,6 +1693,7 @@
     setText("udPayTotal",draft.activePendingUpgrade&&draft.payment==="menunggu"
       ?TK.rupiah(selisihBayar)+" (selisih naik kategori template, "+TK.rupiah(TK.paidAmountOf(draft))+" sudah masuk)"
       :limits.priceText);
+    muatTujuanBayar(); renderTujuanBayar();
     var payBtn=document.getElementById("udPayBtn");
     payBtn.textContent=active.expired?"Masa aktif habis, minta admin memperpanjang":
       draft.payment==="dibayar"?"Sudah dibayar ✓ masa aktif berjalan":

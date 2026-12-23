@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://res.cloudinary.com/b8dp67qx/image/upload/v1798025403/tepiankasih/lwqgvqiy6nuz5eg5zjzh.jpg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Login Admin TepianKasih</title>
-<link rel="stylesheet" href="css/tepiankasih.css?v=20261223-2">
+<link rel="stylesheet" href="css/tepiankasih.css?v=20261223-3">
 </head>
 <body data-page="admin">
 <a class="skip-link" href="#atasAdmin">Lewati ke isi halaman</a>
@@ -103,20 +103,24 @@
           <button class="btn terra" type="button" id="adminLogoutBtn">Keluar admin</button>
         </div>
       </div>
-      <p class="lead">Panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, dan Kabar Kehadiran yang masuk. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
+      <p class="lead">Panel untuk memantau user, undangan mereka, status pembayaran, masa aktif, mitra, dan Kabar Kehadiran yang masuk. Rekening bank dan QRIS tujuan pembayaran user diatur dari menu Atur. Hitung mundur masa aktif mulai saat pembayaran ditandai lunas: Perunggu 3 bulan, Perak 6 bulan, Emas 12 bulan.</p>
 
-      <div class="pantau-card" id="mitraAdmin" style="margin-bottom:0">
-        <div class="pantau-head">
-          <div>
-            <h3>Mitra dan komisi</h3>
-            <p>Pendaftaran mitra yang menunggu persetujuan, mitra aktif, dan permintaan pencairan komisi 20 persen. Komisi terbentuk otomatis setelah pembayaran pembeli dari link mitra ditandai lunas.</p>
-          </div>
-          <button class="mini-btn" type="button" id="adminMitraRefresh">Perbarui mitra</button>
-        </div>
-        <div class="admin-list" id="adminMitraList" style="margin-top:16px"></div>
-        <h4 style="margin:22px 0 10px">Permintaan pencairan</h4>
-        <div class="admin-list" id="adminPencairanList"></div>
-        <p class="admin-status" id="adminMitraStatus" role="status"></p>
+      <nav class="admin-menu" aria-label="Menu admin">
+        <button type="button" data-admin-menu="beranda" aria-pressed="true">Beranda</button>
+        <button type="button" data-admin-menu="bayar" aria-pressed="false">Bayar<span class="admin-menu-badge" data-admin-badge="bayar" hidden></span></button>
+        <button type="button" data-admin-menu="undangan" aria-pressed="false">Undangan</button>
+        <button type="button" data-admin-menu="user" aria-pressed="false">User<span class="admin-menu-badge" data-admin-badge="user" hidden></span></button>
+        <button type="button" data-admin-menu="mitra" aria-pressed="false">Mitra<span class="admin-menu-badge" data-admin-badge="mitra" hidden></span></button>
+        <button type="button" data-admin-menu="atur" aria-pressed="false">Atur</button>
+      </nav>
+
+      <div class="admin-page" data-admin-page="beranda">
+      <div class="admin-stats" aria-label="Ringkasan admin">
+        <div class="stat"><b id="statTotal">0</b><span>Total undangan user dan form pesanan</span></div>
+        <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
+        <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
+        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk</span></div>
+        <div class="stat"><b id="statOpens">0</b><span>Link dibuka tamu</span></div>
       </div>
 
       <div class="pantau-card" id="pendapatanAdmin" style="margin-bottom:0">
@@ -127,6 +131,25 @@
         <div class="admin-revenue" id="adminRevenue" aria-label="Ringkasan pendapatan" style="margin-top:16px"></div>
       </div>
 
+      <div class="admin-card" style="margin-top:22px">
+        <h3>Pesan bantuan user</h3>
+        <p class="sub">Pertanyaan dan permintaan dibantu sampai jadi dari dashboard user. Balasanmu tampil di dashboard user yang bertanya.</p>
+        <div class="help-admin-list" id="helpAdminList"></div>
+        <p class="admin-status" id="helpAdminStatus" role="status"></p>
+      </div>
+      </div>
+
+      <div class="admin-page" data-admin-page="bayar" hidden>
+      <div class="admin-card">
+        <h3>Pesanan &amp; undangan pelanggan</h3>
+        <p class="sub">User mengedit undangannya sendiri dari dashboard. Di sini admin memantau undangan dari dashboard user dan form pesanan dalam satu daftar yang sama, termasuk status pembayaran, tanggal mulai dan berakhirnya masa aktif, sisa waktu, dan tautan nama tamunya.</p>
+        <div class="admin-list" id="adminList"></div>
+        <p class="admin-status" id="adminStatus" role="status"></p>
+      </div>
+
+      </div>
+
+      <div class="admin-page" data-admin-page="undangan" hidden>
       <div class="pantau-card" id="pantauanAdmin">
         <div class="pantau-head">
           <div>
@@ -157,21 +180,6 @@
         <div class="pantau-list" id="pantauList"></div>
       </div>
 
-      <div class="admin-stats" aria-label="Ringkasan admin">
-        <div class="stat"><b id="statTotal">0</b><span>Total undangan user dan form pesanan</span></div>
-        <div class="stat"><b id="statAktif">0</b><span>Undangan aktif</span></div>
-        <div class="stat"><b id="statDraft">0</b><span>Belum lunas</span></div>
-        <div class="stat"><b id="statRsvp">0</b><span>Kabar Kehadiran masuk</span></div>
-        <div class="stat"><b id="statOpens">0</b><span>Link dibuka tamu</span></div>
-      </div>
-
-      <div class="admin-card">
-        <h3>Pesanan &amp; undangan pelanggan</h3>
-        <p class="sub">User mengedit undangannya sendiri dari dashboard. Di sini admin memantau undangan dari dashboard user dan form pesanan dalam satu daftar yang sama, termasuk status pembayaran, tanggal mulai dan berakhirnya masa aktif, sisa waktu, dan tautan nama tamunya.</p>
-        <div class="admin-list" id="adminList"></div>
-        <p class="admin-status" id="adminStatus" role="status"></p>
-      </div>
-
       <div class="admin-duo">
         <div class="admin-card">
           <h3>Rekap Kabar Kehadiran &amp; ucapan</h3>
@@ -193,12 +201,101 @@
         </div>
       </div>
 
-      <div class="admin-card" style="margin-top:22px">
-        <h3>Pesan bantuan user</h3>
-        <p class="sub">Pertanyaan dan permintaan dibantu sampai jadi dari dashboard user. Balasanmu tampil di dashboard user yang bertanya.</p>
-        <div class="help-admin-list" id="helpAdminList"></div>
-        <p class="admin-status" id="helpAdminStatus" role="status"></p>
       </div>
+
+      <div class="admin-page" data-admin-page="user" hidden>
+      <div class="pantau-card" id="userAdmin" style="margin-bottom:0">
+        <div class="pantau-head">
+          <div>
+            <h3>Semua user</h3>
+            <p>Semua pemesan yang terdaftar, lengkap dengan nomor WhatsApp, email, total undangan, status bayar, dan link undangannya. Ketuk nama user untuk melihat detailnya.</p>
+          </div>
+          <button class="mini-btn" type="button" id="userRefresh">Perbarui user</button>
+        </div>
+        <div class="pantau-tools" style="margin-top:18px">
+          <div class="field pantau-search">
+            <label for="userCari">Cari user</label>
+            <input id="userCari" type="search" autocomplete="off" placeholder="Nama, WhatsApp, email, atau mempelai">
+          </div>
+          <div class="pantau-filter" role="group" aria-label="Saring menurut status bayar user">
+            <button type="button" data-user-filter="semua" aria-pressed="true">Semua user<span data-user-count="semua"></span></button>
+            <button type="button" data-user-filter="belum" aria-pressed="false">Belum bayar<span data-user-count="belum"></span></button>
+            <button type="button" data-user-filter="sudah" aria-pressed="false">Sudah bayar<span data-user-count="sudah"></span></button>
+          </div>
+        </div>
+        <p class="pantau-status" id="userStatus" role="status"></p>
+        <div class="admin-list" id="userList"></div>
+      </div>
+
+      </div>
+
+      <div class="admin-page" data-admin-page="mitra" hidden>
+      <div class="pantau-card" id="mitraAdmin" style="margin-bottom:0">
+        <div class="pantau-head">
+          <div>
+            <h3>Mitra dan komisi</h3>
+            <p>Pendaftaran mitra yang menunggu persetujuan, mitra aktif, dan permintaan pencairan komisi 20 persen. Komisi terbentuk otomatis setelah pembayaran pembeli dari link mitra ditandai lunas.</p>
+          </div>
+          <button class="mini-btn" type="button" id="adminMitraRefresh">Perbarui mitra</button>
+        </div>
+        <div class="admin-list" id="adminMitraList" style="margin-top:16px"></div>
+        <h4 style="margin:22px 0 10px">Permintaan pencairan</h4>
+        <div class="admin-list" id="adminPencairanList"></div>
+        <p class="admin-status" id="adminMitraStatus" role="status"></p>
+      </div>
+
+      </div>
+
+      <div class="admin-page" data-admin-page="atur" hidden>
+      <div class="pantau-card" id="aturAdmin" style="margin-bottom:0">
+        <div class="pantau-head">
+          <div>
+            <h3>Rekening dan QRIS pembayaran</h3>
+            <p>Nama bank, nomor rekening, dan gambar QRIS yang diisi di sini tampil di menu bayar user. Kalau diganti lalu disimpan, user langsung melihat yang baru saat membuka menu bayarnya.</p>
+          </div>
+        </div>
+        <form id="aturBayarForm" novalidate>
+          <div class="atur-grid">
+            <div class="field">
+              <label for="aturNamaBank">Nama bank atau e-wallet</label>
+              <input id="aturNamaBank" type="text" autocomplete="off" placeholder="Contoh: BCA, BRI, DANA, GoPay">
+            </div>
+            <div class="field">
+              <label for="aturNomorRekening">Nomor rekening atau nomor e-wallet</label>
+              <input id="aturNomorRekening" type="text" inputmode="numeric" autocomplete="off" placeholder="Nomor tujuan transfer">
+            </div>
+            <div class="field">
+              <label for="aturAtasNama">Atas nama rekening</label>
+              <input id="aturAtasNama" type="text" autocomplete="off" placeholder="Nama pemilik rekening">
+            </div>
+            <div class="field">
+              <label for="aturQrisNama">Nama penerima QRIS</label>
+              <input id="aturQrisNama" type="text" autocomplete="off" placeholder="Nama yang tampil saat QRIS dipindai">
+            </div>
+            <div class="field">
+              <label for="aturQrisFile">Gambar QRIS</label>
+              <input id="aturQrisFile" type="file" accept="image/*">
+              <p class="atur-hint">Pasang gambar QR dari GoPay, DANA, atau bank. Gambarnya dipertahankan tajam supaya tetap terbaca pemindai.</p>
+            </div>
+            <div class="field">
+              <label for="aturQrisUrl">Atau tempel tautan gambar QRIS</label>
+              <input id="aturQrisUrl" type="url" autocomplete="off" placeholder="https://...">
+              <div class="oi-actions">
+                <button class="mini-btn" type="button" id="aturQrisHapus">Hapus gambar QRIS</button>
+              </div>
+            </div>
+          </div>
+          <h4 class="atur-pratinjau-judul">Yang dilihat pembeli di menu bayar</h4>
+          <div id="aturPratinjau"></div>
+          <p class="admin-status" id="aturStatus" role="status"></p>
+          <div class="oi-actions">
+            <button class="btn terra" type="submit" id="aturSimpanBtn">Simpan rekening dan QRIS</button>
+          </div>
+        </form>
+      </div>
+
+      </div>
+
       </div>
     </div>
   </section>
@@ -253,10 +350,10 @@
     <p class="guest-note" id="guestNote">Undangan dari Link Khusus tamu TepianKasih.</p>
   </div>
 </div>
-<script src="js/layanan.js?v=20261223-1"></script>
-<script src="js/data-bersama.js?v=20261223-3"></script>
+<script src="js/layanan.js?v=20261223-2"></script>
+<script src="js/data-bersama.js?v=20261223-4"></script>
 <script src="js/tamu.js?v=20261223-3"></script>
 <script src="js/login-bersama.js?v=20261220-19"></script>
-<script src="js/admin.js?v=20261223-1"></script>
+<script src="js/admin.js?v=20261223-2"></script>
 </body>
 </html>

@@ -490,3 +490,28 @@ drop policy if exists mitra_ubah_sendiri on public.mitra;
 create policy mitra_ubah_sendiri on public.mitra for update
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- ---------- tambahan dashboard admin v2 ----------
+-- Jalankan bagian ini sekali di SQL Editor bila database sudah ada.
+-- Rekening bank dan QRIS tujuan pembayaran user, diubah admin dari
+-- menu Atur dan tampil di menu bayar dashboard user. Hanya satu
+-- baris (id = 1). User yang sudah masuk boleh membaca tujuannya,
+-- hanya admin yang boleh mengubahnya.
+create table if not exists public.pengaturan_pembayaran (
+  id integer primary key check (id = 1),
+  nama_bank text not null default '',
+  nomor_rekening text not null default '',
+  atas_nama text not null default '',
+  qris_nama text not null default '',
+  qris_url text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.pengaturan_pembayaran enable row level security;
+drop policy if exists pengaturan_bayar_baca on public.pengaturan_pembayaran;
+create policy pengaturan_bayar_baca on public.pengaturan_pembayaran for select
+  using (auth.uid() is not null);
+drop policy if exists pengaturan_bayar_admin on public.pengaturan_pembayaran;
+create policy pengaturan_bayar_admin on public.pengaturan_pembayaran for all
+  using (public.is_admin()) with check (public.is_admin());
+insert into public.pengaturan_pembayaran (id) values (1)
+  on conflict (id) do nothing;
