@@ -22,6 +22,10 @@ Cara membuat template baru
 10. Web membaca tag, memeriksa penanda isi, memeriksa link gambar dan lagu Cloudinary, lalu menunjukkan baris yang salah kalau ada eror.
 11. Kalau lulus, periksa pratinjau demo, lalu simpan. Template muncul di katalog, demo bisa dibuka user, Pilih Template dan menu edit user menyesuaikan dari tag.
 
+Tag fitur yang sah
+sampul-foto, foto-mempelai, foto-penutup, kisah, kisah-foto, galeri, lagu, unggah-lagu, amplop, qris, kabar-kehadiran, ucapan, hitung-mundur, peta, dress-code, video, siaran-langsung, daftar-kado, konfirmasi-hadiah, mode-tanpa-foto, link-khusus, gelembung-ucapan, gulir-otomatis, impor-tamu, rekap-kehadiran, layar-lebar, bantuan-prioritas, copyright-ada, copyright-tidak-ada, atur-warna-terbuka, atur-warna-terkunci.
+Paket Perak dan Emas memakai juga konfirmasi-hadiah, gelembung-ucapan, gulir-otomatis, impor-tamu, dan rekap-kehadiran. Paket Emas memakai juga siaran-langsung, layar-lebar, bantuan-prioritas, copyright-tidak-ada, dan atur-warna-terbuka. Perunggu dan Perak memakai copyright-ada dan atur-warna-terkunci.
+
 Penanda bagian yang dipakai
 sampul, mempelai, acara, hitung-mundur, kisah, galeri, lagu, video, amplop, daftar-kado, kabar-kehadiran, ucapan, peta, dress-code, penutup.
 
