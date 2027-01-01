@@ -515,3 +515,45 @@ create policy pengaturan_bayar_admin on public.pengaturan_pembayaran for all
   using (public.is_admin()) with check (public.is_admin());
 insert into public.pengaturan_pembayaran (id) values (1)
   on conflict (id) do nothing;
+
+-- Template tambahan dari menu admin. Web membaca tag fitur baku di
+-- kolom fitur lalu menyesuaikan katalog, Pilih Template, dan menu
+-- edit user. Isi template tidak disimpan sebagai kode yang
+-- dijalankan, hanya data aman dan tag bakunya. Publik hanya bisa
+-- membaca template aktif, yang bisa menambah, mengubah,
+-- menonaktifkan, dan menghapus hanya admin.
+create table if not exists public.template_tambahan (
+  id text primary key,
+  nama text not null,
+  paket text not null check (paket in ('Perunggu','Perak','Emas')),
+  keterangan text not null default '',
+  ornamen text not null default 'melur',
+  gaya_huruf text not null default 'klasik',
+  warna jsonb not null default '{}'::jsonb,
+  fitur jsonb not null default '[]'::jsonb,
+  demo_html text not null default '',
+  gambar_sampul text not null default '',
+  lagu_url text not null default '',
+  judul_lagu text not null default '',
+  aset jsonb not null default '[]'::jsonb,
+  nama_file text not null default '',
+  sumber text not null default 'manual' check (sumber in ('manual','file')),
+  aktif boolean not null default true,
+  terhapus boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.template_tambahan
+  add column if not exists demo_html text not null default '',
+  add column if not exists gambar_sampul text not null default '',
+  add column if not exists lagu_url text not null default '',
+  add column if not exists judul_lagu text not null default '',
+  add column if not exists aset jsonb not null default '[]'::jsonb,
+  add column if not exists nama_file text not null default '',
+  add column if not exists sumber text not null default 'manual';
+alter table public.template_tambahan enable row level security;
+drop policy if exists template_tambahan_baca on public.template_tambahan;
+create policy template_tambahan_baca on public.template_tambahan for select
+  using (aktif = true and terhapus = false);
+drop policy if exists template_tambahan_admin on public.template_tambahan;
+create policy template_tambahan_admin on public.template_tambahan for all
+  using (public.is_admin()) with check (public.is_admin());

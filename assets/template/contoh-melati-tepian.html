@@ -1,0 +1,138 @@
+<!-- tepiankasih-template
+nama: Melati Tepian
+paket: Perak
+keterangan: Melati putih dan zamrud teduh, kisah berfoto untuk cerita yang dekat.
+warna-utama: #123f33
+warna-aksen: #c9a95c
+warna-latar: #fffaf0
+ornamen: melur
+gaya-huruf: great-vibes
+gambar-sampul: GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG
+gambar-elemen: GANTI_LINK_CLOUDINARY_ELEMEN_BUNGA_JPG, GANTI_LINK_CLOUDINARY_FOTO_KISAH_JPG
+lagu: GANTI_LINK_CLOUDINARY_LAGU_MP3
+judul-lagu: Lagu Melati Tepian
+tag-fitur: sampul-foto, foto-mempelai, foto-penutup, kisah, kisah-foto, galeri, lagu, unggah-lagu, amplop, qris, kabar-kehadiran, ucapan, hitung-mundur, peta, dress-code, video, daftar-kado, mode-tanpa-foto, link-khusus, copyright-ada, atur-warna-terkunci
+-->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melati Tepian</title>
+<style>
+  body{margin:0;background:#fffaf0;color:#24352b;font-family:Georgia,"Times New Roman",serif}
+  main{max-width:520px;margin:0 auto;overflow:hidden;background:#fffdf6}
+  section{padding:56px 28px;text-align:center}
+  .sampul{min-height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#123f33,#1d5a46);color:#fff8ec}
+  .sampul img{width:min(300px,78vw);aspect-ratio:4/5;object-fit:cover;border-radius:160px 160px 24px 24px;border:3px solid #c9a95c}
+  .kecil{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700}
+  h1{font-family:"Great Vibes",cursive;font-size:64px;line-height:1.05;font-weight:400;margin:22px 0 8px}
+  h2{font-family:"Great Vibes",cursive;font-size:46px;line-height:1.1;font-weight:400;color:#123f33;margin:0 0 16px}
+  p{line-height:1.75}
+  .tombol{display:inline-block;margin-top:22px;padding:13px 24px;border-radius:999px;background:#c9a95c;color:#123f33;font-weight:700;text-decoration:none}
+  .pasangan{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .pasangan img,.kisah img,.penutup img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px}
+  .elemen{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #e7d6ae}
+  .kartu{padding:22px;border:1px solid #e7d6ae;border-radius:22px;background:#fffaf0;margin-top:16px}
+  .galeri{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .galeri img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px}
+  audio{width:100%;margin-top:16px}
+  .penutup{background:#123f33;color:#fff8ec}
+  .penutup h2{color:#fff8ec}
+  @media (max-width:560px){section{padding:46px 20px}h1{font-size:54px}.sampul{min-height:640px}}
+</style>
+</head>
+<body>
+<main data-tag-fitur="sampul-foto, foto-mempelai, foto-penutup, kisah, kisah-foto, galeri, lagu, unggah-lagu, amplop, qris, kabar-kehadiran, ucapan, hitung-mundur, peta, dress-code, video, daftar-kado, mode-tanpa-foto, link-khusus, copyright-ada, atur-warna-terkunci">
+  <section class="sampul" data-bagian="sampul">
+    <div class="kecil">Undangan Pernikahan</div>
+    <img data-isi="foto-sampul" src="GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG" alt="Foto pasangan di sampul Melati Tepian">
+    <h1><span data-isi="nama-wanita">Aisyah</span> &amp; <span data-isi="nama-pria">Rizky</span></h1>
+    <div data-isi="tanggal-acara">Minggu, 14 Februari 2027</div>
+    <p>Kepada Yth. Bapak/Ibu/Saudara/i<br><b data-isi="nama-tamu">Bapak Ahmad &amp; Keluarga</b></p>
+    <a class="tombol" href="#mempelai">Buka Undangan</a>
+  </section>
+
+  <section id="mempelai" data-bagian="mempelai">
+    <img class="elemen" src="GANTI_LINK_CLOUDINARY_ELEMEN_BUNGA_JPG" alt="Elemen bunga melati">
+    <h2>Mempelai</h2>
+    <p>Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p>
+    <div class="pasangan">
+      <div>
+        <img data-isi="foto-mempelai" src="GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG" alt="Foto mempelai wanita">
+        <h3>Aisyah Putri</h3>
+        <p>Putri dari Bapak H. Abdullah dan Ibu Hj. Fatimah</p>
+      </div>
+      <div>
+        <img src="GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG" alt="Foto mempelai pria">
+        <h3>Rizky Pratama</h3>
+        <p>Putra dari Bapak H. Muhammad dan Ibu Hj. Aminah</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-bagian="acara">
+    <h2>Waktu dan Tempat</h2>
+    <div class="kartu">
+      <h3>Akad Nikah</h3>
+      <p>Minggu, 14 Februari 2027, pukul 08.00 WIB<br>Masjid Jami Sambas, Sambas</p>
+    </div>
+    <div class="kartu">
+      <h3>Resepsi</h3>
+      <p>Minggu, 14 Februari 2027, pukul 11.00 sampai 13.00 WIB<br>Gedung Serbaguna Tepian Kapuas, Sambas</p>
+    </div>
+    <div data-bagian="hitung-mundur" class="kartu">Menghitung hari menuju acara kami.</div>
+    <div data-bagian="peta" class="kartu"><span data-isi="peta">Petunjuk arah ke lokasi acara</span></div>
+    <div data-bagian="dress-code" class="kartu">Dress code: nuansa putih melati, zamrud, dan emas lembut.</div>
+  </section>
+
+  <section class="kisah" data-bagian="kisah">
+    <h2>Kisah Cinta Kami</h2>
+    <img data-isi="foto-kisah" src="GANTI_LINK_CLOUDINARY_FOTO_KISAH_JPG" alt="Foto kisah Aisyah dan Rizky">
+    <div class="kartu"><h3>Pertama bertemu</h3><p>Di tepian sungai, sore yang biasa saja, ternyata tidak biasa.</p></div>
+    <div class="kartu"><h3>Lamaran</h3><p>Dengan restu kedua keluarga, niat baik itu disampaikan.</p></div>
+    <div class="kartu"><h3>Menuju hari H</h3><p>Dan kini, kami mengundang Bapak/Ibu/Saudara/i menjadi saksi.</p></div>
+  </section>
+
+  <section data-bagian="galeri">
+    <h2>Galeri Kami</h2>
+    <div class="galeri" data-isi="galeri">
+      <img src="GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG" alt="Foto galeri pasangan">
+      <img src="GANTI_LINK_CLOUDINARY_FOTO_KISAH_JPG" alt="Foto galeri kisah pasangan">
+    </div>
+  </section>
+
+  <section data-bagian="lagu">
+    <h2>Lagu Undangan</h2>
+    <p>Lagu pilihan kami akan terdengar saat undangan dibuka.</p>
+    <audio controls preload="metadata" src="GANTI_LINK_CLOUDINARY_LAGU_MP3"></audio>
+  </section>
+
+  <section data-bagian="video">
+    <h2>Video Prewedding</h2>
+    <p>Video prewedding pasangan tampil di bagian ini.</p>
+  </section>
+
+  <section data-bagian="amplop">
+    <h2>Amplop Digital</h2>
+    <p>Untuk tamu yang berhalangan hadir namun tetap ingin berbagi.</p>
+    <div class="kartu">Rekening dan QRIS tampil di bagian ini.</div>
+    <div data-bagian="daftar-kado" class="kartu">Daftar kado anti-dobel tampil di bagian ini.</div>
+  </section>
+
+  <section data-bagian="kabar-kehadiran">
+    <h2>Kabar Kehadiran</h2>
+    <p>Tamu mengonfirmasi kehadiran dari bagian ini.</p>
+    <div data-bagian="ucapan" class="kartu"><span data-isi="ucapan">Ucapan dan doa tamu tampil di bagian ini.</span></div>
+  </section>
+
+  <section class="penutup" data-bagian="penutup">
+    <img data-isi="foto-penutup" src="GANTI_LINK_CLOUDINARY_GAMBAR_SAMPUL_JPG" alt="Foto penutup pasangan">
+    <h2>Terima Kasih</h2>
+    <p>Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+    <p>Aisyah &amp; Rizky</p>
+    <p>Dibuat dengan TepianKasih</p>
+  </section>
+</main>
+</body>
+</html>
